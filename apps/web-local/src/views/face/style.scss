@@ -1,0 +1,48 @@
+/* 单页面-通用样式 */
+.recognition-layout {
+  padding: 16px;
+
+  .recognition-layout__option {
+    padding-bottom: 20px;
+
+    > div {
+      padding: 10px;
+      border-bottom: 1px solid rgb(10 185 0 / 25%);
+    }
+  }
+
+  .recognition__draw,
+  .recognition__draw--target,
+  .recognition__draw--discern {
+    position: relative;
+  }
+
+  #canvas,
+  #canvas-target,
+  #canvas-discern {
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+
+  #image,
+  #video {
+    max-width: 720px;
+    max-height: 480px;
+  }
+
+  #canvas-video {
+    position: absolute;
+    top: 0;
+    left: 0;
+    max-width: 720px;
+    max-height: 480px;
+  }
+
+  #canvas-box {
+    display: flex;
+    gap: 4px;
+    padding: 8px;
+    border: 1px #9a9a9a solid;
+  }
+}

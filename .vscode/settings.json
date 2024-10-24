@@ -220,6 +220,6 @@
   },
   "commentTranslate.hover.enabled": false,
   "commentTranslate.multiLineMerge": true,
-  "vue.server.hybridMode": true,
+  "vue.server.hybridMode": false,
   "typescript.tsdk": "node_modules/typescript/lib"
 }

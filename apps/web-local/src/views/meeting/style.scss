@@ -1,0 +1,67 @@
+.meeting-layout {
+  --rtc-bg-color: linear-gradient(135deg, #1a1a1a, #4f4f4f);
+  --rtc-border: 0.5px solid rgb(255 255 255 / 32%);
+  --rtc-font-color: #fff;
+
+  position: relative;
+  width: 100%;
+  height: 100%;
+  color: var(--rtc-font-color);
+  background: var(--rtc-bg-color);
+
+  .room-presets {
+    display: flex;
+    gap: 16px;
+    padding: 5px 16px;
+
+    .video-container {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      width: 100%;
+
+      .video {
+        position: relative;
+        z-index: 0;
+        width: 100%;
+        height: 240px;
+        object-fit: contain;
+        transition: all 0.5s ease;
+
+        &.mirror {
+          transform: rotateY(180deg);
+        }
+      }
+    }
+
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      width: 100%;
+
+      .icons {
+        display: flex;
+        gap: 16px;
+        justify-content: center;
+
+        > button {
+          width: 32px;
+          height: 32px;
+          border: var(--rtc-border);
+          border-radius: 5px;
+          transition: all 0.5s ease;
+
+          &:hover {
+            background: #4f4f4f;
+          }
+
+          &[disabled] {
+            cursor: not-allowed;
+            opacity: 0.5;
+          }
+        }
+      }
+    }
+  }
+}
