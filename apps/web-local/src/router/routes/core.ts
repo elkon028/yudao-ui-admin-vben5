@@ -1,5 +1,7 @@
 import type { RouteRecordRaw } from 'vue-router'
 
+import { LOGIN_PATH } from '@vben/constants'
+
 import { AuthPageLayout } from '#/layouts'
 import { $t } from '#/locales'
 import Login from '#/views/_core/authentication/login.vue'
@@ -35,6 +37,7 @@ const coreRoutes: RouteRecordRaw[] = [
     },
     name: 'Authentication',
     path: '/auth',
+    redirect: LOGIN_PATH,
     children: [
       {
         name: 'Login',
