@@ -1,5 +1,17 @@
 import { defineStore } from 'pinia'
 
+export interface ConfigType {
+  useAudio: boolean
+  useVideo: boolean
+  useMirror: boolean
+
+  videoFps: number
+
+  audioDeviceId: string
+  videoDeviceId: string
+  speakerDeviceId: string
+}
+
 export interface LocalType {
   useScreen: boolean
 
@@ -20,18 +32,11 @@ export interface LocalType {
 
   isEnumerateAudioDevices: boolean
   isEnumerateVideoDevices: boolean
-}
 
-export interface ConfigType {
-  useAudio: boolean
-  useVideo: boolean
-  useMirror: boolean
-
-  videoFps: number
-
-  audioDeviceId: string
-  videoDeviceId: string
-  speakerDeviceId: string
+  isScreenAllowed: boolean
+  isRecording: boolean
+  isPresenter: boolean
+  isVideoPrivacyActive: boolean
 }
 
 export const useWebRTCStore = defineStore(
@@ -62,12 +67,18 @@ export const useWebRTCStore = defineStore(
       isVideoAllowed: false,
       speakerDisabled: false,
 
-      isEnumerateAudioDevices: false,
-      isEnumerateVideoDevices: false,
-
       audioDevices: [],
       videoDevices: [],
       speakerDevices: [],
+
+      isEnumerateAudioDevices: false,
+      isEnumerateVideoDevices: false,
+
+      isScreenAllowed: false,
+      isRecording: false,
+
+      isPresenter: true,
+      isVideoPrivacyActive: false,
     })
 
     const peers = reactive({})

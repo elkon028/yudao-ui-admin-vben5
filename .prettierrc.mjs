@@ -4,7 +4,7 @@ export default {
   ...config,
   overrides: [
     {
-      files: ['apps/web-local/**/*'],
+      files: ['apps/web-local/**/*', 'apps/sfu-server/**/*'],
       options: {
         bracketSameLine: true,
         printWidth: 120,

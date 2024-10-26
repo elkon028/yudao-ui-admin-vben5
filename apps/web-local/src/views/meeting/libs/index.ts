@@ -1,1 +1,5 @@
+export * from './Client'
+export * from './LocalDevice'
+export * from './Logger'
+export * from './Preset'
 export * from './Room'

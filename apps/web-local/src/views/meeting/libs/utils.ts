@@ -31,3 +31,7 @@ export function isTablet(userAgent: string) {
 export function isIpad(userAgent: string) {
   return /macintosh/.test(userAgent) && 'ontouchend' in document
 }
+
+export const userAgent = navigator.userAgent.toLowerCase()
+export const isTabletDevice = isTablet(userAgent)
+export const isIPadDevice = isIpad(userAgent)

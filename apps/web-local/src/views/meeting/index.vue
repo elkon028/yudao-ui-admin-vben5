@@ -87,7 +87,7 @@ useRoom()
         </div>
       </div>
       <template #footer>
-        <ElButton size="large" type="primary"> 进 入 会 议 </ElButton>
+        <ElButton size="large" type="primary" @click="room.createClient()"> 进 入 会 议 </ElButton>
       </template>
     </SwalDialog>
   </div>

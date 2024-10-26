@@ -306,7 +306,7 @@ export default defineConfig([
     },
   },
   {
-    files: ['apps/web-local/**/*'],
+    files: ['apps/web-local/**/*', 'apps/sfu-server/**/*'],
     rules: {
       '@typescript-eslint/no-dynamic-delete': 'off',
       '@typescript-eslint/no-non-null-assertion': 'off',
@@ -331,6 +331,13 @@ export default defineConfig([
       'unicorn/no-nested-ternary': 'off', // 嵌套三元表达式
       'unicorn/prefer-add-event-listener': 'off',
       'vue/html-closing-bracket-newline': 'off',
+    },
+  },
+  {
+    files: ['apps/sfu-server/**/*'],
+    rules: {
+      'no-async-promise-executor': 'off',
+      'unicorn/no-process-exit': 'off',
     },
   },
 ]);
