@@ -306,7 +306,7 @@ export default defineConfig([
     },
   },
   {
-    files: ['apps/web-local/**/*', 'apps/sfu-server/**/*'],
+    files: ['apps/web-local/**/*'],
     rules: {
       '@typescript-eslint/no-dynamic-delete': 'off',
       '@typescript-eslint/no-non-null-assertion': 'off',
@@ -336,8 +336,15 @@ export default defineConfig([
   {
     files: ['apps/sfu-server/**/*'],
     rules: {
+      '@typescript-eslint/no-extraneous-class': 'off',
+      'n/prefer-global/process': 'off',
       'no-async-promise-executor': 'off',
+      'perfectionist/sort-classes': 'off',
+      'perfectionist/sort-imports': 'off',
+      'prettier/prettier': 'off',
+      'unicorn/no-anonymous-default-export': 'off',
       'unicorn/no-process-exit': 'off',
+      'unicorn/prefer-module': 'off',
     },
   },
 ]);

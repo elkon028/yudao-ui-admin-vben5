@@ -6,6 +6,10 @@
     },
     {
       "name": "@vben/sfu-server",
+      "path": "apps/dist",
+    },
+    {
+      "name": "@vben/sfu-server",
       "path": "apps/sfu-server",
     },
     {
