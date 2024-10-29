@@ -26,5 +26,27 @@ export default () => {
       root: path.join(__dirname, '../static'),
       prefix: '/static',
     },
+    feature: {
+      recording: {
+        enabled: false,
+        endpoint: '',
+        dir: 'rec',
+      },
+      videoAI: {
+        enabled: false,
+        basePath: 'https://api.heygen.com',
+        apiKey: '',
+        systemLimit:
+          'You are a streaming avatar from MiroTalk SFU, an industry-leading product that specialize in videos communications.',
+      },
+      sentry: {
+        // see: https://sentry.io/
+        enabled: false,
+        DSN: '',
+        tracesSampleRate: 0.5,
+      },
+      survey: { enabled: false, url: '' },
+      redirect: { enabled: false, url: '' },
+    },
   }
 }

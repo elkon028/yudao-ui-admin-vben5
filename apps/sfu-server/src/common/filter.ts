@@ -1,22 +1,23 @@
 import { ArgumentsHost, Catch, ExceptionFilter, HttpException, Logger } from '@nestjs/common'
 import { isObject } from 'class-validator'
-import { Request, Response } from 'express'
+// pnpm add fastify
+import { FastifyReply, FastifyRequest } from 'fastify'
 
-const logger = new Logger('SFUHttpExceptionFilter')
+const logger = new Logger('SFUExceptionFilter')
 
 @Catch(HttpException)
-export class SFUErrorFilter implements ExceptionFilter {
+export class SFUHttpExceptionFilter implements ExceptionFilter {
   catch(exception: HttpException, host: ArgumentsHost) {
     const ctx = host.switchToHttp()
-    const request = ctx.getRequest<Request>()
-    const response = ctx.getResponse<Response>()
+    const request = ctx.getRequest<FastifyRequest>()
+    const response = ctx.getResponse<FastifyReply>()
 
     const status = exception.getStatus()
     const errorResponse = exception.getResponse()
 
     logger.error(errorResponse)
 
-    response.status(status).json({
+    response.code(status).send({
       path: request.url,
       time: Date.now(),
       code: 1,

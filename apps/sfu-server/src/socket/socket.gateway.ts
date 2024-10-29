@@ -1,55 +1,40 @@
-import { Logger } from '@nestjs/common'
-import { MessageBody, SubscribeMessage, WebSocketGateway } from '@nestjs/websockets'
-
-import { CreateSocketDto } from './dto/create-socket.dto'
-import { UpdateSocketDto } from './dto/update-socket.dto'
+import { Logger, UseInterceptors } from '@nestjs/common'
+import { ConnectedSocket, MessageBody, SubscribeMessage, WebSocketGateway } from '@nestjs/websockets'
+import { Socket } from 'socket.io'
 import { SocketService } from './socket.service'
-
-const logger = new Logger('SocketGateway')
+import { WorkerService } from './worker.service'
+import { SFUWsResponseInterceptor } from '../common'
 
 @WebSocketGateway({
-  cors: {
-    origin: '*',
-  },
+  cors: { origin: '*' },
   transports: ['websocket'],
 })
+// 统一返回
+@UseInterceptors(new SFUWsResponseInterceptor())
 export class SocketGateway {
-  constructor(private readonly socketService: SocketService) {}
+  private readonly logger = new Logger(`SFU-${SocketGateway.name}`)
 
-  afterInit(server) {
-    logger.log('Socket server initialized', server)
+  constructor(
+    private readonly socketService: SocketService,
+    private readonly workerService: WorkerService,
+  ) {}
+
+  async afterInit() {
+    this.logger.log('Socket server initialized')
+    await this.workerService.init()
   }
 
-  handleConnection(client) {
-    logger.log(`client connected with id: ${client.id}`)
+  handleConnection(@ConnectedSocket() client: Socket) {
+    this.logger.log(`Client connected with id: ${client.id}`)
   }
 
-  handleDisconnect(client) {
-    logger.log(`client disconnected with id: ${client.id}`)
+  handleDisconnect(@ConnectedSocket() client: Socket) {
+    this.logger.log(`Client disconnected with id: ${client.id}`)
   }
 
-  @SubscribeMessage('createSocket')
-  create(@MessageBody() createSocketDto: CreateSocketDto) {
-    return this.socketService.create(createSocketDto)
-  }
-
-  @SubscribeMessage('findAllSocket')
-  findAll() {
-    return this.socketService.findAll()
-  }
-
-  @SubscribeMessage('findOneSocket')
-  findOne(@MessageBody() id: number) {
-    return this.socketService.findOne(id)
-  }
-
-  @SubscribeMessage('removeSocket')
-  remove(@MessageBody() id: number) {
-    return this.socketService.remove(id)
-  }
-
-  @SubscribeMessage('updateSocket')
-  update(@MessageBody() updateSocketDto: UpdateSocketDto) {
-    return this.socketService.update(updateSocketDto.id, updateSocketDto)
+  @SubscribeMessage('createRoom')
+  async createRoom(@ConnectedSocket() client: Socket, @MessageBody() data: any): Promise<KeyValue> {
+    client.roomId = data.roomId
+    return await this.socketService.createRoom(client)
   }
 }

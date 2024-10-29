@@ -1,5 +1,7 @@
 import { Injectable } from '@nestjs/common'
 import os from 'node:os'
+import crypto from 'node:crypto'
+import path from 'node:path'
 
 @Injectable()
 export class UtilsService {
@@ -18,6 +20,14 @@ export class UtilsService {
       }
     }
     return '0.0.0.0'
+  }
+
+  MD5(data: string): string {
+    return crypto.createHash('md5').update(data).digest('hex')
+  }
+
+  resolvePath(filePath: string) {
+    return path.resolve(path.dirname(__dirname), filePath)
   }
 }
 

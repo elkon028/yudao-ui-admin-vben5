@@ -3,9 +3,9 @@ import { AppController } from './app.controller'
 import { AppService } from './app.service'
 import { HttpModule } from '@nestjs/axios'
 import { ConfigModule, ConfigService } from '@nestjs/config'
-import { SocketModule } from './socket/socket.module'
 import { ApiModule } from './api/api.module'
 import { APP_PIPE } from '@nestjs/core'
+import { SocketModule } from './socket/socket.module'
 import config from './config'
 
 @Module({
@@ -15,8 +15,8 @@ import config from './config'
       load: [...config],
     }),
     HttpModule,
-    SocketModule,
     ApiModule,
+    SocketModule,
   ],
   controllers: [AppController],
   providers: [

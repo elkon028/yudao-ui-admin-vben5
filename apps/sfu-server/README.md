@@ -14,6 +14,12 @@
 
 ```bash
 $ pnpm install
+
+# platform-express
+pnpm add @nestjs/platform-express express swagger-ui-express
+pnpm add -D @types/express
+# platform-fastify
+pnpm add @nestjs/platform-fastify fastify @fastify/swagger
 ```
 
 ## Compile and run the project
