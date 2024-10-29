@@ -716,7 +716,7 @@ importers:
         specifier: ^12.0.1
         version: 12.0.1
       '@fastify/static':
-        specifier: ^7.0.0
+        specifier: ^7.0.4
         version: 7.0.4
       '@fastify/swagger':
         specifier: ^9.2.0
