@@ -57,7 +57,7 @@ export class Room {
 
   create(roomId: string, worker: types.Worker) {
     const mediasoupConfig = this.configService.get('mediasoup')
-    const featureConfig = this.configService.get('feature')
+    const featureConfig = this.configService.get('app.feature')
 
     this.id = roomId
     this.worker = worker

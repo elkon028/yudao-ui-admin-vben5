@@ -1,17 +1,12 @@
 import fs from 'node:fs'
-import path from 'node:path'
+import { registerAs } from '@nestjs/config'
 
-export default () => {
-  let httpsOptions = {}
-  if (process.env.SFU_ENABLE_HTTPS) {
-    httpsOptions = {
-      key: fs.readFileSync(process.env.SFU_SSL_KEY_PATH),
-      cert: fs.readFileSync(process.env.SFU_SSL_CERT_PATH),
-      // passphrase: process.env.SFU_SSL_KEY_PASSPHRASE,
-    }
-  }
+export default registerAs('app', () => {
   return {
     server: {
+      port: 3110,
+      host: '0.0.0.0',
+      // If the value is false, do not enable CORS
       cors: {
         origin: '*',
         methods: 'GET,POST',
@@ -20,11 +15,12 @@ export default () => {
         preflightContinue: false,
         optionsSuccessStatus: 204,
       },
-      httpsOptions,
-    },
-    staticAssets: {
-      root: path.join(__dirname, '../static'),
-      prefix: '/static',
+      // If the value is null, do not enable SSL
+      https: {
+        key: fs.readFileSync('./certs/key.pem'),
+        cert: fs.readFileSync('./certs/cert.pem'),
+        // passphrase: process.env.SFU_SSL_KEY_PASSPHRASE,
+      },
     },
     feature: {
       recording: {
@@ -49,4 +45,4 @@ export default () => {
       redirect: { enabled: false, url: '' },
     },
   }
-}
+})

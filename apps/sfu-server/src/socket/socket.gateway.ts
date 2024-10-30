@@ -3,10 +3,13 @@ import { ConnectedSocket, MessageBody, SubscribeMessage, WebSocketGateway } from
 import { Socket } from 'socket.io'
 import { SocketService } from './socket.service'
 import { WorkerService } from './worker.service'
-import { SFUWsResponseInterceptor } from '../common'
+import { SFUWsResponseInterceptor } from '@/common'
+import useAppConfig from '@/config/app.config'
+
+const appConfig = useAppConfig()
 
 @WebSocketGateway({
-  cors: { origin: '*' },
+  cors: appConfig.server.cors,
   transports: ['websocket'],
 })
 // 统一返回
@@ -36,5 +39,10 @@ export class SocketGateway {
   async createRoom(@ConnectedSocket() client: Socket, @MessageBody() data: any): Promise<KeyValue> {
     client.roomId = data.roomId
     return await this.socketService.createRoom(client)
+  }
+
+  @SubscribeMessage('joinRoom')
+  async joinRoom(@ConnectedSocket() client: Socket, @MessageBody() data: any): Promise<KeyValue> {
+    return await this.socketService.joinRoom(client, data)
   }
 }

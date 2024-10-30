@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common'
 import os from 'node:os'
-import crypto from 'node:crypto'
+import crypto from 'crypto-js'
 import path from 'node:path'
 
 @Injectable()
@@ -22,12 +22,31 @@ export class UtilsService {
     return '0.0.0.0'
   }
 
+  getSocketIp(socket: any): null | string {
+    let address = socket.handshake.headers['x-forwarded-for'] as null | string | undefined
+    address = address || socket.handshake.address
+
+    if (!address || address === '::1') {
+      return null
+    }
+
+    return address
+  }
+
   MD5(data: string): string {
-    return crypto.createHash('md5').update(data).digest('hex')
+    return crypto.MD5(data).toString()
   }
 
   resolvePath(filePath: string) {
     return path.resolve(path.dirname(__dirname), filePath)
+  }
+
+  bytesToSize(bytes: number): string {
+    const sizes = ['B', 'K', 'M', 'G', 'T']
+    const KIBI = 1024
+    if (bytes === 0) return '0 B'
+    const i = Math.floor(Math.log(bytes) / Math.log(KIBI))
+    return `${(bytes / KIBI ** i).toFixed(2)} ${sizes[i]}`
   }
 }
 

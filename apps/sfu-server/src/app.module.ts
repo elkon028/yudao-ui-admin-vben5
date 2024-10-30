@@ -1,11 +1,13 @@
 import { Module, ValidationPipe } from '@nestjs/common'
+import { APP_PIPE } from '@nestjs/core'
+import { ConfigModule, ConfigService } from '@nestjs/config'
+import { HttpModule } from '@nestjs/axios'
 import { AppController } from './app.controller'
 import { AppService } from './app.service'
-import { HttpModule } from '@nestjs/axios'
-import { ConfigModule, ConfigService } from '@nestjs/config'
 import { ApiModule } from './api/api.module'
-import { APP_PIPE } from '@nestjs/core'
 import { SocketModule } from './socket/socket.module'
+import { AuthModule } from './auth/auth.module'
+import { UsersModule } from './users/users.module'
 import config from './config'
 
 @Module({
@@ -17,6 +19,8 @@ import config from './config'
     HttpModule,
     ApiModule,
     SocketModule,
+    AuthModule,
+    UsersModule,
   ],
   controllers: [AppController],
   providers: [

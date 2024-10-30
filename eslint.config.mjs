@@ -342,6 +342,7 @@ export default defineConfig([
       'perfectionist/sort-classes': 'off',
       'perfectionist/sort-imports': 'off',
       'prettier/prettier': 'off',
+      'spaced-comment': 'off',
       'unicorn/no-anonymous-default-export': 'off',
       'unicorn/no-process-exit': 'off',
       'unicorn/prefer-module': 'off',

@@ -2,19 +2,17 @@ import { ValidationPipe } from '@nestjs/common'
 import { NestFactory } from '@nestjs/core'
 import { FastifyAdapter, NestFastifyApplication } from '@nestjs/platform-fastify'
 import { AppModule } from './app.module'
-import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger'
+import { SwaggerModule } from '@nestjs/swagger'
 
 import { SFUHttpExceptionFilter, SFUResponseInterceptor } from './common'
-import useAppConfig from './config/app.config'
+import useAppConfig from '@/config/app.config'
+import swaggerConfig from '@/config/swagger.config'
 
 const appConfig = useAppConfig()
 
 async function bootstrap() {
-  const app = await NestFactory.create<NestFastifyApplication>(
-    AppModule,
-    new FastifyAdapter({ https: appConfig.server.httpsOptions }),
-  )
-  app.enableCors(appConfig.server.cors)
+  const { https = null, port = 3110, host = '0.0.0.0', cors = null } = appConfig.server
+  const app = await NestFactory.create<NestFastifyApplication>(AppModule, new FastifyAdapter({ https }), { cors })
 
   // 全局异常过滤器
   app.useGlobalFilters(new SFUHttpExceptionFilter())
@@ -29,18 +27,10 @@ async function bootstrap() {
     }),
   )
   // swagger文档
-  const swaggerConfig = new DocumentBuilder()
-    .setTitle('SFU-Server API')
-    .setDescription('SFU-Server API 文档')
-    .setVersion('1.0')
-    .build()
   const document = SwaggerModule.createDocument(app, swaggerConfig)
   SwaggerModule.setup('/docs', app, document)
 
-  await app.listen({
-    port: Number(process.env.SFU_SERVER_PORT) || 3110,
-    host: process.env.SFU_SERVER_HOST || '0.0.0.0',
-  })
+  await app.listen({ port, host })
 }
 
 bootstrap()
