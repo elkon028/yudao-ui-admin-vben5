@@ -5,20 +5,40 @@
       integrity="sha384-KAZ4DtjNhLChOB/hxXuKqhMLYvx3b5MlT55xPEiNmREKRzeEm+RVPlTnAn0ajQNs"
       crossorigin="anonymous"></script>
     <script>
-      const socket = io('https://localhost:3110', {
+      const socket = io('https://localhost:3110/webrtc', {
+        auth: {
+          token: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9',
+        },
         transports: ['websocket'],
       })
-      socket.on('connect', function () {
+      socket.request = function request(event, data = {}) {
+        return new Promise((resolve, reject) => {
+          socket.emit(event, data, data => {
+            if (data.error) {
+              reject(data.error)
+            } else {
+              resolve(data)
+            }
+          })
+        })
+      }
+      socket.on('connect', async () => {
         console.log('Connected')
 
-        socket.emit('createRoom', { roomId: 'room-id-123' })
+        socket.request('createRoom', { roomId: 'room-id-123' })
+        socket
+          .request('joinRoom', {
+            peerInfo: { peerName: 'elkon', peerUUID: 'peerUUID', peerId: socket.id },
+          })
+          .then(data => {
+            console.log('joinRoom', data)
+          })
       })
-      socket.on('createRoom', function (data) {
-        console.log('createRoom', data)
-      })
+
       socket.on('exception', error => {
         console.error('Error:', error)
       })
+
       socket.on('disconnect', function () {
         console.log('Disconnected')
       })

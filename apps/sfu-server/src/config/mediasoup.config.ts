@@ -1,5 +1,5 @@
 import { registerAs } from '@nestjs/config'
-import { utils } from '@libs/utils'
+import * as utils from '@/utils'
 
 export default registerAs('mediasoup', () => {
   const IPv4 = utils.getIPv4()

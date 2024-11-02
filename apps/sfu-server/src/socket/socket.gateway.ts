@@ -1,15 +1,18 @@
+import { Socket } from 'socket.io'
 import { Logger, UseInterceptors } from '@nestjs/common'
 import { ConnectedSocket, MessageBody, SubscribeMessage, WebSocketGateway } from '@nestjs/websockets'
-import { Socket } from 'socket.io'
+
 import { SocketService } from './socket.service'
 import { WorkerService } from './worker.service'
-import { SFUWsResponseInterceptor } from '@/common'
-import useAppConfig from '@/config/app.config'
+import { ValidatorService } from './validator.service'
 
-const appConfig = useAppConfig()
+import { Reply, SFUWsResponseInterceptor } from '@/common'
+import useServerConfig from '@/config/server.config'
+
+const serverConfig = useServerConfig()
 
 @WebSocketGateway({
-  cors: appConfig.server.cors,
+  cors: serverConfig.cors,
   transports: ['websocket'],
 })
 // 统一返回
@@ -20,6 +23,7 @@ export class SocketGateway {
   constructor(
     private readonly socketService: SocketService,
     private readonly workerService: WorkerService,
+    private readonly validatorService: ValidatorService,
   ) {}
 
   async afterInit() {
@@ -33,10 +37,14 @@ export class SocketGateway {
 
   handleDisconnect(@ConnectedSocket() client: Socket) {
     this.logger.log(`Client disconnected with id: ${client.id}`)
+    this.socketService.disconnect(client)
   }
 
   @SubscribeMessage('createRoom')
   async createRoom(@ConnectedSocket() client: Socket, @MessageBody() data: any): Promise<KeyValue> {
+    if (!this.validatorService.isValidRoomId(data.roomId)) {
+      return Reply.error('Invalid roomId')
+    }
     client.roomId = data.roomId
     return await this.socketService.createRoom(client)
   }

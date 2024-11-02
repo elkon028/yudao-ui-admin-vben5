@@ -6,6 +6,12 @@ declare module 'socket.io' {
   }
 }
 
+declare module 'fastify' {
+  interface FastifyRequest {
+    user: object
+  }
+}
+
 declare global {
   interface Fn<T = any> {
     (...arg: T[]): T
@@ -19,6 +25,10 @@ declare global {
 
   interface KeyValue<T = any> {
     [key: string]: T
+  }
+
+  type AllowDynamicDelete<T> = {
+    [P in keyof T]: T[P]
   }
 
   interface ResultType<T = any> {

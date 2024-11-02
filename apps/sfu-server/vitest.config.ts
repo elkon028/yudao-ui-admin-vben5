@@ -1,18 +1,19 @@
 import swc from 'unplugin-swc'
 import { defineConfig } from 'vitest/config'
+import * as path from 'node:path'
 
 export default defineConfig({
   test: {
     globals: true,
     alias: {
-      '@src': './src',
+      '@': path.resolve(__dirname, 'src'),
       '@test': './test',
     },
     root: './',
   },
   resolve: {
     alias: {
-      '@src': './src',
+      '@': path.resolve(__dirname, 'src'),
       '@test': './test',
     },
   },

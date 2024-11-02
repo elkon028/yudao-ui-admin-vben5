@@ -7,10 +7,9 @@
     "baseUrl": "./",
     "module": "commonjs",
     "paths": {
-      "@/*": ["src/*"],
-      "@libs/utils": ["libs/utils/src"],
-      "@libs/utils/*": ["libs/utils/src/*"]
+      "@/*": ["src/*"]
     },
+    "types": ["vitest/globals"],
     "strictBindCallApply": false,
     "strictNullChecks": false,
     "noFallthroughCasesInSwitch": false,

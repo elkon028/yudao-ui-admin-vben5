@@ -1,29 +1,26 @@
-import { ArgumentsHost, Catch, ExceptionFilter, HttpException, Logger } from '@nestjs/common'
-import { isObject } from 'class-validator'
-// pnpm add fastify
+import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus, Logger } from '@nestjs/common'
 import { FastifyReply, FastifyRequest } from 'fastify'
 
 const logger = new Logger('SFUExceptionFilter')
 
-@Catch(HttpException)
-export class SFUHttpExceptionFilter implements ExceptionFilter {
-  catch(exception: HttpException, host: ArgumentsHost) {
+@Catch()
+export class SFUExceptionFilter implements ExceptionFilter {
+  catch(exception: Error | HttpException, host: ArgumentsHost) {
     const ctx = host.switchToHttp()
     const request = ctx.getRequest<FastifyRequest>()
     const response = ctx.getResponse<FastifyReply>()
 
-    const status = exception.getStatus()
-    const errorResponse = exception.getResponse()
+    logger.debug(exception)
 
-    logger.error(errorResponse)
+    const status = exception instanceof HttpException ? exception.getStatus() : HttpStatus.INTERNAL_SERVER_ERROR
 
     response.code(status).send({
       path: request.url,
-      time: Date.now(),
+      timestamp: Date.now(),
       code: 1,
       status,
-      error: exception,
-      message: isObject(errorResponse) && 'message' in errorResponse ? errorResponse.message : exception.message,
+      error: exception.name,
+      message: exception.message || 'Internal Server Error',
     })
   }
 }

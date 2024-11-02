@@ -9,7 +9,7 @@ export class WorkerService {
   workers: mediasoup.types.Worker[] = []
   nextIndex = 0
 
-  constructor(private configService: ConfigService) {
+  constructor(private readonly configService: ConfigService) {
     this.workers = []
     this.nextIndex = 0
   }

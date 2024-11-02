@@ -336,12 +336,15 @@ export default defineConfig([
   {
     files: ['apps/sfu-server/**/*'],
     rules: {
+      '@typescript-eslint/no-dynamic-delete': 'off',
       '@typescript-eslint/no-extraneous-class': 'off',
+      'array-callback-return': 'off',
       'n/prefer-global/process': 'off',
       'no-async-promise-executor': 'off',
       'perfectionist/sort-classes': 'off',
       'perfectionist/sort-imports': 'off',
       'prettier/prettier': 'off',
+      'regexp/no-unused-capturing-group': 'off',
       'spaced-comment': 'off',
       'unicorn/no-anonymous-default-export': 'off',
       'unicorn/no-process-exit': 'off',

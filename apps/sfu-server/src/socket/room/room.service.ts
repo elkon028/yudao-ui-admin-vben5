@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common'
 import { Socket } from 'socket.io'
 import { Room } from './room'
+import { PeerService } from '../peer.service'
 
 @Injectable()
 export class RoomService {
@@ -23,7 +24,7 @@ export class RoomService {
 
   getRoomAndPeer(socket: Socket) {
     const room = this.getRoom(socket)
-    const peer = this.getPeer(socket)
+    const peer: PeerService = this.getPeer(socket)
 
     return { room, peer }
   }
@@ -34,7 +35,7 @@ export class RoomService {
 
   getPeer(socket: Socket) {
     const room = this.getRoom(socket)
-    return room?.getPeer(socket.id)
+    return room.getPeer(socket.id)
   }
 
   roomExists(socket: Socket) {

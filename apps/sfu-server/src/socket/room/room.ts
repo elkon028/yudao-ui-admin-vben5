@@ -1,6 +1,6 @@
 import fs from 'node:fs'
 import { v4 as uuidv4 } from 'uuid'
-import { utils } from '@libs/utils'
+import * as utils from '@/utils'
 
 import { Injectable, Logger } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
@@ -41,7 +41,7 @@ export class Room {
   survey: any
   redirect: any
   videoAIEnabled: boolean
-  peers: Map<any, any>
+  peers: Map<string, PeerService>
   bannedPeers: any[]
   webRtcTransport: KeyValue
   router: types.Router
@@ -57,7 +57,10 @@ export class Room {
 
   create(roomId: string, worker: types.Worker) {
     const mediasoupConfig = this.configService.get('mediasoup')
-    const featureConfig = this.configService.get('app.feature')
+    const recordingConfig = this.configService.get('recording')
+    const surveyConfig = this.configService.get('survey')
+    const redirectConfig = this.configService.get('redirect')
+    const heygenConfig = this.configService.get('heygen')
 
     this.id = roomId
     this.worker = worker
@@ -80,8 +83,8 @@ export class Room {
     this._hostOnlyRecording = false
     // ##########################
     this.recording = {
-      recSyncServerRecording: featureConfig.recording?.enabled || false,
-      recSyncServerEndpoint: featureConfig.recording?.endpoint || '',
+      recSyncServerRecording: recordingConfig.enabled || false,
+      recSyncServerEndpoint: recordingConfig.endpoint || '',
     }
     // ##########################
     this._moderator = {
@@ -94,9 +97,9 @@ export class Room {
       chat_cant_privately: false,
       chat_cant_chatgpt: false,
     }
-    this.survey = featureConfig.survey
-    this.redirect = featureConfig.redirect
-    this.videoAIEnabled = featureConfig.videoAI.enabled || false
+    this.survey = surveyConfig
+    this.redirect = redirectConfig
+    this.videoAIEnabled = heygenConfig.enabled || false
     this.peers = new Map()
     this.bannedPeers = []
 

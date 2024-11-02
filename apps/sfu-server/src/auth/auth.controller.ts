@@ -1,20 +1,28 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Post, Request, UseGuards } from '@nestjs/common'
+import { Body, Controller, Get, Post, Request, UseGuards } from '@nestjs/common'
+import { FastifyRequest } from 'fastify'
 import { AuthGuard } from './auth.guard'
 import { AuthService } from './auth.service'
+import { ApiBearerAuth, ApiBody, ApiOperation } from '@nestjs/swagger'
+import { LoginDto } from './dto'
 
 @Controller('auth')
 export class AuthController {
   constructor(private authService: AuthService) {}
 
-  @HttpCode(HttpStatus.OK)
+  @ApiBody({
+    type: LoginDto,
+    description: '登录参数',
+  })
+  @ApiOperation({ summary: '用户登录' })
   @Post('login')
-  signIn(@Body() signInDto: Record<string, any>) {
+  signIn(@Body() signInDto: LoginDto) {
     return this.authService.signIn(signInDto.username, signInDto.password)
   }
 
+  @ApiBearerAuth()
   @UseGuards(AuthGuard)
   @Get('profile')
-  getProfile(@Request() request) {
+  getProfile(@Request() request: FastifyRequest) {
     return request.user
   }
 }

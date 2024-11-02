@@ -39,6 +39,7 @@ export class PeerService {
     this.transports = new Map()
     this.consumers = new Map()
     this.producers = new Map()
+    return this
   }
 
   // ####################################################

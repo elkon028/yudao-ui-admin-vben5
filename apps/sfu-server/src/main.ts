@@ -1,36 +1,36 @@
-import { ValidationPipe } from '@nestjs/common'
+import { Logger, ValidationPipe } from '@nestjs/common'
 import { NestFactory } from '@nestjs/core'
 import { FastifyAdapter, NestFastifyApplication } from '@nestjs/platform-fastify'
 import { AppModule } from './app.module'
 import { SwaggerModule } from '@nestjs/swagger'
 
-import { SFUHttpExceptionFilter, SFUResponseInterceptor } from './common'
-import useAppConfig from '@/config/app.config'
+import { SFUExceptionFilter, SFUResponseInterceptor } from './common'
+import useServerConfig from '@/config/server.config'
 import swaggerConfig from '@/config/swagger.config'
 
-const appConfig = useAppConfig()
+const serverConfig = useServerConfig()
 
 async function bootstrap() {
-  const { https = null, port = 3110, host = '0.0.0.0', cors = null } = appConfig.server
+  const logger = new Logger('bootstrap')
+  const { https = null, cors = null, host = '0.0.0.0', port = 3110 } = serverConfig
   const app = await NestFactory.create<NestFastifyApplication>(AppModule, new FastifyAdapter({ https }), { cors })
 
   // 全局异常过滤器
-  app.useGlobalFilters(new SFUHttpExceptionFilter())
+  app.useGlobalFilters(new SFUExceptionFilter())
 
   // 全局拦截器
   app.useGlobalInterceptors(new SFUResponseInterceptor())
 
   // 全局验证管道
-  app.useGlobalPipes(
-    new ValidationPipe({
-      transform: true,
-    }),
-  )
+  app.useGlobalPipes(new ValidationPipe({ transform: true }))
+
   // swagger文档
   const document = SwaggerModule.createDocument(app, swaggerConfig)
   SwaggerModule.setup('/docs', app, document)
 
-  await app.listen({ port, host })
+  await app.listen({ port, host }, (_, address) => {
+    logger.log(`SFUApp is runing on: ${address}`)
+  })
 }
 
 bootstrap()

@@ -1,24 +1,28 @@
 import { Module } from '@nestjs/common'
+import { HttpModule } from '@nestjs/axios'
+import { JwtModule } from '@nestjs/jwt'
 import { AuthController } from './auth.controller'
 import { AuthService } from './auth.service'
-import { UsersModule } from '../users/users.module'
-import { JwtModule } from '@nestjs/jwt'
+import { WebModule } from '@/web/web.module'
 import useJwtConfig from '@/config/jwt.config'
-import { QueryRunnerAlreadyReleasedError } from 'typeorm'
 
 const jwtConfig = useJwtConfig()
 
 @Module({
   imports: [
-    QueryRunnerAlreadyReleasedError,
-    UsersModule,
+    HttpModule.register({
+      timeout: 5000,
+      maxRedirects: 5,
+    }),
     JwtModule.register({
       global: true,
       secret: jwtConfig.secret,
       signOptions: { expiresIn: jwtConfig.expiresIn },
     }),
+    WebModule,
   ],
   controllers: [AuthController],
   providers: [AuthService],
+  exports: [AuthService],
 })
 export class AuthModule {}
