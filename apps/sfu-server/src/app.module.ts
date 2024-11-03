@@ -8,7 +8,7 @@ import { AppService } from './app.service'
 import { WebModule } from './web/web.module'
 import { AuthModule } from './auth/auth.module'
 import { WebrtcModule } from './webrtc/webrtc.module'
-import entities from '@/web/entities'
+import entities from '@/common/entities'
 import config from './config'
 
 @Module({

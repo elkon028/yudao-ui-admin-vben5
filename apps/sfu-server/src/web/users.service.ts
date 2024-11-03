@@ -1,8 +1,10 @@
 import { Injectable } from '@nestjs/common'
 import { InjectRepository } from '@nestjs/typeorm'
 import { Repository } from 'typeorm'
-import { User } from './entities'
+import { instanceToPlain } from 'class-transformer'
+import { User } from '@/common/entities'
 import { UserCreateDto } from './dto'
+import * as utils from '@/utils'
 
 @Injectable()
 export class UsersService {
@@ -12,16 +14,21 @@ export class UsersService {
   ) {}
 
   async create(userCreateDto: UserCreateDto): Promise<null | User> {
+    const salt = utils.genRandomString(10)
+    userCreateDto.password = utils.encrypt(userCreateDto.password, salt)
     const user = this.usersRepository.create(userCreateDto)
+    user.salt = salt
     await this.usersRepository.insert(user)
-    return user
+    return instanceToPlain(user) as User
   }
 
-  async findOne(id: number): Promise<null | User> {
-    return await this.usersRepository.findOne({ where: { id } })
+  async findOne(id: number, exposeAll: boolean = false): Promise<null | User> {
+    const user = await this.usersRepository.findOne({ where: { id } })
+    return exposeAll ? user : (instanceToPlain(user) as User)
   }
 
-  async findByUsername(username: string): Promise<null | User> {
-    return await this.usersRepository.findOne({ where: { username } })
+  async findByUsername(username: string, exposeAll: boolean = false): Promise<null | User> {
+    const user = await this.usersRepository.findOne({ where: { username } })
+    return exposeAll ? user : (instanceToPlain(user) as User)
   }
 }

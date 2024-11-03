@@ -5,6 +5,8 @@ import { JwtService } from '@nestjs/jwt'
 import { UsersService } from '@/web/users.service'
 import { firstValueFrom } from 'rxjs'
 
+import * as utils from '@/utils'
+
 @Injectable()
 export class AuthService {
   private readonly logger = new Logger(`SFU-${AuthService.name}`)
@@ -17,12 +19,12 @@ export class AuthService {
   ) {}
 
   async signIn(username: string, password: string): Promise<any> {
-    const user = await this.usersService.findByUsername(username)
+    const user = await this.usersService.findByUsername(username, true)
     if (!user) {
       throw new NotFoundException()
     }
 
-    if (user.password !== password) {
+    if (utils.decrypt(user.password, user.salt) !== password) {
       throw new UnauthorizedException()
     }
 

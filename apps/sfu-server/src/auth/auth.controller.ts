@@ -2,12 +2,16 @@ import { Body, Controller, Get, Post, Request, UseGuards } from '@nestjs/common'
 import { FastifyRequest } from 'fastify'
 import { AuthGuard } from './auth.guard'
 import { AuthService } from './auth.service'
+import { UsersService } from '@/web/users.service'
 import { ApiBearerAuth, ApiBody, ApiOperation } from '@nestjs/swagger'
 import { LoginDto } from './dto'
 
 @Controller('auth')
 export class AuthController {
-  constructor(private authService: AuthService) {}
+  constructor(
+    private usersService: UsersService,
+    private authService: AuthService,
+  ) {}
 
   @ApiBody({
     type: LoginDto,
@@ -22,7 +26,7 @@ export class AuthController {
   @ApiBearerAuth()
   @UseGuards(AuthGuard)
   @Get('profile')
-  getProfile(@Request() request: FastifyRequest) {
-    return request.user
+  async getProfile(@Request() request: FastifyRequest) {
+    return this.usersService.findOne(request.user.id)
   }
 }

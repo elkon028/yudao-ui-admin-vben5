@@ -14,8 +14,8 @@
       socket.request = function request(event, data = {}) {
         return new Promise((resolve, reject) => {
           socket.emit(event, data, data => {
-            if (data.error) {
-              reject(data.error)
+            if (data.code) {
+              reject(data.message)
             } else {
               resolve(data)
             }
@@ -28,7 +28,7 @@
         socket.request('createRoom', { roomId: 'room-id-123' })
         socket
           .request('joinRoom', {
-            peerInfo: { peerName: 'elkon', peerUUID: 'peerUUID', peerId: socket.id },
+            peerInfo: { peerName: 'elkon', peerId: socket.id },
           })
           .then(data => {
             console.log('joinRoom', data)

@@ -29,7 +29,7 @@ export class WebrtcGateway {
 
     client.on('createRoom', async (data: KeyValue, callback) => {
       client.roomId = data.roomId
-      callback(Reply.success('createRoom success'))
+      callback(await this.webrtcService.createRoom(client))
     })
 
     client.on('joinRoom', async (data: KeyValue, callback) => {

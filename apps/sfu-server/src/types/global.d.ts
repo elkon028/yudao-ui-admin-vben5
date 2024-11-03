@@ -8,7 +8,7 @@ declare module 'socket.io' {
 
 declare module 'fastify' {
   interface FastifyRequest {
-    user: object
+    user: Record<string, any>
   }
 }
 
