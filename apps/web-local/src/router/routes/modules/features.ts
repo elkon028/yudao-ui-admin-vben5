@@ -26,6 +26,17 @@ const routes: RouteRecordRaw[] = [
         path: '/meeting',
         component: () => import('#/views/meeting/index.vue'),
       },
+      {
+        meta: {
+          icon: 'fluent:device-meeting-room-remote-24-regular',
+          title: '进入会议',
+          hideInTab: true,
+          activePath: '/meeting',
+        },
+        name: 'MeetingRoom',
+        path: '/meeting/room',
+        component: () => import('#/views/meeting/room.vue'),
+      },
     ],
   },
   {

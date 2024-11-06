@@ -1,12 +1,13 @@
 import { Injectable, Logger } from '@nestjs/common'
+import { Exclude } from 'class-transformer'
 import { types } from 'mediasoup'
 
 @Injectable()
 export class PeerService {
+  @Exclude()
   private readonly logger = new Logger(`SFU-${PeerService.name}`)
 
   id: string
-  peerInfo: KeyValue
   peerHand: boolean
   peerName: string
   peerPresenter: boolean
@@ -14,18 +15,17 @@ export class PeerService {
   peerVideo: boolean
   peerVideoPrivacy: boolean
   peerRecording: boolean
+  peerScreen: boolean
 
   transports: Map<string, types.WebRtcTransport>
   consumers: Map<string, types.Consumer>
   producers: Map<string, types.Producer>
 
   create(socketId: string, data: KeyValue) {
-    const { peerInfo } = data
-
-    const { peerName, peerPresenter, peerAudio, peerVideo, peerVideoPrivacy, peerRecording, peerHand } = peerInfo
+    const { peerName, peerPresenter, peerAudio, peerVideo, peerVideoPrivacy, peerRecording, peerHand, peerScreen } =
+      data
 
     this.id = socketId
-    this.peerInfo = peerInfo
     this.peerName = peerName
     this.peerPresenter = peerPresenter
     this.peerAudio = peerAudio
@@ -33,11 +33,26 @@ export class PeerService {
     this.peerVideoPrivacy = peerVideoPrivacy
     this.peerRecording = peerRecording
     this.peerHand = peerHand
+    this.peerScreen = peerScreen
 
     this.transports = new Map()
     this.consumers = new Map()
     this.producers = new Map()
     return this
+  }
+
+  get peerInfo() {
+    return {
+      id: this.id,
+      peerName: this.peerName,
+      peerPresenter: this.peerPresenter,
+      peerAudio: this.peerAudio,
+      peerVideo: this.peerVideo,
+      peerVideoPrivacy: this.peerVideoPrivacy,
+      peerRecording: this.peerRecording,
+      peerHand: this.peerHand,
+      peerScreen: this.peerScreen,
+    }
   }
 
   // ####################################################
@@ -49,41 +64,34 @@ export class PeerService {
     switch (data.type) {
       case 'audio':
       case 'audioType': {
-        this.peerInfo.peerAudio = data.status
         this.peerAudio = data.status
         break
       }
       case 'hand': {
-        this.peerInfo.peerHand = data.status
         this.peerHand = data.status
         break
       }
       case 'presenter': {
-        this.peerInfo.peerPresenter = data.status
         this.peerPresenter = data.status
         break
       }
       case 'privacy': {
-        this.peerInfo.peerVideoPrivacy = data.status
         this.peerVideoPrivacy = data.status
         break
       }
       case 'recording': {
-        this.peerInfo.peerRecording = data.status
         this.peerRecording = data.status
         break
       }
       case 'screen':
       case 'screenType': {
-        this.peerInfo.peerScreen = data.status
+        this.peerScreen = data.status
         break
       }
       case 'video':
       case 'videoType': {
-        this.peerInfo.peerVideo = data.status
         this.peerVideo = data.status
         if (data.status === false) {
-          this.peerInfo.peerVideoPrivacy = data.status
           this.peerVideoPrivacy = data.status
         }
         break

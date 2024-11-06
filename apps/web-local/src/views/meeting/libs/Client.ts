@@ -1,21 +1,46 @@
+import type { types } from 'mediasoup-client'
 import type { Socket } from 'socket.io-client'
 
 import DetectRTC from 'detectrtc'
+import * as mediasoupClient from 'mediasoup-client'
 import { io } from 'socket.io-client'
 
-import { useWebRTCStore } from './store'
+import { consumerManager, producerManger, store } from './'
+import { _EVENTS, mediaType } from './constants'
 import { isIPadDevice, isTabletDevice, userAgent } from './utils'
 
-export const store = useWebRTCStore()
-
 export class Client {
-  private baseUrl: string = 'ws://localhost:3010'
-  private socket: Socket
-  private PeerInfo: KeyValue = {}
-  isConnected: boolean = false
+  declare socket: Socket
 
-  constructor() {
-    this.socket = io(this.baseUrl, {
+  roomId: string = ''
+  peerId: string = ''
+  peerName: string = ''
+  peers: Map<string, KeyValue> = new Map()
+  isConnected: boolean = false
+  eventListeners: Map<string, []> = new Map()
+
+  declare device: types.Device
+  declare producerTransport: types.Transport<types.AppData>
+  declare consumerTransport: types.Transport<types.AppData>
+
+  consumers: Map<string, types.Consumer> = new Map()
+
+  _moderator: KeyValue = {}
+
+  // 广播模式(一对多)
+  isBroadcastingEnabled: boolean = false
+  // 大厅模式允许您仅在主持人批准后才允许进入
+  isLobbyEnabled: boolean = false
+
+  isRulesActive: boolean = true
+  isPresenter: boolean = true
+
+  declare localVideoStream: MediaStream
+
+  peerInfo: KeyValue = {}
+
+  init() {
+    this.socket = io(import.meta.env.VITE_WEBRTC_URL, {
       transports: ['websocket'],
       reconnection: true,
       reconnectionDelay: 1000,
@@ -24,234 +49,454 @@ export class Client {
       autoConnect: true,
     })
 
-    this.getPeerInfo()
+    this.roomId = 'room-id-123'
+    this.peerName = store.local.peerName
 
-    this.createRoom('room1').then(async () => {
-      console.log('Room created')
-      const data = {
-        room_id: 'room1',
-        peer_info: this.PeerInfo,
-      }
+    this.socket.on('connect', () => {
+      console.log('Connected to server')
+      this.peerId = this.socket.id!
 
-      await this.join(data)
-      // this.initSockets();
-      this.isConnected = true
-      // successCallback();
+      Object.keys(_EVENTS).forEach((evt) => {
+        this.eventListeners.set(evt, [])
+      })
+
+      this.createRoom(this.roomId).then(async () => {
+        console.log('Room created')
+
+        await this.joinRoom(this.getPeerInfo())
+        // this.initSockets();
+        this.isConnected = true
+        // successCallback();
+      })
+    })
+
+    this.socket.on('disconnect', () => {
+      console.log('Disconnected from server')
+      this.isConnected = false
     })
   }
 
-  async request(type: string, data: KeyValue = {}): Promise<KeyValue | string> {
+  async request(type: string, data: KeyValue = {}): Promise<any> {
     return new Promise((resolve, reject) => {
-      this.socket.emit(type, data, (event: KeyValue) => {
-        if (event.error) {
-          reject(event.error)
+      this.socket.emit(type, data, (event: any) => {
+        if (event.code) {
+          reject(event)
         } else {
-          resolve(event)
+          resolve(event.data)
         }
       })
     })
   }
 
   async createRoom(roomId: string) {
-    await this.request('createRoom', { room_id: roomId }).catch((error) => {
+    return this.request('createRoom', { roomId }).catch((error) => {
       console.log('Create room:', error)
     })
   }
 
-  async join(data: KeyValue) {
+  async joinRoom(data: KeyValue) {
     try {
-      const room = await this.request('join', data)
-      console.log('##### JOIN ROOM #####', room)
-      if (room === 'invalid') {
-        console.log('00-WARNING ----> Invalid Room name! Path traversal pattern detected!')
-        ElMessage.error({ message: 'Invalid Room name! Path traversal pattern detected!', type: 'error' })
-      }
-      console.log(typeof room)
-      if (typeof room === 'object') {
-        await this.joinAllowed(room)
-      }
+      const room: KeyValue = await this.request('joinRoom', data)
+
+      console.log('##### JOIN ROOM #####')
+
+      this.peers = new Map(room.peers)
+      await this.joinAllowed(room)
     } catch (error) {
       console.error('Join error:', error)
     }
   }
+
   async joinAllowed(room: KeyValue) {
     console.log('07 ----> Join Room allowed')
     await this.handleRoomInfo(room)
-    const peers = JSON.parse(room.peers)
-    console.log('07.1 ----> Peers', peers)
+    const { rtpCapabilities } = await this.request('getRouterRtpCapabilities')
+    console.log('07.2 ----> Get Router Rtp Capabilities', rtpCapabilities)
+    rtpCapabilities.headerExtensions = rtpCapabilities.headerExtensions.filter(
+      (ext: KeyValue) => ext.uri !== 'urn:3gpp:video-orientation',
+    )
+    await this.loadDevice(rtpCapabilities)
+    await this.initTransports(this.device)
+    // ###################################
+    this.socket.emit('getProducers')
+    // ###################################
+    if (this.isBroadcastingEnabled) {
+      this.isPresenter ? await this.startLocalMedia() : this.handleRoomBroadcasting()
+    } else {
+      await this.startLocalMedia()
+    }
   }
 
   async handleRoomInfo(room: KeyValue) {
     console.log('07.0 ----> Room Survey', room.survey)
-    // const survey = room.survey
-    // console.log('07.0 ----> Room Leave Redirect', room.redirect)
-    // const redirect = room.redirect
-    // const peers = new Map(JSON.parse(room.peers))
-    // participantsCount = peers.size
-    // // ME
-    // for (const peer of [...peers.keys()].filter((id) => id === this.peer_id)) {
-    //   const my_peer_info = peers.get(peer).peer_info
-    //   console.log('07.1 ----> My Peer info', my_peer_info)
-    //   isPresenter = window.localStorage.isReconnected === 'true' ? isPresenter : my_peer_info.peer_presenter
-    //   this.peer_info.peer_presenter = isPresenter
-    //   this.getId('isUserPresenter').innerText = isPresenter
-    //   window.localStorage.isReconnected = false
-    //   handleRules(isPresenter)
+    console.log('07.0 ----> Room Leave Redirect', room.redirect)
 
-    //   // ###################################################################################################
-    //   isBroadcastingEnabled = isPresenter && !room.broadcasting ? isBroadcastingEnabled : room.broadcasting
-    //   console.log('07.1 ----> ROOM BROADCASTING', isBroadcastingEnabled)
-    //   // ###################################################################################################
+    for (const id of this.peers.keys()) {
+      const peer: KeyValue = this.peers.get(id)!
+      if (peer.id === this.peerId) {
+        // ME
+        console.log('07.1 ----> My Peer info', peer)
 
-    //   if (BUTTONS.settings.tabRecording) {
-    //     room.config.hostOnlyRecording
-    //       ? (console.log('07.1 ----> WARNING Room Host only recording enabled'),
-    //         this.event(_EVENTS.hostOnlyRecordingOn))
-    //       : this.event(_EVENTS.hostOnlyRecordingOff)
-    //   }
+        // Handle Room moderator rules
+        if (room.moderator && (!this.isRulesActive || !this.isPresenter)) {
+          console.log('07.2 ----> ROOM MODERATOR', room.moderator)
+          const {
+            video_start_privacy,
+            audio_start_muted,
+            video_start_hidden,
+            audio_cant_unmute,
+            video_cant_unhide,
+            screen_cant_share,
+            chat_cant_privately,
+            chat_cant_chatgpt,
+          } = room.moderator
 
-    //   // ###################################################################################################
-    //   if (room.recording) this.recording = room.recording
-    //   if (room.recording && room.recording.recSyncServerRecording) {
-    //     console.log('07.1 WARNING ----> SERVER SYNC RECORDING ENABLED!')
-    //     this.recording.recSyncServerRecording = localStorageSettings.rec_server
-    //     if (BUTTONS.settings.tabRecording && !room.config.hostOnlyRecording) {
-    //       show(roomRecordingServer)
-    //     }
-    //     switchServerRecording.checked = this.recording.recSyncServerRecording
-    //   }
-    //   console.log('07.1 ----> SERVER SYNC RECORDING', this.recording)
-    //   // ###################################################################################################
+          store.moderator.video_start_privacy = video_start_privacy
+          store.moderator.audio_start_muted = audio_start_muted
+          store.moderator.video_start_hidden = video_start_hidden
+          store.moderator.audio_cant_unmute = audio_cant_unmute
+          store.moderator.video_cant_unhide = video_cant_unhide
+          store.moderator.screen_cant_share = screen_cant_share
+          store.moderator.chat_cant_privately = chat_cant_privately
+          store.moderator.chat_cant_chatgpt = chat_cant_chatgpt
 
-    //   // Handle Room moderator rules
-    //   if (room.moderator && (!isRulesActive || !isPresenter)) {
-    //     console.log('07.2 ----> ROOM MODERATOR', room.moderator)
-    //     const {
-    //       video_start_privacy,
-    //       audio_start_muted,
-    //       video_start_hidden,
-    //       audio_cant_unmute,
-    //       video_cant_unhide,
-    //       screen_cant_share,
-    //       chat_cant_privately,
-    //       chat_cant_chatgpt,
-    //     } = room.moderator
+          if (store.moderator.video_start_privacy) {
+            this.peerInfo.peerVideoPrivacy = true
+            this.emitCmd({
+              type: 'privacy',
+              peerId: this.peerId,
+              active: true,
+              broadcast: true,
+            })
+          }
+          if (store.moderator.audio_start_muted && store.moderator.video_start_hidden) {
+            // this.userLog('warning', 'The Moderator disabled your audio and video', 'top-end')
+          } else {
+            if (store.moderator.audio_start_muted && !store.moderator.video_start_hidden) {
+              // this.userLog('warning', 'The Moderator disabled your audio', 'top-end')
+            }
+            if (!store.moderator.audio_start_muted && store.moderator.video_start_hidden) {
+              // this.userLog('warning', 'The Moderator disabled your video', 'top-end')
+            }
+          }
+          // store.moderator.audio_cant_unmute ? hide(tabAudioDevicesBtn) : show(tabAudioDevicesBtn)
+          // store.moderator.video_cant_unhide ? hide(tabVideoDevicesBtn) : show(tabVideoDevicesBtn)
+        }
 
-    //     this._moderator.video_start_privacy = video_start_privacy
-    //     this._moderator.audio_start_muted = audio_start_muted
-    //     this._moderator.video_start_hidden = video_start_hidden
-    //     this._moderator.audio_cant_unmute = audio_cant_unmute
-    //     this._moderator.video_cant_unhide = video_cant_unhide
-    //     this._moderator.screen_cant_share = screen_cant_share
-    //     this._moderator.chat_cant_privately = chat_cant_privately
-    //     this._moderator.chat_cant_chatgpt = chat_cant_chatgpt
+        // There is polls
+        if (room.thereIsPolls) {
+          this.socket.emit('updatePoll')
+        }
+      } else {
+        // 参与者 PARTICIPANTS
+        console.log('07.1 ----> Remote Peer info', peer)
+      }
+    }
 
-    //     //
-    //     if (this._moderator.video_start_privacy || localStorageSettings.moderator_video_start_privacy) {
-    //       this.peer_info.peer_video_privacy = true
-    //       this.emitCmd({
-    //         type: 'privacy',
-    //         peer_id: this.peer_id,
-    //         active: true,
-    //         broadcast: true,
-    //       })
-    //       this.userLog('warning', 'The Moderator starts video in privacy mode', 'top-end')
-    //     }
-    //     if (this._moderator.audio_start_muted && this._moderator.video_start_hidden) {
-    //       this.userLog('warning', 'The Moderator disabled your audio and video', 'top-end')
-    //     } else {
-    //       if (this._moderator.audio_start_muted && !this._moderator.video_start_hidden) {
-    //         this.userLog('warning', 'The Moderator disabled your audio', 'top-end')
-    //       }
-    //       if (!this._moderator.audio_start_muted && this._moderator.video_start_hidden) {
-    //         this.userLog('warning', 'The Moderator disabled your video', 'top-end')
-    //       }
-    //     }
-    //     //
-    //     this._moderator.audio_cant_unmute ? hide(tabAudioDevicesBtn) : show(tabAudioDevicesBtn)
-    //     this._moderator.video_cant_unhide ? hide(tabVideoDevicesBtn) : show(tabVideoDevicesBtn)
-    //   }
-    //   // Check if VideoAI is enabled
-    //   if (!room.videoAIEnabled) {
-    //     VideoAI.enabled = false
-    //     elemDisplay('tabVideoAIBtn', false)
-    //   }
-    //   // Check che RTMP config
-    //   if (room.rtmp) {
-    //     console.log('RTMP config', room.rtmp)
-    //     const { enabled, fromFile, fromUrl, fromStream } = room.rtmp
-    //     elemDisplay('tabRTMPStreamingBtn', enabled)
-    //     elemDisplay('rtmpFromFile', fromFile)
-    //     elemDisplay('rtmpFromUrl', fromUrl)
-    //     elemDisplay('rtmpFromStream', fromStream)
-    //     if (!fromFile && !fromUrl && !fromStream) {
-    //       elemDisplay('tabRTMPStreamingBtn', false)
-    //     }
-    //   }
-    //   // There is polls
-    //   if (room.thereIsPolls) {
-    //     this.socket.emit('updatePoll')
-    //   }
-    // }
+    this.refreshParticipantsCount()
+  }
 
-    // // PARTICIPANTS
-    // for (const peer of [...peers.keys()].filter((id) => id !== this.peer_id)) {
-    //   const peer_info = peers.get(peer).peer_info
-    //   // console.log('07.1 ----> Remote Peer info', peer_info);
-    //   const canSetVideoOff = !isBroadcastingEnabled || (isBroadcastingEnabled && peer_info.peer_presenter)
+  refreshParticipantsCount() {
+    this.socket.emit('refreshParticipantsCount')
+  }
 
-    //   if (!peer_info.peer_video && canSetVideoOff) {
-    //     console.log(`Detected peer video off ${peer_info.peer_name}`)
-    //     this.setVideoOff(peer_info, true)
-    //   }
-
-    //   if (peer_info.peer_recording) {
-    //     this.handleRecordingAction({
-    //       peer_id: peer_info.id,
-    //       peer_name: peer_info.peer_name,
-    //       action: enums.recording.started,
-    //     })
-    //   }
-    // }
-
-    // this.refreshParticipantsCount()
-
-    // console.log('07.2 Participants Count ---->', participantsCount)
-
-    // // notify && participantsCount == 1 ? shareRoom() : sound('joined');
-    // if (notify && participantsCount == 1) {
-    //   shareRoom()
-    // } else {
-    //   if (this.isScreenAllowed) {
-    //     this.shareScreen()
-    //   }
-    //   sound('joined')
-    // }
+  handleRecordingAction(data: KeyValue) {
+    console.log('07.2 ----> Recording Action', data)
   }
 
   getPeerInfo() {
-    this.PeerInfo = {
-      join_data_time: new Date(),
-      peer_id: this.socket.id,
-      peer_uuid: 'peer_uuid',
-      peer_name: 'room1',
-      peer_token: false,
-      peer_presenter: store.local.isPresenter,
-      peer_audio: store.local.isAudioAllowed,
-      peer_video: store.local.isVideoAllowed,
-      peer_screen: store.local.isScreenAllowed,
-      peer_recording: store.local.isRecording,
-      peer_video_privacy: store.local.isVideoPrivacyActive,
-      peer_hand: false,
-      is_desktop_device: !DetectRTC.isMobileDevice && !isTabletDevice && !isIPadDevice,
-      is_mobile_device: DetectRTC.isMobileDevice,
-      is_tablet_device: isTabletDevice,
-      is_ipad_pro_device: isIPadDevice,
-      os_name: DetectRTC.osName,
-      os_version: DetectRTC.osVersion,
-      browser_name: DetectRTC.browser.name,
-      browser_version: DetectRTC.browser.version,
-      user_agent: userAgent,
+    return {
+      roomId: this.roomId,
+      peerId: this.socket.id,
+      peerName: store.local.peerName,
+      peerHand: false,
+      peerPresenter: store.local.isPresenter,
+      peerAudio: store.local.isAudioAllowed,
+      peerVideo: store.local.isVideoAllowed,
+      peerScreen: store.local.isScreenAllowed,
+      peerRecording: store.local.isRecording,
+      peerVideoPrivacy: store.local.isVideoPrivacyActive,
+
+      isDesktopDevice: !DetectRTC.isMobileDevice && !isTabletDevice && !isIPadDevice,
+      isMobileDevice: DetectRTC.isMobileDevice,
+      isTabletDevice,
+      isIPadDevice,
+      osName: DetectRTC.osName,
+      osVersion: DetectRTC.osVersion,
+      browserName: DetectRTC.browser.name,
+      browserVersion: DetectRTC.browser.version,
+      userAgent,
     }
+  }
+
+  async loadDevice(routerRtpCapabilities: types.RtpCapabilities) {
+    console.log('07.3 ----> Load Device')
+    try {
+      this.device = new mediasoupClient.Device()
+    } catch (error: any) {
+      if (error.name === 'UnsupportedError') {
+        console.error('Browser not supported')
+      } else {
+        console.error('Browser not supported:', error)
+      }
+    }
+    await this.device.load({ routerRtpCapabilities })
+  }
+
+  async initTransports(device: types.Device) {
+    // ####################################################
+    // PRODUCER TRANSPORT
+    // ####################################################
+    try {
+      const producerTransportData: types.TransportOptions = await this.request('createWebRtcTransport', {
+        forceTcp: false,
+        rtpCapabilities: device.rtpCapabilities,
+      })
+
+      producerTransportData.proprietaryConstraints = { optional: [{ googDscp: true }] }
+
+      this.producerTransport = device.createSendTransport(producerTransportData)
+
+      console.info('07.4 producerTransportData ---->', {
+        producerTransportId: this.producerTransport.id,
+        producerTransportData,
+      })
+
+      this.producerTransport.on('connect', async ({ dtlsParameters }, callback, errback) => {
+        try {
+          await this.request('connectTransport', {
+            transportId: this.producerTransport.id,
+            dtlsParameters,
+          })
+          callback()
+        } catch (error: any) {
+          errback(error)
+        }
+      })
+
+      this.producerTransport.on('produce', async ({ kind, appData, rtpParameters }, callback, errback) => {
+        console.log('Going to produce', { kind, appData, rtpParameters })
+        try {
+          const { producerId } = await this.request('produce', {
+            kind,
+            appData,
+            rtpParameters,
+            producerTransportId: this.producerTransport.id,
+          })
+          callback({ id: producerId })
+        } catch (error: any) {
+          errback(error)
+        }
+      })
+
+      this.producerTransport.on('connectionstatechange', (state) => {
+        switch (state) {
+          case 'connected': {
+            console.log('Producer Transport connected', { id: this.producerTransport.id })
+            break
+          }
+          case 'connecting': {
+            console.log('Producer Transport connecting...')
+            break
+          }
+          case 'disconnected': {
+            console.log('Producer Transport disconnected', { id: this.producerTransport.id })
+
+            this.restartIce()
+            ElMessage.error('Network connection may have dropped or changed (Restarted ICE)')
+            break
+          }
+          case 'failed': {
+            console.warn('Producer Transport failed', { id: this.producerTransport.id })
+
+            this.producerTransport.close()
+            ElMessage.error('Producer Transport failed, Check Your Network Connectivity')
+            break
+          }
+          default: {
+            console.log('Producer transport connection state changes', {
+              state,
+              id: this.producerTransport.id,
+            })
+            break
+          }
+        }
+      })
+
+      this.producerTransport.on('icegatheringstatechange', (state) => {
+        console.log('Producer icegatheringstatechange', {
+          state,
+          id: this.producerTransport.id,
+        })
+      })
+    } catch (error: any) {
+      console.error('Error creating producer transport', error)
+      return
+    }
+
+    // ####################################################
+    // CONSUMER TRANSPORT
+    // ####################################################
+    try {
+      const consumerTransportData: types.TransportOptions = await this.request('createWebRtcTransport', {
+        forceTcp: false,
+      })
+
+      this.consumerTransport = device.createRecvTransport(consumerTransportData)
+
+      console.info('07.5 consumerTransportData ---->', {
+        consumerTransportId: this.consumerTransport.id,
+        consumerTransportData,
+      })
+
+      this.consumerTransport.on('connect', async ({ dtlsParameters }, callback, errback) => {
+        try {
+          await this.request('connectTransport', {
+            transportId: this.consumerTransport.id,
+            dtlsParameters,
+          })
+          callback()
+        } catch (error: any) {
+          errback(error)
+        }
+      })
+
+      this.consumerTransport.on('connectionstatechange', (state) => {
+        switch (state) {
+          case 'connected': {
+            console.log('Consumer Transport connected', { id: this.consumerTransport.id })
+            break
+          }
+          case 'connecting': {
+            console.log('Consumer Transport connecting...')
+            break
+          }
+          case 'disconnected': {
+            console.log('Consumer Transport disconnected', { id: this.consumerTransport.id })
+            this.restartIce()
+            ElMessage.error('Network connection may have dropped or changed (Restarted ICE)')
+            break
+          }
+          case 'failed': {
+            console.warn('Consumer Transport failed', { id: this.consumerTransport.id })
+            this.consumerTransport.close()
+            ElMessage.error('Consumer Transport failed, Check Your Network Connectivity')
+            break
+          }
+          default: {
+            console.log('Consumer transport connection state changes', {
+              state,
+              id: this.consumerTransport.id,
+            })
+            break
+          }
+        }
+      })
+
+      this.consumerTransport.on('icegatheringstatechange', (state) => {
+        console.log('Consumer icegatheringstatechange', {
+          state,
+          id: this.consumerTransport.id,
+        })
+      })
+    } catch (error: any) {
+      console.error('Error creating consumer transport', error)
+    }
+  }
+
+  async restartIce() {
+    console.log('Restart ICE...')
+    try {
+      if (this.producerTransport) {
+        const iceParameters: types.IceParameters = await this.request('restartIce', {
+          transportId: this.producerTransport.id,
+        })
+
+        console.log('Restarting producer transport ICE', iceParameters)
+
+        await this.producerTransport.restartIce({ iceParameters })
+      }
+
+      if (this.consumerTransport) {
+        const iceParameters: types.IceParameters = await this.request('restartIce', {
+          transportId: this.consumerTransport.id,
+        })
+
+        console.log('Restarting consumer transport ICE', iceParameters)
+
+        await this.consumerTransport.restartIce({ iceParameters })
+      }
+      console.log('Restart ICE done')
+    } catch (error) {
+      console.error('Restart ICE error', error)
+    }
+  }
+
+  // handle
+  handleNewProducers = async (data: KeyValue[]) => {
+    if (data.length > 0) {
+      console.log('SocketOn New producers', data)
+      for (const { producerId, peerName, peerInfo, type } of data) {
+        await consumerManager.consume(producerId, peerName, peerInfo, type)
+      }
+    }
+  }
+
+  async attachMediaStream(id: string, type: string, stream: MediaStream, who: string) {
+    let track
+    const consumerStream = new MediaStream()
+    if ([mediaType.audio, mediaType.screen].includes(type)) {
+      track = stream.getAudioTracks()[0]!
+      consumerStream.addTrack(track)
+    }
+
+    console.log(`${who} Success attached media ${type}`, id)
+    return consumerStream
+  }
+
+  async startLocalMedia() {
+    console.log('08 ----> START LOCAL MEDIA...', store.local)
+    if (store.local.isAudioAllowed) {
+      console.log('09 ----> START AUDIO MEDIA')
+      await producerManger.produce(mediaType.audio, store.config.speakerDeviceId)
+    }
+
+    if (store.local.isVideoAllowed) {
+      console.log('10 ----> START VIDEO MEDIA')
+      await producerManger.produce(mediaType.video, store.config.videoDeviceId)
+    }
+  }
+
+  handleRoomBroadcasting() {
+    console.log('07.4 ----> Room Broadcasting is currently active, and you are not the designated presenter')
+
+    this.peerInfo.peerAudio = false
+    this.peerInfo.peerVideo = false
+    this.peerInfo.peerScreen = false
+
+    const mediaTypes = ['audio', 'video', 'screen']
+
+    mediaTypes.forEach((type) => {
+      const data = {
+        type,
+        roomId: this.roomId,
+        peerId: this.peerId,
+        peerName: this.peerName,
+        peerPresenter: this.isPresenter,
+        status: false,
+        broadcast: true,
+      }
+      this.socket.emit('updatePeerInfo', data)
+    })
+  }
+
+  event(evt: string) {
+    if (this.eventListeners.has(evt)) {
+      this.eventListeners.get(evt)?.forEach((callback: Fn) => callback())
+    }
+  }
+
+  emitCmd(cmd: KeyValue) {
+    this.socket.emit('cmd', cmd)
   }
 }

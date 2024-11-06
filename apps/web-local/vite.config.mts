@@ -39,8 +39,8 @@ export default defineConfig(async () => {
       ],
       server: {
         https: {
-          cert: fs.readFileSync('certs/fullchain.pem'),
-          key: fs.readFileSync('certs/privkey.pem'),
+          cert: fs.readFileSync('certs/cert.pem'),
+          key: fs.readFileSync('certs/key.pem'),
         },
         proxy: {
           '/api': {

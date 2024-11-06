@@ -3,7 +3,6 @@ import { Server, Socket } from 'socket.io'
 import { ConnectedSocket, WebSocketGateway, WebSocketServer } from '@nestjs/websockets'
 import { WebrtcService } from './webrtc.service'
 import { WorkerService } from './worker.service'
-import { Reply } from '@/common/reply'
 
 @WebSocketGateway({
   namespace: 'webrtc',
@@ -33,11 +32,43 @@ export class WebrtcGateway {
     })
 
     client.on('joinRoom', async (data: KeyValue, callback) => {
-      callback(Reply.success('joinRoom success'))
+      callback(await this.webrtcService.joinRoom(client, data))
     })
+
+    client.on('getRouterRtpCapabilities', async (_, callback) => {
+      callback(await this.webrtcService.getRouterRtpCapabilities(client))
+    })
+
+    client.on('createWebRtcTransport', async (_, callback) => {
+      callback(await this.webrtcService.createWebRtcTransport(client))
+    })
+
+    client.on('connectTransport', async (data: any, callback) => {
+      callback(await this.webrtcService.connectTransport(client, data))
+    })
+
+    client.on('restartIce', async (data: any, callback) => {
+      callback(await this.webrtcService.restartIce(client, data))
+    })
+
+    client.on('produce', async (data: any, callback) => {
+      callback(await this.webrtcService.produce(client, data))
+    })
+
+    client.on('consume', async (data: any, callback) => {
+      callback(await this.webrtcService.consume(client, data))
+    })
+
+    client.on('resumeConsumer', async (data: any, callback) => {
+      callback(await this.webrtcService.resumeConsumer(client, data))
+    })
+
+    // ==========
+    client.on('getProducers', () => this.webrtcService.getProducers(client))
   }
 
   async handleDisconnect(@ConnectedSocket() client: Socket) {
     this.logger.log(`Client disconnected with id: ${client.id}`)
+    this.webrtcService.disconnect(client)
   }
 }

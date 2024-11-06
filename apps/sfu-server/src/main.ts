@@ -8,10 +8,9 @@ import { SFUExceptionFilter, SFUResponseInterceptor } from './common'
 import useServerConfig from '@/config/server.config'
 import swaggerConfig from '@/config/swagger.config'
 
-const serverConfig = useServerConfig()
-
 async function bootstrap() {
   const logger = new Logger('bootstrap')
+  const serverConfig = useServerConfig()
   const { https = null, cors = null, host = '0.0.0.0', port = 3110 } = serverConfig
   const app = await NestFactory.create<NestFastifyApplication>(AppModule, new FastifyAdapter({ https }), { cors })
 

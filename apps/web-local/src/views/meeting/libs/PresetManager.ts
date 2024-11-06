@@ -1,10 +1,8 @@
 import DetectRTC from 'detectrtc'
 import hark from 'hark'
 
-import { useWebRTCStore } from './store'
+import { store } from './'
 import { isIpad, isTablet, sound } from './utils'
-
-const store = useWebRTCStore()
 
 export const VIDEO_CONSTRAINS = {
   qvga: { width: { ideal: 320 }, height: { ideal: 240 } },
@@ -12,7 +10,7 @@ export const VIDEO_CONSTRAINS = {
   hd: { width: { ideal: 1280 }, height: { ideal: 720 } },
 }
 
-export class Preset {
+export class PresetManager {
   harker: hark.Harker | null = null
   audioVolume: number = 0
   isTabletDevice: boolean = isTablet(navigator.userAgent)

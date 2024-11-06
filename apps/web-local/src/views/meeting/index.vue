@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import DeviceSelect from './components/DeviceSelect.vue'
 import SwalDialog from './components/SwalDialog/index.vue'
+import { deviceManager, presetManager, store } from './libs'
 import {
   IconFa6SolidArrowRightArrowLeft,
   IconFa6SolidArrowsRotate,
@@ -11,12 +12,11 @@ import {
   IconFa6SolidVideo,
   IconFa6SolidVideoSlash,
 } from './libs/icons'
-import { Room, store } from './libs/Room'
 
 import './style.scss'
 
-const room = new Room()
-const preset = room.createPreset()
+const router = useRouter()
+
 const showSwal = ref(true)
 const videoRef = ref(null)
 const audioRef = ref(null)
@@ -24,8 +24,8 @@ const audioRef = ref(null)
 const useRoom = () => {
   watch([videoRef, audioRef], async () => {
     if (videoRef.value && audioRef.value) {
-      await room.initEnumerateDevices()
-      await preset.init(videoRef.value, audioRef.value)
+      await deviceManager.initEnumerateDevices()
+      await presetManager.init(videoRef.value, audioRef.value)
     }
   })
 }
@@ -34,7 +34,7 @@ useRoom()
 <template>
   <div class="meeting-layout">
     <SwalDialog v-model="showSwal" :show-close="false" title="MiroTalk SFU" width="1024">
-      <div class="room-presets">
+      <div class="room-presets mb-4">
         <div class="video-container">
           <video
             ref="videoRef"
@@ -47,22 +47,22 @@ useRoom()
         </div>
         <div class="controls">
           <div class="icons">
-            <button @click="room.refreshAllDevices()">
+            <button @click="deviceManager.refreshAllDevices()">
               <IconFa6SolidArrowsRotate />
             </button>
-            <button @click="preset.toggleScreenSharing()">
+            <button @click="presetManager.toggleScreenSharing()">
               <IconFa6SolidCircleStop v-if="store.local.useScreen" />
               <IconFa6SolidDesktop v-else />
             </button>
-            <button @click="preset.toggleAudio()">
+            <button @click="presetManager.toggleAudio()">
               <IconFa6SolidMicrophone v-if="store.config.useAudio" />
               <IconFa6SolidMicrophoneSlash v-else color="red" />
             </button>
-            <button :disabled="store.local.useScreen" @click="preset.toggleVideo()">
+            <button :disabled="store.local.useScreen" @click="presetManager.toggleVideo()">
               <IconFa6SolidVideo v-if="store.config.useVideo" />
               <IconFa6SolidVideoSlash v-else color="red" />
             </button>
-            <button @click="preset.toggleCameraMirror()">
+            <button @click="presetManager.toggleCameraMirror()">
               <IconFa6SolidArrowRightArrowLeft />
             </button>
           </div>
@@ -86,8 +86,11 @@ useRoom()
           </ElSelect>
         </div>
       </div>
+      <ElInput v-model="store.local.peerName" placeholder="请输入昵称" size="large" />
       <template #footer>
-        <ElButton size="large" type="primary" @click="room.createClient()"> 进 入 会 议 </ElButton>
+        <ElButton :disabled="!store.local.peerName" size="large" type="primary" @click="router.push('/meeting/room')">
+          进 入 会 议
+        </ElButton>
       </template>
     </SwalDialog>
   </div>

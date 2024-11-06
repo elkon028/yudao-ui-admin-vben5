@@ -5,8 +5,8 @@ import * as utils from '@/utils'
 import { Injectable, Logger } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
 import { WebSocketServer, WsException } from '@nestjs/websockets'
-
-import { Server as IOServer } from 'socket.io'
+import { instanceToPlain } from 'class-transformer'
+import { Server } from 'socket.io'
 import { types } from 'mediasoup'
 
 import { RtmpFile, RtmpUrl } from '../rtmp'
@@ -15,7 +15,7 @@ import { PeerService } from '../peer.service'
 @Injectable()
 export class Room {
   @WebSocketServer()
-  io: IOServer
+  server: Server
 
   private readonly logger = new Logger(`SFU-${Room.name}`)
 
@@ -143,7 +143,7 @@ export class Room {
       redirect: this.redirect,
       videoAIEnabled: this.videoAIEnabled,
       thereIsPolls: this.thereIsPolls(),
-      peers: JSON.stringify([...this.peers]),
+      peers: [...this.peers].map(peer => instanceToPlain(peer)),
     }
   }
 
@@ -835,6 +835,7 @@ export class Room {
   }
 
   send(socketId: string, action: string, data: KeyValue) {
-    this.io.to(socketId).emit(action, data)
+    console.log(this.server)
+    this.server.to(socketId).emit(action, data)
   }
 }
