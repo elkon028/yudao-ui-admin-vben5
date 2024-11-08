@@ -5,13 +5,12 @@ import { preferences } from '@vben/preferences'
 import { useAccessStore, useUserStore } from '@vben/stores'
 import { startProgress, stopProgress } from '@vben/utils'
 
-import { useTitle } from '@vueuse/core'
-
-import { $t } from '#/locales'
 import { accessRoutes, coreRouteNames } from '#/router/routes'
 import { useAuthStore } from '#/store'
 
 import { generateAccess } from './access'
+
+const DEFAULT_HOME_PATH = '/dashboard'
 
 /**
  * 通用守卫配置
@@ -40,13 +39,6 @@ function setupCommonGuard(router: Router) {
     if (preferences.transition.progress) {
       stopProgress()
     }
-
-    // 动态修改标题
-    if (preferences.app.dynamicTitle) {
-      const { title } = to.meta
-      // useTitle(`${$t(title)} - ${preferences.app.name}`);
-      useTitle(`${$t(title)} - ${preferences.app.name}`)
-    }
   })
 }
 
@@ -63,7 +55,7 @@ function setupAccessGuard(router: Router) {
     // 基本路由，这些路由不需要进入权限拦截
     if (coreRouteNames.includes(to.name as string)) {
       if (to.path === LOGIN_PATH && accessStore.accessToken) {
-        return decodeURIComponent((to.query?.redirect as string) || '/dashboard')
+        return decodeURIComponent((to.query?.redirect as string) || DEFAULT_HOME_PATH)
       }
       return true
     }
