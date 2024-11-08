@@ -4,9 +4,8 @@ import { WebrtcGateway } from './webrtc.gateway'
 import { WebrtcService } from './webrtc.service'
 import { WorkerService } from './worker.service'
 import { FetchService } from './fetch.service'
-import { PeerService } from './peer.service'
-import { Room, RoomService } from './room'
-import { RtmpFile, RtmpService, RtmpUrl } from './rtmp'
+import { RoomService } from './room'
+import { RtmpService } from './rtmp'
 
 @Module({
   imports: [
@@ -15,17 +14,6 @@ import { RtmpFile, RtmpService, RtmpUrl } from './rtmp'
       maxRedirects: 5,
     }),
   ],
-  providers: [
-    WebrtcGateway,
-    WebrtcService,
-    WorkerService,
-    FetchService,
-    PeerService,
-    RoomService,
-    Room,
-    RtmpService,
-    RtmpFile,
-    RtmpUrl,
-  ],
+  providers: [WebrtcGateway, WebrtcService, WorkerService, FetchService, RoomService, RtmpService],
 })
 export class WebrtcModule {}

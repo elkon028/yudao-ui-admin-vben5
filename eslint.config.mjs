@@ -326,6 +326,7 @@ export default defineConfig([
       // ],
       'no-undef': 'off',
       'perfectionist/sort-classes': 'off',
+      'perfectionist/sort-object-types': 'off',
       'regexp/no-unused-capturing-group': 'off',
       'unicorn/no-array-reduce': 'off',
       'unicorn/no-nested-ternary': 'off', // 嵌套三元表达式

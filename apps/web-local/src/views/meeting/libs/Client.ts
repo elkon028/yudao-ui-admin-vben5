@@ -9,6 +9,8 @@ import { consumerManager, producerManger, store } from './'
 import { _EVENTS, mediaType } from './constants'
 import { isIPadDevice, isTabletDevice, userAgent } from './utils'
 
+// const query = useUrlSearchParams()
+
 export class Client {
   declare socket: Socket
 
@@ -22,8 +24,6 @@ export class Client {
   declare device: types.Device
   declare producerTransport: types.Transport<types.AppData>
   declare consumerTransport: types.Transport<types.AppData>
-
-  consumers: Map<string, types.Consumer> = new Map()
 
   _moderator: KeyValue = {}
 
@@ -62,17 +62,17 @@ export class Client {
 
       this.createRoom(this.roomId).then(async () => {
         console.log('Room created')
-
+        this.initSockets()
         await this.joinRoom(this.getPeerInfo())
-        // this.initSockets();
         this.isConnected = true
-        // successCallback();
       })
     })
 
     this.socket.on('disconnect', () => {
       console.log('Disconnected from server')
       this.isConnected = false
+      this.exit(true)
+      // this.stopRecording()
     })
   }
 
@@ -86,6 +86,10 @@ export class Client {
         }
       })
     })
+  }
+
+  initSockets() {
+    this.socket.on('newProducers', this.handleNewProducers)
   }
 
   async createRoom(roomId: string) {
@@ -458,12 +462,12 @@ export class Client {
     console.log('08 ----> START LOCAL MEDIA...', store.local)
     if (store.local.isAudioAllowed) {
       console.log('09 ----> START AUDIO MEDIA')
-      await producerManger.produce(mediaType.audio, store.config.speakerDeviceId)
+      await producerManger.produce(mediaType.audio, store.local.speakerDeviceId)
     }
 
     if (store.local.isVideoAllowed) {
       console.log('10 ----> START VIDEO MEDIA')
-      await producerManger.produce(mediaType.video, store.config.videoDeviceId)
+      await producerManger.produce(mediaType.video, store.local.videoDeviceId)
     }
   }
 
@@ -498,5 +502,49 @@ export class Client {
 
   emitCmd(cmd: KeyValue) {
     this.socket.emit('cmd', cmd)
+  }
+
+  exit(offline = false) {
+    // if (this.rtmpFilestreamer) this.stopRTMP()
+    // if (this.rtmpUrlstreamer) this.stopRTMPfromURL()
+
+    const clean = () => {
+      this.isConnected = false
+      if (this.consumerTransport) this.consumerTransport.close()
+      if (this.producerTransport) this.producerTransport.close()
+      this.socket.off('disconnect')
+      this.socket.off('newProducers')
+      this.socket.off('consumerClosed')
+    }
+
+    if (offline) {
+      clean()
+    } else {
+      this.request('exitRoom')
+        .then((e) => console.log('Exit Room', e))
+        .catch((error) => console.warn('Exit Room', error))
+        .finally(() => {
+          clean()
+          this.event(_EVENTS.exitRoom)
+        })
+    }
+  }
+
+  exitRoom() {
+    // 离开房间时断开所有连接 switchDisconnectAllOnLeave
+    if (this.isPresenter) {
+      this.ejectAllOnLeave()
+    }
+    this.exit()
+  }
+
+  ejectAllOnLeave() {
+    const cmd = {
+      type: 'ejectAll',
+      peerName: this.peerName,
+      // peerUuid: this.peerUuid,
+      broadcast: true,
+    }
+    this.emitCmd(cmd)
   }
 }

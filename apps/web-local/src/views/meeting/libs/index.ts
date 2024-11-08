@@ -7,6 +7,7 @@ import { useWebRTCStore } from './store'
 
 export const store = useWebRTCStore()
 export * from './Logger'
+export * from './MixedAudioRecorder'
 
 const client = new Client()
 const deviceManager = new DeviceManager()

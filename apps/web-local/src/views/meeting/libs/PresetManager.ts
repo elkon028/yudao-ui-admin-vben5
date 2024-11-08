@@ -1,8 +1,7 @@
-import DetectRTC from 'detectrtc'
 import hark from 'hark'
 
 import { store } from './'
-import { isIpad, isTablet, sound } from './utils'
+import { sound } from './utils'
 
 export const VIDEO_CONSTRAINS = {
   qvga: { width: { ideal: 320 }, height: { ideal: 240 } },
@@ -13,13 +12,26 @@ export const VIDEO_CONSTRAINS = {
 export class PresetManager {
   harker: hark.Harker | null = null
   audioVolume: number = 0
-  isTabletDevice: boolean = isTablet(navigator.userAgent)
-  isIPadDevice: boolean = isIpad(navigator.userAgent)
 
-  async init(videoElem: HTMLVideoElement, audioElem: HTMLAudioElement) {
-    store.local.videoElem = videoElem
-    store.local.audioElem = audioElem
-    await this.checkInitConfig()
+  async init() {
+    console.log('04.5 ----> Init local preset')
+    store.localStream.video = new MediaStream()
+    store.localStream.audio = new MediaStream()
+
+    if (store.local.isVideoAllowed) await this.initVideo()
+    if (store.local.isAudioAllowed) await this.initAudio()
+  }
+
+  async initVideo() {
+    if (store.local.isVideoAllowed) {
+      await this.changeCamera(store.local.videoDeviceId)
+    } else {
+      this.stopTracks(store.localStream.video)
+    }
+  }
+
+  async initAudio() {
+    console.info('04.6 ----> The preset mode does not enable audio stream')
   }
 
   async stopTracks(stream: MediaStream | null) {
@@ -28,16 +40,12 @@ export class PresetManager {
     })
   }
 
-  isDesktopDevice() {
-    return !DetectRTC.isMobileDevice && !this.isTabletDevice && !this.isIPadDevice
-  }
-
   toggleCameraMirror() {
-    store.config.useMirror = !store.config.useMirror
+    store.local.useMirror = !store.local.useMirror
   }
 
   async changeCamera(deviceId: string) {
-    await this.stopTracks(store.local.videoStream)
+    await this.stopTracks(store.localStream.video)
 
     const videoConstraints = {
       audio: false,
@@ -51,8 +59,7 @@ export class PresetManager {
     await navigator.mediaDevices
       .getUserMedia(videoConstraints)
       .then((stream) => {
-        store.local.videoElem!.srcObject = stream
-        store.local.videoStream = stream
+        store.localStream.video = stream
         console.log('04.6 ----> Success attached init video stream', stream.getVideoTracks()[0]!.getSettings())
       })
       .catch((error) => {
@@ -60,62 +67,42 @@ export class PresetManager {
       })
   }
 
-  async checkInitConfig() {
-    console.log('04.5 ----> Get init config')
-
-    if (store.local.isVideoAllowed) await this.checkInitVideo(store.config.useVideo)
-    if (store.local.isAudioAllowed) await this.checkInitAudio(store.config.useAudio)
-  }
-
   toggleVideo() {
-    store.config.useVideo = !store.config.useVideo
-    this.checkInitVideo(store.config.useVideo)
-    sound(store.config.useVideo ? 'joined' : 'left')
+    store.local.isVideoAllowed = !store.local.isVideoAllowed
+    this.initVideo()
+    sound(store.local.isVideoAllowed ? 'joined' : 'left')
   }
 
   toggleAudio() {
-    store.config.useAudio = !store.config.useAudio
-    this.checkInitAudio(store.config.useAudio)
-    sound(store.config.useAudio ? 'joined' : 'left')
-  }
-
-  async checkInitVideo(useVideo: boolean) {
-    if (store.local.isVideoAllowed && useVideo) {
-      await this.changeCamera(store.config.videoDeviceId)
-    } else {
-      this.stopTracks(store.local.videoStream)
-    }
-  }
-
-  async checkInitAudio(useAudio: boolean) {
-    console.info('04.6 ----> The preset mode does not enable audio stream', useAudio)
+    store.local.isAudioAllowed = !store.local.isAudioAllowed
+    this.initAudio()
+    sound(store.local.isAudioAllowed ? 'joined' : 'left')
   }
 
   async toggleScreenSharing() {
-    await this.stopTracks(store.local.videoStream)
+    await this.stopTracks(store.localStream.video)
     store.local.useScreen = !store.local.useScreen
     if (store.local.useScreen) {
-      const frameRate = { ideal: store.config.videoFps }
+      const frameRate = { ideal: store.local.videoFps }
       await navigator.mediaDevices
         .getDisplayMedia({ audio: true, video: { frameRate } })
         .then((screenStream) => {
-          store.config.useMirror = false
-          store.local.videoElem!.srcObject = screenStream
-          store.local.videoStream = screenStream
+          store.local.useMirror = false
+          store.localStream.video = screenStream
           screenStream.getTracks()[0]!.onended = () => {
-            store.config.useMirror = true
+            store.local.useMirror = true
             store.local.useScreen = false
-            this.checkInitVideo(store.config.useVideo)
+            this.initVideo()
           }
           console.log('04.6 ----> Success attached init screen video stream', screenStream)
         })
         .catch((error) => {
           console.error('[Error] toggleScreenSharing', error)
           store.local.useScreen = false
-          this.checkInitVideo(store.config.useVideo)
+          this.initVideo()
         })
     } else {
-      this.checkInitVideo(store.config.useVideo)
+      this.initVideo()
     }
   }
 

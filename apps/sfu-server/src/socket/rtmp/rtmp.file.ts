@@ -49,7 +49,7 @@ export class RtmpFile {
           '-f flv', // Output format
         ])
         .output(rtmpUrl)
-        .on('start', commandLine => this.logger.log('ffmpeg process starting with command:', commandLine))
+        .on('start', commandLine => this.logger.debug('ffmpeg process starting with command:', commandLine))
         .on('progress', _progress => {
           /* this.logger.debug('Processing', progress); */
         })
@@ -60,13 +60,13 @@ export class RtmpFile {
           }
         })
         .on('end', () => {
-          this.logger.log('FFmpeg processing finished')
+          this.logger.debug('FFmpeg processing finished')
           this.ffmpegProcess = null
           this.handleEnd()
         })
         .run()
 
-      this.logger.log('RtmpFile started', rtmpUrl)
+      this.logger.debug('RtmpFile started', rtmpUrl)
       return true
     } catch (error: any) {
       this.logger.error('Error starting RtmpFile', error.message)
@@ -79,7 +79,7 @@ export class RtmpFile {
       try {
         this.ffmpegProcess.kill('SIGTERM')
         this.ffmpegProcess = null
-        this.logger.log('RtmpFile stopped')
+        this.logger.debug('RtmpFile stopped')
         return true
       } catch (error: any) {
         this.logger.error('Error stopping RtmpFile', error.message)

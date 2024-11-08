@@ -30,7 +30,7 @@ export class WorkerService {
 
       const { logLevel, logTags, rtcMinPort, rtcMaxPort, disableLiburing } = mediasoupConfig.worker
 
-      this.logger.log(`Worker num: ${numWorkers}`)
+      this.logger.debug(`Worker num: ${numWorkers}`)
 
       for (let i = 0; i < numWorkers; i++) {
         const worker = await mediasoup.createWorker({
@@ -51,7 +51,7 @@ export class WorkerService {
             }
           }
 
-          this.logger.log('Create a WebRtcServer', {
+          this.logger.debug('Create a WebRtcServer', {
             worker_pid: worker.pid,
             webRtcServerOptions,
           })

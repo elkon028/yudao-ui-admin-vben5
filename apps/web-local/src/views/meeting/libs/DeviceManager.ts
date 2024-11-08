@@ -23,22 +23,22 @@ export class DeviceManager {
   camera: string = 'user'
   camVideo: boolean | KeyValue = false
 
-  async initEnumerateDevices() {
-    console.log('01 ----> init Enumerate Devices')
+  async init() {
+    console.log('01 ----> Init Enumerate local devices')
     await this.initEnumerateVideoDevices()
     await this.initEnumerateAudioDevices()
   }
 
   async refreshAllDevices() {
-    store.local.videoDevices = []
-    store.local.audioDevices = []
-    store.local.speakerDevices = []
-    store.local.isEnumerateVideoDevices = false
-    store.local.isEnumerateAudioDevices = false
+    store.mediaDevice.video = []
+    store.mediaDevice.audio = []
+    store.mediaDevice.speaker = []
+    store.mediaDevice.isEnumerateVideo = false
+    store.mediaDevice.isEnumerateAudio = false
 
-    store.config.videoDeviceId = ''
-    store.config.audioDeviceId = ''
-    store.config.speakerDeviceId = ''
+    store.local.videoDeviceId = ''
+    store.local.audioDeviceId = ''
+    store.local.speakerDeviceId = ''
     await this.refreshVideoDevices()
     await this.refreshAudioDevices()
   }
@@ -74,16 +74,16 @@ export class DeviceManager {
       .then((devices) =>
         devices.forEach(async (device) => {
           if (device.kind === 'videoinput') {
-            store.local.videoDevices.push(device)
-            if (!store.config.videoDeviceId) {
-              store.config.videoDeviceId = device.deviceId
+            store.mediaDevice.video.push(device)
+            if (!store.local.videoDeviceId) {
+              store.local.videoDeviceId = device.deviceId
             }
           }
         }),
       )
       .then(async () => {
         await this.stopTracks(stream)
-        store.local.isEnumerateVideoDevices = true
+        store.mediaDevice.isEnumerateVideo = true
       })
   }
 
@@ -108,21 +108,21 @@ export class DeviceManager {
       .then((devices) =>
         devices.forEach(async (device) => {
           if (device.kind === 'audioinput') {
-            store.local.audioDevices.push(device)
-            if (!store.config.audioDeviceId) {
-              store.config.audioDeviceId = device.deviceId
+            store.mediaDevice.audio.push(device)
+            if (!store.local.audioDeviceId) {
+              store.local.audioDeviceId = device.deviceId
             }
           } else if (device.kind === 'audiooutput') {
-            store.local.speakerDevices.push(device)
-            if (!store.config.speakerDeviceId) {
-              store.config.speakerDeviceId = device.deviceId
+            store.mediaDevice.speaker.push(device)
+            if (!store.local.speakerDeviceId) {
+              store.local.speakerDeviceId = device.deviceId
             }
           }
         }),
       )
       .then(async () => {
         await this.stopTracks(stream)
-        store.local.isEnumerateAudioDevices = true
+        store.mediaDevice.isEnumerateAudio = true
         store.local.speakerDisabled = !this.sinkId
       })
   }
@@ -283,7 +283,7 @@ export class DeviceManager {
   }
 
   getVideoConstraints(deviceId: string) {
-    const frameRate = { ideal: store.config.videoFps || 30 }
+    const frameRate = { ideal: store.local.videoFps || 30 }
 
     // Base constraints structure with dynamic values for resolution and frame rate
     const videoBaseConstraints = (width: number, height: number, exact = false) => ({
@@ -310,7 +310,7 @@ export class DeviceManager {
 
     let videoConstraints
 
-    switch (store.config.videoQuality) {
+    switch (store.local.videoQuality) {
       case 'default': {
         // Default ideal HD resolution
         videoConstraints = videoBaseConstraints(1280, 720)
@@ -318,7 +318,7 @@ export class DeviceManager {
       }
       default: {
         // Ideal Full HD if no match found in the video resolution map
-        const { width, height, exact } = videoResolutionMap[store.config.videoQuality] || {
+        const { width, height, exact } = videoResolutionMap[store.local.videoQuality] || {
           width: 1920,
           height: 1080,
         }
@@ -342,14 +342,14 @@ export class DeviceManager {
     if (client.isRulesActive && client.isPresenter) {
       constraints = {
         audio: {
-          autoGainControl: store.config.autoGainControl,
-          echoCancellation: store.config.echoCancellation,
-          noiseSuppression: store.config.noiseSuppression,
-          sampleRate: store.config.sampleRate,
-          sampleSize: store.config.sampleSize,
-          channelCount: store.config.channelCount,
-          latency: store.config.micLatencyRange,
-          volume: store.config.micVolumeRange / 100,
+          autoGainControl: store.local.autoGainControl,
+          echoCancellation: store.local.echoCancellation,
+          noiseSuppression: store.local.noiseSuppression,
+          sampleRate: store.local.sampleRate,
+          sampleSize: store.local.sampleSize,
+          channelCount: store.local.channelCount,
+          latency: store.local.micLatencyRange,
+          volume: store.local.micVolumeRange / 100,
           deviceId,
         },
         video: false,
@@ -359,7 +359,7 @@ export class DeviceManager {
   }
 
   getScreenConstraints() {
-    const frameRate = { ideal: store.config.screenFps || 30 }
+    const frameRate = { ideal: store.local.screenFps || 30 }
 
     // Base constraints structure with dynamic values for resolution and frame rate
     const screenBaseConstraints = (width: number, height: number) => ({
@@ -382,7 +382,7 @@ export class DeviceManager {
     }
 
     // Default to Full HD if no match found in the screen resolution map
-    const { width, height } = screenResolutionMap[store.config.screenQuality] || { width: 1920, height: 1080 }
+    const { width, height } = screenResolutionMap[store.local.screenQuality] || { width: 1920, height: 1080 }
 
     return screenBaseConstraints(width, height)
   }

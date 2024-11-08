@@ -1,12 +1,12 @@
-import { Socket } from 'socket.io'
+import { Server, Socket } from 'socket.io'
 import { Injectable, Logger } from '@nestjs/common'
 
 import { ConfigService } from '@nestjs/config'
 import { WorkerService } from './worker.service'
 import { FetchService } from './fetch.service'
-import { PeerService } from './peer.service'
 import { RtmpService } from './rtmp'
 import { Room, RoomService } from './room'
+import { Peer } from './peer'
 
 import * as utils from '@/utils'
 import { Reply } from '@/common'
@@ -22,10 +22,8 @@ export class WebrtcService {
     private readonly configService: ConfigService,
     private readonly workerService: WorkerService,
     private readonly fetchService: FetchService,
-    private readonly peerService: PeerService,
     private readonly rtmpService: RtmpService,
     private readonly roomService: RoomService,
-    private readonly room: Room,
   ) {}
 
   isPeerPresenter(roomId: string, peerId: string) {
@@ -46,14 +44,14 @@ export class WebrtcService {
     return data
   }
 
-  async createRoom(socket: Socket) {
+  async createRoom(socket: Socket, server: Server) {
     if (this.roomService.hasRoom(socket)) {
       this.logger.debug('Room already exists', { roomId: socket.roomId, socketId: socket.id })
       return Reply.error('Room already exists', { roomId: socket.roomId })
     } else {
       this.logger.debug('Created room', { roomId: socket.roomId, socketId: socket.id })
       const worker = await this.workerService.getMediasoupWorker()
-      this.roomService.roomList.set(socket.roomId, this.room.create(socket.roomId, worker))
+      this.roomService.roomList.set(socket.roomId, this.roomService.create(socket.roomId, worker, server))
       return Reply.success({ roomId: socket.roomId })
     }
   }
@@ -63,6 +61,7 @@ export class WebrtcService {
     if (!room) {
       return Reply.error('Room not found')
     }
+
     const userAuthConfig = this.configService.get('userAuth')
     const peerIp = utils.getSocketIp(socket)
 
@@ -71,7 +70,7 @@ export class WebrtcService {
       data.peerGeo = await this.fetchService.getPeerGeoLocation(peerIp)
     }
 
-    this.logger.log('User joined', data)
+    this.logger.debug('User joined', data)
 
     if (!utils.isValidRoomId(socket.roomId)) {
       this.logger.warn('[JoinRoom] - Invalid room name', socket.roomId)
@@ -85,7 +84,7 @@ export class WebrtcService {
 
     // check if banned...
     if (room.isBanned(socket.id)) {
-      this.logger.log('peer is banned!', {
+      this.logger.debug('peer is banned!', {
         roomId: data.roomId,
         peer: {
           id: socket.id,
@@ -99,17 +98,16 @@ export class WebrtcService {
       return Reply.error('You are banned from this room')
     }
 
-    // check if user already joined
-    const peer = this.peerService.create(socket.id, data)
+    const peer = new Peer(socket.id, data)
     room.addPeer(peer)
 
     const activeRooms = this.roomService.getActiveRooms()
-    this.logger.log('current active rooms', activeRooms)
+    this.logger.debug('current active rooms', activeRooms)
 
     const activeStreams = this.rtmpService.getRTMPActiveStreams()
-    this.logger.log('current active RTMP streams', activeStreams)
+    this.logger.debug('current active RTMP streams', activeStreams)
 
-    this.logger.log('current room id', socket.roomId)
+    this.logger.debug('current room id', socket.roomId)
 
     if (socket.roomId && !(socket.roomId in this.presenters)) {
       this.presenters[socket.roomId] = {}
@@ -124,11 +122,11 @@ export class WebrtcService {
     }
     this.presenters[socket.roomId][socket.id] = presenter
 
-    this.logger.log('Connected presenters grp by roomId', this.presenters)
+    this.logger.debug('Connected presenters grp by roomId', this.presenters)
 
     peer.updatePeerInfo({ type: 'presenter', status: presenter.isPresenter })
 
-    this.logger.log('Is presenter', {
+    this.logger.debug('Is presenter', {
       roomId: socket.roomId,
       peerName,
       peerPresenter: presenter.isPresenter,
@@ -321,7 +319,7 @@ export class WebrtcService {
 
       // logger.debug('Consumer transport callback', { callback: params });
 
-      return Reply.success({ params })
+      return Reply.success(params)
     } catch (error: any) {
       this.logger.error('Consumer transport error', error)
       return Reply.error(error.message)
@@ -376,15 +374,15 @@ export class WebrtcService {
 
         delete this.presenters[socket.roomId]
 
-        this.logger.log('[Disconnect] - Last peer - current presenters grouped by roomId', this.presenters)
+        this.logger.debug('[Disconnect] - Last peer - current presenters grouped by roomId', this.presenters)
 
         const activeRooms = this.roomService.getActiveRooms()
 
-        this.logger.log('[Disconnect] - Last peer - current active rooms', activeRooms)
+        this.logger.debug('[Disconnect] - Last peer - current active rooms', activeRooms)
 
         const activeStreams = this.rtmpService.getRTMPActiveStreams()
 
-        this.logger.log('[Disconnect] - Last peer - current active RTMP streams', activeStreams)
+        this.logger.debug('[Disconnect] - Last peer - current active RTMP streams', activeStreams)
       }
 
       room.broadcast(socket.id, 'removeMe', this.removeMeData(socket, room, peerName, isPresenter))
@@ -421,15 +419,15 @@ export class WebrtcService {
 
         delete this.presenters[socket.roomId]
 
-        this.logger.log('[REMOVE ME] - Last peer - current presenters grouped by roomId', this.presenters)
+        this.logger.debug('[REMOVE ME] - Last peer - current presenters grouped by roomId', this.presenters)
 
         const activeRooms = this.roomService.getActiveRooms()
 
-        this.logger.log('[REMOVE ME] - Last peer - current active rooms', activeRooms)
+        this.logger.debug('[REMOVE ME] - Last peer - current active rooms', activeRooms)
 
         const activeStreams = this.rtmpService.getRTMPActiveStreams()
 
-        this.logger.log('[REMOVE ME] - Last peer - current active RTMP streams', activeStreams)
+        this.logger.debug('[REMOVE ME] - Last peer - current active RTMP streams', activeStreams)
       }
 
       socket.roomId = ''

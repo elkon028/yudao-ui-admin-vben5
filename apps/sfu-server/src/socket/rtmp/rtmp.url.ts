@@ -45,7 +45,7 @@ export class RtmpUrl {
         .size('1280x720') // Scale video to 1280x720 resolution
         .format('flv') // Set output format to FLV
         .output(rtmpUrl)
-        .on('start', commandLine => this.logger.log('ffmpeg process starting with command:', commandLine))
+        .on('start', commandLine => this.logger.debug('ffmpeg process starting with command:', commandLine))
         .on('progress', _progress => {
           /* logger.debug('Processing', progress); */
         })
@@ -56,13 +56,13 @@ export class RtmpUrl {
           }
         })
         .on('end', () => {
-          this.logger.log('FFmpeg processing finished')
+          this.logger.debug('FFmpeg processing finished')
           this.ffmpegProcess = null
           this.handleEnd()
         })
         .run()
 
-      this.logger.log('RtmpUrl started', rtmpUrl)
+      this.logger.debug('RtmpUrl started', rtmpUrl)
       return true
     } catch (error: any) {
       this.logger.error('Error starting RtmpUrl', error.message)
@@ -75,7 +75,7 @@ export class RtmpUrl {
       try {
         this.ffmpegProcess.kill('SIGTERM')
         this.ffmpegProcess = null
-        this.logger.log('RtmpUrl stopped')
+        this.logger.debug('RtmpUrl stopped')
         return true
       } catch (error: any) {
         this.logger.error('Error stopping RtmpUrl', error.message)

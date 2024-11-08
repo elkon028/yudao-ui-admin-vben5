@@ -22,12 +22,12 @@ export class RtmpService {
       if (room.isRtmpFileStreamerActive()) {
         room.stopRTMP()
         this.rtmpFileStreamsCount--
-        this.logger.log('[REMOVE ME] - Stop RTMP Stream From FIle', this.rtmpFileStreamsCount)
+        this.logger.debug('[REMOVE ME] - Stop RTMP Stream From FIle', this.rtmpFileStreamsCount)
       }
       if (room.isRtmpUrlStreamerActive()) {
         room.stopRTMPfromURL()
         this.rtmpUrlStreamsCount--
-        this.logger.log('[REMOVE ME] - Stop RTMP Stream From URL', this.rtmpUrlStreamsCount)
+        this.logger.debug('[REMOVE ME] - Stop RTMP Stream From URL', this.rtmpUrlStreamsCount)
       }
     }
   }

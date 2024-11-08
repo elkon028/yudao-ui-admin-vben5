@@ -28,7 +28,7 @@ export class WebrtcGateway {
 
     client.on('createRoom', async (data: KeyValue, callback) => {
       client.roomId = data.roomId
-      callback(await this.webrtcService.createRoom(client))
+      callback(await this.webrtcService.createRoom(client, this.server))
     })
 
     client.on('joinRoom', async (data: KeyValue, callback) => {
@@ -68,7 +68,7 @@ export class WebrtcGateway {
   }
 
   async handleDisconnect(@ConnectedSocket() client: Socket) {
-    this.logger.log(`Client disconnected with id: ${client.id}`)
+    this.logger.debug(`Client disconnected with id: ${client.id}`)
     this.webrtcService.disconnect(client)
   }
 }

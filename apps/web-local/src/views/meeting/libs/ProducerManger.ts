@@ -105,7 +105,7 @@ export class ProducerManger {
       store.producers.set(type, producer)
 
       if (audio) {
-        store.local.audioStream = stream
+        store.localStream.audio = stream
         await this.handleProducer(producer.id, type, stream)
         const harker = hark(stream, { play: false })
         harker.on('volume_change', (dBs: number, _threshold: number) => {
@@ -114,7 +114,7 @@ export class ProducerManger {
           store.local.audioVolume = audioVolume
         })
       } else {
-        store.local.videoStream = stream
+        store.localStream.video = stream
         await this.handleProducer(producer.id, type, stream)
       }
 
@@ -159,7 +159,7 @@ export class ProducerManger {
     } catch (error) {
       console.error('Produce error:', error)
 
-      if (!audio && !screen && store.config.videoQuality) {
+      if (!audio && !screen && store.local.videoQuality) {
         sound('alert')
       }
     }
@@ -236,9 +236,9 @@ export class ProducerManger {
     store.producers.delete(type)
 
     if (type === mediaType.audio) {
-      store.local.audioStream?.getTracks().forEach((track) => track.stop())
+      store.localStream.audio?.getTracks().forEach((track) => track.stop())
     } else {
-      store.local.videoStream?.getTracks().forEach((track) => track.stop())
+      store.localStream.video?.getTracks().forEach((track) => track.stop())
     }
 
     switch (type) {

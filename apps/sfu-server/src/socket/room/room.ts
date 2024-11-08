@@ -185,7 +185,7 @@ export class Room {
         fs.mkdirSync(folderPath, { recursive: true })
       }
       const files = fs.readdirSync(folderPath)
-      this.logger.log('[getRTMP] Files', files)
+      this.logger.debug('[getRTMP] Files', files)
       return files
     } catch (error: any) {
       this.logger.error(`[getRTMP] Error reading directory: ${error.message}`)
@@ -316,7 +316,7 @@ export class Room {
       ? this.generateRTMPUrl(rtmpServerURL, rtmpServerPath, rtmpServerSecret, expirationHours)
       : rtmpServerURL + rtmpServerPath
 
-    this.logger.log('RTMP Url generated', rtmpUrl)
+    this.logger.debug('RTMP Url generated', rtmpUrl)
     return rtmpUrl
   }
 
@@ -347,7 +347,7 @@ export class Room {
           this.startActiveSpeakerObserver()
         }
         this.router.observer.on('close', () => {
-          this.logger.log('---------------> Router is now closed as the last peer has left the room', {
+          this.logger.debug('---------------> Router is now closed as the last peer has left the room', {
             room: this.id,
           })
         })

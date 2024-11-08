@@ -18,32 +18,25 @@ import './style.scss'
 const router = useRouter()
 
 const showSwal = ref(true)
-const videoRef = ref(null)
-const audioRef = ref(null)
 
-const useRoom = () => {
-  watch([videoRef, audioRef], async () => {
-    if (videoRef.value && audioRef.value) {
-      await deviceManager.initEnumerateDevices()
-      await presetManager.init(videoRef.value, audioRef.value)
-    }
-  })
-}
-useRoom()
+onMounted(async () => {
+  await deviceManager.init()
+  await presetManager.init()
+})
 </script>
 <template>
   <div class="meeting-layout">
-    <SwalDialog v-model="showSwal" :show-close="false" title="MiroTalk SFU" width="1024">
+    <SwalDialog v-model="showSwal" :show-close="false" title="WebRTC SFU" width="1024">
       <div class="room-presets mb-4">
         <div class="video-container">
           <video
-            ref="videoRef"
-            :class="{ mirror: store.config.useMirror }"
+            :class="{ mirror: store.local.useMirror }"
+            :srcObject="store.localStream.video"
             autoplay
             class="video"
             playsinline
             poster="./images/loader.gif"></video>
-          <audio ref="audioRef" autoplay></audio>
+          <audio autoplay></audio>
         </div>
         <div class="controls">
           <div class="icons">
@@ -55,11 +48,11 @@ useRoom()
               <IconFa6SolidDesktop v-else />
             </button>
             <button @click="presetManager.toggleAudio()">
-              <IconFa6SolidMicrophone v-if="store.config.useAudio" />
+              <IconFa6SolidMicrophone v-if="store.local.isAudioAllowed" />
               <IconFa6SolidMicrophoneSlash v-else color="red" />
             </button>
             <button :disabled="store.local.useScreen" @click="presetManager.toggleVideo()">
-              <IconFa6SolidVideo v-if="store.config.useVideo" />
+              <IconFa6SolidVideo v-if="store.local.isVideoAllowed" />
               <IconFa6SolidVideoSlash v-else color="red" />
             </button>
             <button @click="presetManager.toggleCameraMirror()">
@@ -67,18 +60,18 @@ useRoom()
             </button>
           </div>
           <DeviceSelect
-            v-model="store.config.videoDeviceId"
-            :devices="store.local.videoDevices"
+            v-model="store.local.videoDeviceId"
+            :devices="store.mediaDevice.video"
             :disabled="store.local.useScreen" />
           <DeviceSelect
-            v-model="store.config.audioDeviceId"
-            :devices="store.local.audioDevices"
+            v-model="store.local.audioDeviceId"
+            :devices="store.mediaDevice.audio"
             :disabled="store.local.useScreen" />
           <DeviceSelect
-            v-model="store.config.speakerDeviceId"
-            :devices="store.local.speakerDevices"
+            v-model="store.local.speakerDeviceId"
+            :devices="store.mediaDevice.speaker"
             :disabled="store.local.useScreen" />
-          <ElSelect v-model="store.config.videoFps" :disabled="store.local.useScreen" size="large">
+          <ElSelect v-model="store.local.videoFps" :disabled="store.local.useScreen" size="large">
             <ElOption :value="60" label="每秒 60 帧" />
             <ElOption :value="30" label="每秒 30 帧" />
             <ElOption :value="15" label="每秒 15 帧" />
@@ -86,7 +79,14 @@ useRoom()
           </ElSelect>
         </div>
       </div>
-      <ElInput v-model="store.local.peerName" placeholder="请输入昵称" size="large" />
+      <div class="px-4">
+        <ElInput
+          v-model="store.local.peerName"
+          :input-style="{ 'text-align': 'center', '--el-input-inner-height': '46px' }"
+          placeholder="请输入昵称"
+          size="large"
+          @keyup.enter="router.push('/meeting/room')" />
+      </div>
       <template #footer>
         <ElButton :disabled="!store.local.peerName" size="large" type="primary" @click="router.push('/meeting/room')">
           进 入 会 议

@@ -52,7 +52,7 @@ export class ChatGPTService {
       // Add response to context
       context.push({ role: 'assistant', content: message })
       // Log conversation details
-      this.logger.log('ChatGPT', {
+      this.logger.debug('ChatGPT', {
         time,
         room,
         name,

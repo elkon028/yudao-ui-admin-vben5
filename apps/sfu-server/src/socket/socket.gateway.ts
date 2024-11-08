@@ -27,16 +27,16 @@ export class SocketGateway {
   ) {}
 
   async afterInit() {
-    this.logger.log('Socket server initialized')
+    this.logger.debug('Socket server initialized')
     await this.workerService.init()
   }
 
   handleConnection(@ConnectedSocket() client: Socket) {
-    this.logger.log(`Client connected with id: ${client.id}`)
+    this.logger.debug(`Client connected with id: ${client.id}`)
   }
 
   handleDisconnect(@ConnectedSocket() client: Socket) {
-    this.logger.log(`Client disconnected with id: ${client.id}`)
+    this.logger.debug(`Client disconnected with id: ${client.id}`)
     this.socketService.disconnect(client)
   }
 

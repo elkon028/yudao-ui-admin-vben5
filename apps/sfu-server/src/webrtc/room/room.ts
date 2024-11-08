@@ -2,21 +2,16 @@ import fs from 'node:fs'
 import { v4 as uuidv4 } from 'uuid'
 import * as utils from '@/utils'
 
-import { Injectable, Logger } from '@nestjs/common'
-import { ConfigService } from '@nestjs/config'
-import { WebSocketServer, WsException } from '@nestjs/websockets'
-import { instanceToPlain } from 'class-transformer'
+import { Logger } from '@nestjs/common'
 import { Server } from 'socket.io'
+import { ConfigService } from '@nestjs/config'
+import { WsException } from '@nestjs/websockets'
 import { types } from 'mediasoup'
 
 import { RtmpFile, RtmpUrl } from '../rtmp'
-import { PeerService } from '../peer.service'
+import { Peer } from '../peer'
 
-@Injectable()
 export class Room {
-  @WebSocketServer()
-  server: Server
-
   private readonly logger = new Logger(`SFU-${Room.name}`)
 
   id: string
@@ -31,31 +26,33 @@ export class Room {
   audioLastUpdateTime: number
   activeSpeakerObserverEnabled: boolean
   activeSpeakerObserver: types.ActiveSpeakerObserver
-  _isBroadcasting: boolean
-  _isLocked: boolean
-  _isLobbyEnabled: boolean
-  _roomPassword: string
-  _hostOnlyRecording: boolean
-  recording: { recSyncServerEndpoint: any; recSyncServerRecording: any }
-  _moderator: Moderator
-  survey: any
-  redirect: any
+  recording: KeyValue
+
+  survey: KeyValue
+  redirect: KeyValue
   videoAIEnabled: boolean
-  peers: Map<string, PeerService>
-  bannedPeers: any[]
+  peers: Map<string, Peer>
+  bannedPeers: string[]
   webRtcTransport: KeyValue
   router: types.Router
   routerSettings: KeyValue
   rtmp: any
   polls: any[]
 
-  constructor(
-    private configService: ConfigService,
-    private rtmpFile: RtmpFile,
-    private rtmpUrl: RtmpUrl,
-  ) {}
+  _isBroadcasting: boolean
+  _isLocked: boolean
+  _isLobbyEnabled: boolean
+  _roomPassword: string
+  _hostOnlyRecording: boolean
+  _moderator: Moderator
 
-  create(roomId: string, worker: types.Worker) {
+  server: Server
+  configService: ConfigService
+
+  constructor(roomId: string, worker: types.Worker, server: Server, configService: ConfigService) {
+    this.server = server
+    this.configService = configService
+
     const mediasoupConfig = this.configService.get('mediasoup')
     const recordingConfig = this.configService.get('recording')
     const surveyConfig = this.configService.get('survey')
@@ -82,10 +79,7 @@ export class Room {
     this._roomPassword = null
     this._hostOnlyRecording = false
     // ##########################
-    this.recording = {
-      recSyncServerRecording: recordingConfig.enabled || false,
-      recSyncServerEndpoint: recordingConfig.endpoint || '',
-    }
+    this.recording = recordingConfig
     // ##########################
     this._moderator = {
       video_start_privacy: false,
@@ -143,7 +137,11 @@ export class Room {
       redirect: this.redirect,
       videoAIEnabled: this.videoAIEnabled,
       thereIsPolls: this.thereIsPolls(),
-      peers: [...this.peers].map(peer => instanceToPlain(peer)),
+      // eslint-disable-next-line unicorn/prefer-structured-clone
+      peers: JSON.parse(JSON.stringify([...this.peers])).map((peer: KeyValue) => {
+        delete peer.logger
+        return peer
+      }),
     }
   }
 
@@ -185,7 +183,7 @@ export class Room {
         fs.mkdirSync(folderPath, { recursive: true })
       }
       const files = fs.readdirSync(folderPath)
-      this.logger.log('[getRTMP] Files', files)
+      this.logger.debug('[getRTMP] Files', files)
       return files
     } catch (error: any) {
       this.logger.error(`[getRTMP] Error reading directory: ${error.message}`)
@@ -212,7 +210,7 @@ export class Room {
     }
 
     this.logger.debug('[startRTMP] Read all stream from file', inputFilePath)
-    this.rtmpFileStreamer = this.rtmpFile.create(socketId, room)
+    this.rtmpFileStreamer = new RtmpFile(socketId, room)
 
     const inputStream = fs.createReadStream(inputFilePath)
 
@@ -270,7 +268,7 @@ export class Room {
 
     this.logger.debug('[startRTMPfromURL] Input video URL', inputVideoURL)
 
-    this.rtmpUrlStreamer = this.rtmpUrl.create(socketId, room)
+    this.rtmpUrlStreamer = new RtmpUrl(socketId, room)
 
     const rtmpUrl = this.getRTMPUrl(host, port)
 
@@ -316,7 +314,7 @@ export class Room {
       ? this.generateRTMPUrl(rtmpServerURL, rtmpServerPath, rtmpServerSecret, expirationHours)
       : rtmpServerURL + rtmpServerPath
 
-    this.logger.log('RTMP Url generated', rtmpUrl)
+    this.logger.debug('RTMP Url generated', rtmpUrl)
     return rtmpUrl
   }
 
@@ -343,9 +341,7 @@ export class Room {
         this.startActiveSpeakerObserver()
       }
       this.router.observer.on('close', () => {
-        this.logger.log('---------------> Router is now closed as the last peer has left the room', {
-          roomId: this.id,
-        })
+        this.logger.log('Router is now closed as the last peer has left the room', { roomId: this.id })
       })
     })
   }
@@ -515,11 +511,11 @@ export class Room {
   // PEERS
   // ####################################################
 
-  addPeer(peer: PeerService) {
+  addPeer(peer: Peer) {
     this.peers.set(peer.id, peer)
   }
 
-  getPeer(socketId: string): PeerService | undefined {
+  getPeer(socketId: string): Peer | undefined {
     if (!this.peers.has(socketId)) return
 
     const peer = this.peers.get(socketId)
@@ -602,7 +598,7 @@ export class Room {
 
     peer.addTransport(transport)
 
-    this.logger.debug('Transport created', { transportId: id })
+    this.logger.debug(`Transport created with id: ${id}`)
 
     const { peerName } = peer
 
@@ -835,7 +831,6 @@ export class Room {
   }
 
   send(socketId: string, action: string, data: KeyValue) {
-    console.log(this.server)
     this.server.to(socketId).emit(action, data)
   }
 }

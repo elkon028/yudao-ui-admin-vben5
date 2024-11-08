@@ -12,7 +12,10 @@ async function bootstrap() {
   const logger = new Logger('bootstrap')
   const serverConfig = useServerConfig()
   const { https = null, cors = null, host = '0.0.0.0', port = 3110 } = serverConfig
-  const app = await NestFactory.create<NestFastifyApplication>(AppModule, new FastifyAdapter({ https }), { cors })
+  const app = await NestFactory.create<NestFastifyApplication>(AppModule, new FastifyAdapter({ https }), {
+    cors,
+    logger: ['debug', 'log', 'error', 'warn'],
+  })
 
   // 全局异常过滤器
   app.useGlobalFilters(new SFUExceptionFilter())

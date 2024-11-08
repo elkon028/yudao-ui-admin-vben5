@@ -34,7 +34,7 @@ export class ConsumerManager {
         this.removeConsumer(consumer.id, consumer.kind)
       })
 
-      this.handleConsumer(consumer.id, type, stream, peerName, peerInfo)
+      this.handleConsumer(consumer.id, type, stream, peerInfo)
 
       // if (kind === 'video' && isParticipantsListOpen) {
       //   await getRoomParticipants()
@@ -68,24 +68,26 @@ export class ConsumerManager {
     const stream = new MediaStream()
     stream.addTrack(consumer.track)
 
-    return {
-      consumer,
-      stream,
-      kind,
-    }
+    return { consumer, stream, kind }
   }
 
-  async handleConsumer(id: string, type: string, stream: MediaStream, peerName: string, peerInfo: KeyValue) {
+  async handleConsumer(id: string, type: string, stream: MediaStream, peerInfo: KeyValue) {
     console.log('PEER-INFO', peerInfo)
+
+    // const istream = await client.attachMediaStream(id, type, stream, 'Consumer')
 
     switch (type) {
       case mediaType.audio: {
-        // await this.attachMediaStream(id, type, stream, 'Consumer')
         store.remoteAudio[id] = stream
         break
       }
-      case mediaType.screen:
+      case mediaType.screen: {
+        store.remoteVideo[id] = stream
+        sound('joined')
+        break
+      }
       case mediaType.video: {
+        store.remoteVideo[id] = stream
         sound('joined')
         break
       }

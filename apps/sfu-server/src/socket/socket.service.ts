@@ -76,7 +76,7 @@ export class SocketService {
       data.peerGeo = await this.fetchService.getPeerGeoLocation(peerIp)
     }
 
-    this.logger.log('User joined', data)
+    this.logger.debug('User joined', data)
 
     if (!this.validatorService.isValidRoomId(socket.roomId)) {
       this.logger.warn('[JoinRoom] - Invalid room name', socket.roomId)
@@ -90,7 +90,7 @@ export class SocketService {
 
     // check if banned...
     if (room.isBanned(peerUUID)) {
-      this.logger.log('peer is banned!', {
+      this.logger.debug('peer is banned!', {
         roomId: data.roomId,
         peer: {
           name: peerName,
@@ -109,10 +109,10 @@ export class SocketService {
     room.addPeer(peer)
 
     const activeRooms = this.roomService.getActiveRooms()
-    this.logger.log('current active rooms', activeRooms)
+    this.logger.debug('current active rooms', activeRooms)
 
     const activeStreams = this.rtmpService.getRTMPActiveStreams()
-    this.logger.log('current active RTMP streams', activeStreams)
+    this.logger.debug('current active RTMP streams', activeStreams)
 
     if (socket.roomId && !(socket.roomId in this.presenters)) {
       this.presenters[socket.roomId] = {}
@@ -128,11 +128,11 @@ export class SocketService {
     }
     this.presenters[socket.roomId][socket.id] = presenter
 
-    this.logger.log('Connected presenters grp by roomId', this.presenters)
+    this.logger.debug('Connected presenters grp by roomId', this.presenters)
 
     peer.updatePeerInfo({ type: 'presenter', status: presenter.isPresenter })
 
-    this.logger.log('Is presenter', {
+    this.logger.debug('Is presenter', {
       roomId: socket.roomId,
       peerName,
       peerPresenter: presenter.isPresenter,
@@ -504,7 +504,7 @@ export class SocketService {
           break
         }
         case 'isBanned': {
-          this.logger.log('The user has been banned from the room due to spamming messages', data)
+          this.logger.debug('The user has been banned from the room due to spamming messages', data)
           room.addBannedPeer(data.peerUUID)
           break
         }
@@ -864,7 +864,7 @@ export class SocketService {
         return
       }
 
-      this.logger.log('message', data)
+      this.logger.debug('message', data)
 
       data.toPeerId === 'all' ? room.broadcast(socket.id, 'message', data) : room.sendTo(data.toPeerId, 'message', data)
     } catch (error: any) {
@@ -1200,15 +1200,15 @@ export class SocketService {
 
         delete this.presenters[socket.roomId]
 
-        this.logger.log('[Disconnect] - Last peer - current presenters grouped by roomId', this.presenters)
+        this.logger.debug('[Disconnect] - Last peer - current presenters grouped by roomId', this.presenters)
 
         const activeRooms = this.roomService.getActiveRooms()
 
-        this.logger.log('[Disconnect] - Last peer - current active rooms', activeRooms)
+        this.logger.debug('[Disconnect] - Last peer - current active rooms', activeRooms)
 
         const activeStreams = this.rtmpService.getRTMPActiveStreams()
 
-        this.logger.log('[Disconnect] - Last peer - current active RTMP streams', activeStreams)
+        this.logger.debug('[Disconnect] - Last peer - current active RTMP streams', activeStreams)
       }
 
       room.broadcast(socket.id, 'removeMe', this.removeMeData(socket, room, peerName, isPresenter))
@@ -1245,15 +1245,15 @@ export class SocketService {
 
         delete this.presenters[socket.roomId]
 
-        this.logger.log('[REMOVE ME] - Last peer - current presenters grouped by roomId', this.presenters)
+        this.logger.debug('[REMOVE ME] - Last peer - current presenters grouped by roomId', this.presenters)
 
         const activeRooms = this.roomService.getActiveRooms()
 
-        this.logger.log('[REMOVE ME] - Last peer - current active rooms', activeRooms)
+        this.logger.debug('[REMOVE ME] - Last peer - current active rooms', activeRooms)
 
         const activeStreams = this.rtmpService.getRTMPActiveStreams()
 
-        this.logger.log('[REMOVE ME] - Last peer - current active RTMP streams', activeStreams)
+        this.logger.debug('[REMOVE ME] - Last peer - current active RTMP streams', activeStreams)
       }
 
       socket.roomId = ''
