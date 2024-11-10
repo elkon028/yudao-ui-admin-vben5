@@ -1,10 +1,10 @@
-import type { types } from 'mediasoup-client'
-
 import { defineStore } from 'pinia'
 
 export type LocalType = {
   roomId: string
+  peerId: string
   peerName: string
+  peerHand: boolean
 
   // features
   useScreen: boolean
@@ -44,6 +44,35 @@ export type LocalType = {
   audioVolume: number
 }
 
+export type remotedType = {
+  id?: string
+  peerAudio?: boolean
+  peerHand?: boolean
+  peerName?: string
+  peerPresenter?: boolean
+  peerRecording?: boolean
+  peerScreen?: boolean
+  peerVideo?: boolean
+  peerVideoPrivacy?: boolean
+  videoStream?: MediaStream
+  audioStream?: MediaStream
+}
+
+export type PeerType = {
+  id?: string
+  peerName?: string
+  peerAudio?: boolean
+  peerHand?: boolean
+  peerPresenter?: boolean
+  peerRecording?: boolean
+  peerScreen?: boolean
+  peerVideo?: boolean
+  peerVideoPrivacy?: boolean
+  videoStream?: MediaStream
+  audioStream?: MediaStream
+  audioVolume?: number
+}
+
 export type MediaDeviceType = {
   audio: MediaDeviceInfo[]
   video: MediaDeviceInfo[]
@@ -69,8 +98,9 @@ export const useWebRTCStore = defineStore(
 
     const local = reactive<LocalType>({
       roomId: '',
+      peerId: '',
       peerName: '',
-
+      peerHand: false,
       // features
       useScreen: false,
       useMirror: false,
@@ -119,24 +149,24 @@ export const useWebRTCStore = defineStore(
       isEnumerateVideo: false,
     })
 
-    const producers = reactive<Map<string, types.Producer>>(new Map())
-
-    const remoteAudio = reactive<Record<string, MediaStream>>({})
-    const remoteVideo = reactive<Record<string, MediaStream>>({})
+    const remoted = reactive<Record<string, remotedType>>({})
+    const peers = reactive<Record<string, PeerType>>({})
 
     const localStream = reactive({
       video: new MediaStream(),
       audio: new MediaStream(),
     })
 
+    const isPresenter = ref(false)
+
     return {
-      producers,
-      remoteAudio,
-      remoteVideo,
-      mediaDevice,
       local,
+      peers,
+      remoted,
+      mediaDevice,
       localStream,
       moderator,
+      isPresenter,
     }
   },
   {

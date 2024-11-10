@@ -11,8 +11,8 @@ export class RoomService {
 
   constructor(private readonly configService: ConfigService) {}
 
-  create(roomId: string, worker: types.Worker, server: Server) {
-    return new Room(roomId, worker, server, this.configService)
+  create(socket: Socket, worker: types.Worker, server: Server) {
+    return new Room(socket, worker, server, this.configService)
   }
 
   getActiveRooms() {
@@ -41,9 +41,14 @@ export class RoomService {
     return this.roomList.get(socket.roomId)
   }
 
+  checkOwner(roomId: string, peerId: string) {
+    const room = this.roomList.get(roomId)
+    return room?.ownerId === peerId
+  }
+
   getPeer(socket: Socket) {
     const room = this.getRoom(socket)
-    return room.getPeer(socket.id)
+    return room?.getPeer(socket.id)
   }
 
   hasRoom(socket: Socket) {

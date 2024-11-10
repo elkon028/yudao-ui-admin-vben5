@@ -27,7 +27,7 @@ export class WebrtcService {
   ) {}
 
   isPeerPresenter(roomId: string, peerId: string) {
-    return this.presenters[roomId][peerId].isPresenter
+    return this.roomService.checkOwner(roomId, peerId)
   }
 
   removeMeData(socket: Socket, room: Room, peerName: string, isPresenter: boolean) {
@@ -51,7 +51,7 @@ export class WebrtcService {
     } else {
       this.logger.debug('Created room', { roomId: socket.roomId, socketId: socket.id })
       const worker = await this.workerService.getMediasoupWorker()
-      this.roomService.roomList.set(socket.roomId, this.roomService.create(socket.roomId, worker, server))
+      this.roomService.roomList.set(socket.roomId, this.roomService.create(socket, worker, server))
       return Reply.success({ roomId: socket.roomId })
     }
   }
@@ -117,8 +117,7 @@ export class WebrtcService {
     const presenter = {
       peerIp,
       peerName,
-      // The first room to join is the presenter
-      isPresenter: Object.keys(this.presenters[socket.roomId]).length === 0,
+      isPresenter: this.isPeerPresenter(socket.roomId, socket.id),
     }
     this.presenters[socket.roomId][socket.id] = presenter
 
@@ -301,6 +300,16 @@ export class WebrtcService {
     }
   }
 
+  async producerClosed(socket: Socket, data: KeyValue) {
+    const { room, peer } = this.roomService.getRoomAndPeer(socket)
+    if (!room && !peer) {
+      return Reply.error('Room or Peer not found')
+    }
+
+    peer.updatePeerInfo(data)
+    room.closeProducer(socket.id, data.producerId)
+  }
+
   async consume(socket: Socket, { consumerTransportId, producerId, rtpCapabilities }) {
     try {
       const { room, peer } = this.roomService.getRoomAndPeer(socket)
@@ -457,6 +466,24 @@ export class WebrtcService {
       socket.emit('newProducers', producerList)
     } catch (error: any) {
       throw new WsException(error.message)
+    }
+  }
+
+  async updatePeerInfo(socket: Socket, data: KeyValue) {
+    try {
+      const { room, peer } = this.roomService.getRoomAndPeer(socket)
+      if (!room || !peer) {
+        return Reply.error('Room or Peer not found')
+      }
+
+      peer.updatePeerInfo(data)
+
+      if (data.broadcast) {
+        this.logger.debug('updatePeerInfo broadcast data')
+        room.broadcast(socket.id, 'updatePeerInfo', data)
+      }
+    } catch (error: any) {
+      this.logger.error(error.message)
     }
   }
 }

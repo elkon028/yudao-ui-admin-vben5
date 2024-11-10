@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { presetManager, store } from '../libs'
+import { client, presetManager, store } from '../libs'
 import {
   IconFa6SolidArrowRightArrowLeft,
   IconFa6SolidArrowRightFromBracket,
@@ -34,13 +34,13 @@ defineOptions({
     <button @click="presetManager.toggleCameraMirror()">
       <IconFa6SolidArrowRightArrowLeft />
     </button>
-    <button>
+    <button @click="client.updatePeerInfo(store.local.peerName, store.local.peerId, 'hand', true)">
       <IconFa6SolidHand />
     </button>
     <button>
       <IconFa6SolidComment />
     </button>
-    <button>
+    <button @click="client.exitRoom()">
       <IconFa6SolidArrowRightFromBracket />
     </button>
   </div>
@@ -54,7 +54,7 @@ defineOptions({
   gap: 10px;
   padding: 10px;
   border-radius: 10px;
-  box-shadow: var(--box-shadow);
+  box-shadow: var(--sfu-box-shadow);
   opacity: 0;
   transition: all 0.5s ease-in-out;
   transform: translateX(-50%);

@@ -54,7 +54,7 @@ onUnmounted(() => {
   justify-content: flex-end;
   width: 100%;
   padding: 0 10px;
-  background: var(--navbar-bg);
+  background: var(--sfu-navbar-bg);
   opacity: 0;
   transition: all 0.5s ease-in-out;
 

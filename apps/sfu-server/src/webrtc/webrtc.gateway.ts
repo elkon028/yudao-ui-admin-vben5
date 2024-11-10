@@ -55,6 +55,10 @@ export class WebrtcGateway {
       callback(await this.webrtcService.produce(client, data))
     })
 
+    client.on('producerClosed', async (data: KeyValue) => {
+      await this.webrtcService.producerClosed(client, data)
+    })
+
     client.on('consume', async (data: any, callback) => {
       callback(await this.webrtcService.consume(client, data))
     })
@@ -65,6 +69,14 @@ export class WebrtcGateway {
 
     // ==========
     client.on('getProducers', () => this.webrtcService.getProducers(client))
+
+    client.on('exitRoom', async (_, callback) => {
+      callback(await this.webrtcService.exitRoom(client))
+    })
+
+    client.on('updatePeerInfo', async (data: KeyValue) => {
+      await this.webrtcService.updatePeerInfo(client, data)
+    })
   }
 
   async handleDisconnect(@ConnectedSocket() client: Socket) {

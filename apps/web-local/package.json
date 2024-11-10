@@ -1,6 +1,6 @@
 {
   "name": "@vben/web-local",
-  "version": "5.4.4",
+  "version": "5.4.6",
   "license": "MIT",
   "type": "module",
   "scripts": {

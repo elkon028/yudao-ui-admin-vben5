@@ -76,18 +76,23 @@ export class ConsumerManager {
 
     // const istream = await client.attachMediaStream(id, type, stream, 'Consumer')
 
+    if (!store.remoted[id]) {
+      store.remoted[id] = {}
+    }
+    store.remoted[id] = peerInfo
+
     switch (type) {
       case mediaType.audio: {
-        store.remoteAudio[id] = stream
+        store.remoted[id].audioStream = stream
         break
       }
       case mediaType.screen: {
-        store.remoteVideo[id] = stream
+        store.remoted[id].videoStream = stream
         sound('joined')
         break
       }
       case mediaType.video: {
-        store.remoteVideo[id] = stream
+        store.remoted[id].videoStream = stream
         sound('joined')
         break
       }
@@ -99,6 +104,15 @@ export class ConsumerManager {
 
   removeConsumer(consumerId: string, consumerKind: string) {
     console.log('Remove consumer', { consumerId, consumerKind })
+    store.remoted[consumerId]?.videoStream?.getTracks().forEach((track) => {
+      track.stop()
+    })
+    store.remoted[consumerId]?.audioStream?.getTracks().forEach((track) => {
+      track.stop()
+    })
+    delete store.remoted[consumerId]
+    this.consumers.get(consumerId)?.close()
+    this.consumers.delete(consumerId)
     sound('left')
   }
 }

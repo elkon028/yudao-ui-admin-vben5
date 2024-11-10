@@ -109,7 +109,7 @@ function onClosed() {
 
 <style lang="scss">
 .swal-container {
-  --box-shadow: 0px 8px 16px 0px rgb(0 0 0);
+  --sfu-box-shadow: 0px 8px 16px 0px rgb(0 0 0);
   --swal-background: linear-gradient(135deg, rgb(26 26 26), rgb(79 79 79));
 
   position: absolute;
@@ -136,7 +136,7 @@ function onClosed() {
     color: #fff;
     background: var(--swal-background);
     border-radius: 5px;
-    box-shadow: var(--box-shadow);
+    box-shadow: var(--sfu-box-shadow);
     animation-duration: 0.5s;
     animation-direction: normal;
 

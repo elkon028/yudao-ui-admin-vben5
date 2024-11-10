@@ -6,8 +6,8 @@ import * as mediasoupClient from 'mediasoup-client'
 import { io } from 'socket.io-client'
 
 import { consumerManager, producerManger, store } from './'
-import { _EVENTS, mediaType } from './constants'
-import { isIPadDevice, isTabletDevice, userAgent } from './utils'
+import { mediaType } from './constants'
+import { isIPadDevice, isTabletDevice, sound, userAgent } from './utils'
 
 // const query = useUrlSearchParams()
 
@@ -17,9 +17,7 @@ export class Client {
   roomId: string = ''
   peerId: string = ''
   peerName: string = ''
-  peers: Map<string, KeyValue> = new Map()
   isConnected: boolean = false
-  eventListeners: Map<string, []> = new Map()
 
   declare device: types.Device
   declare producerTransport: types.Transport<types.AppData>
@@ -33,13 +31,14 @@ export class Client {
   isLobbyEnabled: boolean = false
 
   isRulesActive: boolean = true
-  isPresenter: boolean = true
-
-  declare localVideoStream: MediaStream
-
-  peerInfo: KeyValue = {}
 
   init() {
+    if (this.socket && this.socket.connected) {
+      return
+    }
+
+    this.roomId = 'room-id-123'
+
     this.socket = io(import.meta.env.VITE_WEBRTC_URL, {
       transports: ['websocket'],
       reconnection: true,
@@ -49,16 +48,12 @@ export class Client {
       autoConnect: true,
     })
 
-    this.roomId = 'room-id-123'
-    this.peerName = store.local.peerName
-
     this.socket.on('connect', () => {
       console.log('Connected to server')
       this.peerId = this.socket.id!
+      this.peerName = store.local.peerName
 
-      Object.keys(_EVENTS).forEach((evt) => {
-        this.eventListeners.set(evt, [])
-      })
+      store.local.peerId = this.peerId
 
       this.createRoom(this.roomId).then(async () => {
         console.log('Room created')
@@ -72,7 +67,6 @@ export class Client {
       console.log('Disconnected from server')
       this.isConnected = false
       this.exit(true)
-      // this.stopRecording()
     })
   }
 
@@ -90,6 +84,9 @@ export class Client {
 
   initSockets() {
     this.socket.on('newProducers', this.handleNewProducers)
+    this.socket.on('removeMe', this.handleRemoveMe)
+    this.socket.on('consumerClosed', this.handleConsumerClosed)
+    this.socket.on('updatePeerInfo', this.handleUpdatePeerInfo)
   }
 
   async createRoom(roomId: string) {
@@ -104,7 +101,8 @@ export class Client {
 
       console.log('##### JOIN ROOM #####')
 
-      this.peers = new Map(room.peers)
+      store.peers = room.peers
+
       await this.joinAllowed(room)
     } catch (error) {
       console.error('Join error:', error)
@@ -125,7 +123,7 @@ export class Client {
     this.socket.emit('getProducers')
     // ###################################
     if (this.isBroadcastingEnabled) {
-      this.isPresenter ? await this.startLocalMedia() : this.handleRoomBroadcasting()
+      store.isPresenter ? await this.startLocalMedia() : this.handleRoomBroadcasting()
     } else {
       await this.startLocalMedia()
     }
@@ -135,67 +133,21 @@ export class Client {
     console.log('07.0 ----> Room Survey', room.survey)
     console.log('07.0 ----> Room Leave Redirect', room.redirect)
 
-    for (const id of this.peers.keys()) {
-      const peer: KeyValue = this.peers.get(id)!
+    console.log('07.1 ----> peers', store.peers)
+
+    for (const [_, peer] of Object.entries(store.peers)) {
+      console.log('07.1 ----> peerId', peer.id, this.peerId)
       if (peer.id === this.peerId) {
         // ME
         console.log('07.1 ----> My Peer info', peer)
-
-        // Handle Room moderator rules
-        if (room.moderator && (!this.isRulesActive || !this.isPresenter)) {
-          console.log('07.2 ----> ROOM MODERATOR', room.moderator)
-          const {
-            video_start_privacy,
-            audio_start_muted,
-            video_start_hidden,
-            audio_cant_unmute,
-            video_cant_unhide,
-            screen_cant_share,
-            chat_cant_privately,
-            chat_cant_chatgpt,
-          } = room.moderator
-
-          store.moderator.video_start_privacy = video_start_privacy
-          store.moderator.audio_start_muted = audio_start_muted
-          store.moderator.video_start_hidden = video_start_hidden
-          store.moderator.audio_cant_unmute = audio_cant_unmute
-          store.moderator.video_cant_unhide = video_cant_unhide
-          store.moderator.screen_cant_share = screen_cant_share
-          store.moderator.chat_cant_privately = chat_cant_privately
-          store.moderator.chat_cant_chatgpt = chat_cant_chatgpt
-
-          if (store.moderator.video_start_privacy) {
-            this.peerInfo.peerVideoPrivacy = true
-            this.emitCmd({
-              type: 'privacy',
-              peerId: this.peerId,
-              active: true,
-              broadcast: true,
-            })
-          }
-          if (store.moderator.audio_start_muted && store.moderator.video_start_hidden) {
-            // this.userLog('warning', 'The Moderator disabled your audio and video', 'top-end')
-          } else {
-            if (store.moderator.audio_start_muted && !store.moderator.video_start_hidden) {
-              // this.userLog('warning', 'The Moderator disabled your audio', 'top-end')
-            }
-            if (!store.moderator.audio_start_muted && store.moderator.video_start_hidden) {
-              // this.userLog('warning', 'The Moderator disabled your video', 'top-end')
-            }
-          }
-          // store.moderator.audio_cant_unmute ? hide(tabAudioDevicesBtn) : show(tabAudioDevicesBtn)
-          // store.moderator.video_cant_unhide ? hide(tabVideoDevicesBtn) : show(tabVideoDevicesBtn)
-        }
-
-        // There is polls
-        if (room.thereIsPolls) {
-          this.socket.emit('updatePoll')
-        }
+        store.isPresenter = peer.peerPresenter || false
       } else {
         // 参与者 PARTICIPANTS
         console.log('07.1 ----> Remote Peer info', peer)
       }
     }
+
+    console.log('07.2 ----> isPresenter', store.isPresenter)
 
     this.refreshParticipantsCount()
   }
@@ -204,17 +156,13 @@ export class Client {
     this.socket.emit('refreshParticipantsCount')
   }
 
-  handleRecordingAction(data: KeyValue) {
-    console.log('07.2 ----> Recording Action', data)
-  }
-
   getPeerInfo() {
     return {
       roomId: this.roomId,
       peerId: this.socket.id,
       peerName: store.local.peerName,
       peerHand: false,
-      peerPresenter: store.local.isPresenter,
+      peerPresenter: store.isPresenter,
       peerAudio: store.local.isAudioAllowed,
       peerVideo: store.local.isVideoAllowed,
       peerScreen: store.local.isScreenAllowed,
@@ -388,20 +336,14 @@ export class Client {
             break
           }
           default: {
-            console.log('Consumer transport connection state changes', {
-              state,
-              id: this.consumerTransport.id,
-            })
+            console.log('Consumer transport connection state changes', { state, id: this.consumerTransport.id })
             break
           }
         }
       })
 
       this.consumerTransport.on('icegatheringstatechange', (state) => {
-        console.log('Consumer icegatheringstatechange', {
-          state,
-          id: this.consumerTransport.id,
-        })
+        console.log('Consumer icegatheringstatechange', { state, id: this.consumerTransport.id })
       })
     } catch (error: any) {
       console.error('Error creating consumer transport', error)
@@ -474,10 +416,6 @@ export class Client {
   handleRoomBroadcasting() {
     console.log('07.4 ----> Room Broadcasting is currently active, and you are not the designated presenter')
 
-    this.peerInfo.peerAudio = false
-    this.peerInfo.peerVideo = false
-    this.peerInfo.peerScreen = false
-
     const mediaTypes = ['audio', 'video', 'screen']
 
     mediaTypes.forEach((type) => {
@@ -486,7 +424,7 @@ export class Client {
         roomId: this.roomId,
         peerId: this.peerId,
         peerName: this.peerName,
-        peerPresenter: this.isPresenter,
+        peerPresenter: store.isPresenter,
         status: false,
         broadcast: true,
       }
@@ -494,9 +432,70 @@ export class Client {
     })
   }
 
-  event(evt: string) {
-    if (this.eventListeners.has(evt)) {
-      this.eventListeners.get(evt)?.forEach((callback: Fn) => callback())
+  handleRemoveMe = (data: KeyValue) => {
+    console.log('SocketOn Remove me:', data)
+  }
+
+  handleConsumerClosed = (data: KeyValue) => {
+    const { consumerId, consumerKind } = data
+    console.log('SocketOn Closing consumer', { consumerId, consumerKind })
+    consumerManager.removeConsumer(consumerId, consumerKind)
+  }
+
+  handleUpdatePeerInfo = (data: KeyValue) => {
+    console.log('SocketOn Peer info update:', data)
+    this.updatePeerInfo(data.peerName, data.peerId, data.type, data.status, false, data.peerPresenter)
+  }
+
+  updatePeerInfo(
+    peerName: string,
+    peerId: string,
+    type: string,
+    status: boolean,
+    emit: boolean = true,
+    presenter: boolean = false,
+  ) {
+    console.log('updatePeerInfo', { peerName, peerId, type, status, emit, presenter })
+    if (emit) {
+      switch (type) {
+        case 'hand': {
+          store.local.peerHand = status
+          if (status) {
+            sound('raiseHand')
+          }
+          break
+        }
+        default: {
+          break
+        }
+      }
+      const data = {
+        roomId: this.roomId,
+        peerName,
+        peerId,
+        type,
+        status,
+        broadcast: true,
+      }
+      this.socket.emit('updatePeerInfo', data)
+    } else {
+      switch (type) {
+        case 'hand': {
+          if (status) {
+            sound('raiseHand')
+          }
+          break
+        }
+        case 'screen': {
+          break
+        }
+        case 'video': {
+          break
+        }
+        default: {
+          break
+        }
+      }
     }
   }
 
@@ -505,9 +504,6 @@ export class Client {
   }
 
   exit(offline = false) {
-    // if (this.rtmpFilestreamer) this.stopRTMP()
-    // if (this.rtmpUrlstreamer) this.stopRTMPfromURL()
-
     const clean = () => {
       this.isConnected = false
       if (this.consumerTransport) this.consumerTransport.close()
@@ -525,14 +521,13 @@ export class Client {
         .catch((error) => console.warn('Exit Room', error))
         .finally(() => {
           clean()
-          this.event(_EVENTS.exitRoom)
         })
     }
   }
 
   exitRoom() {
     // 离开房间时断开所有连接 switchDisconnectAllOnLeave
-    if (this.isPresenter) {
+    if (store.isPresenter) {
       this.ejectAllOnLeave()
     }
     this.exit()

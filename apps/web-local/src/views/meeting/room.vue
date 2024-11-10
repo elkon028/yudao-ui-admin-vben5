@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import InfoBar from './components/InfoBar.vue'
 import StatusBar from './components/StatusBar.vue'
 import ToolBar from './components/ToolBar.vue'
 import VolumeBar from './components/VolumeBar.vue'
@@ -37,10 +38,12 @@ useClinet()
         <ToolBar />
         <StatusBar />
         <VolumeBar :volume="store.local.audioVolume" />
+        <InfoBar />
       </div>
-      <template v-for="(stream, consumerId) in store.remoteVideo" :key="consumerId">
-        <div v-if="stream" class="camera">
-          <video :srcObject="stream" autoplay class="video" playsinline poster="./images/loader.gif"></video>
+      <template v-for="(item, consumerId) in store.remoted" :key="consumerId">
+        <div v-if="item.videoStream" class="camera">
+          <video :srcObject="item.videoStream" autoplay class="video" playsinline poster="./images/loader.gif"></video>
+          <InfoBar :data="item" />
         </div>
       </template>
     </div>

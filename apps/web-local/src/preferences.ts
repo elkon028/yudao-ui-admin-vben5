@@ -23,6 +23,7 @@ export const overridesPreferences = defineOverridesPreferences({
   theme: {
     builtinType: 'deep-green',
     radius: '0.25',
+    semiDarkSidebar: true,
   },
   transition: {
     name: 'fade',

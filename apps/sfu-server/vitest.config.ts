@@ -17,5 +17,5 @@ export default defineConfig({
       '@test': './test',
     },
   },
-  plugins: [swc.vite()],
+  plugins: [swc.vite() as any],
 })

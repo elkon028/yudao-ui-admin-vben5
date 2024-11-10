@@ -3,7 +3,7 @@ import { v4 as uuidv4 } from 'uuid'
 import * as utils from '@/utils'
 
 import { Logger } from '@nestjs/common'
-import { Server } from 'socket.io'
+import { Server, Socket } from 'socket.io'
 import { ConfigService } from '@nestjs/config'
 import { WsException } from '@nestjs/websockets'
 import { types } from 'mediasoup'
@@ -15,6 +15,7 @@ export class Room {
   private readonly logger = new Logger(`SFU-${Room.name}`)
 
   id: string
+  ownerId: string
   rtmpUrlStreamer: null | RtmpUrl
   rtmpFileStreamer: null | RtmpFile
 
@@ -49,7 +50,7 @@ export class Room {
   server: Server
   configService: ConfigService
 
-  constructor(roomId: string, worker: types.Worker, server: Server, configService: ConfigService) {
+  constructor(socket: Socket, worker: types.Worker, server: Server, configService: ConfigService) {
     this.server = server
     this.configService = configService
 
@@ -59,7 +60,8 @@ export class Room {
     const redirectConfig = this.configService.get('redirect')
     const heygenConfig = this.configService.get('heygen')
 
-    this.id = roomId
+    this.id = socket.roomId
+    this.ownerId = socket.id
     this.worker = worker
 
     this.audioLastUpdateTime = 0
@@ -117,6 +119,10 @@ export class Room {
   // ####################################################
 
   toJson() {
+    const peers: KeyValue[] = []
+    for (const [_, value] of this.peers.entries()) {
+      peers.push(value.peerInfo)
+    }
     return {
       id: this.id,
       broadcasting: this._isBroadcasting,
@@ -137,11 +143,7 @@ export class Room {
       redirect: this.redirect,
       videoAIEnabled: this.videoAIEnabled,
       thereIsPolls: this.thereIsPolls(),
-      // eslint-disable-next-line unicorn/prefer-structured-clone
-      peers: JSON.parse(JSON.stringify([...this.peers])).map((peer: KeyValue) => {
-        delete peer.logger
-        return peer
-      }),
+      peers,
     }
   }
 

@@ -1,10 +1,14 @@
+import type { types } from 'mediasoup-client'
+
 import hark from 'hark'
 
 import { client, deviceManager, store } from './'
-import { _EVENTS, mediaType } from './constants'
+import { mediaType } from './constants'
 import { sound } from './utils'
 
 export class ProducerManger {
+  producers: Map<string, types.Producer> = new Map()
+
   async produce(type: string, deviceId: string, swapCamera: boolean = false) {
     let mediaConstraints = {}
     const audio = mediaType.audio === type
@@ -102,7 +106,7 @@ export class ProducerManger {
         this.produceScreenAudio(stream)
       }
 
-      store.producers.set(type, producer)
+      this.producers.set(type, producer)
 
       if (audio) {
         store.localStream.audio = stream
@@ -133,27 +137,6 @@ export class ProducerManger {
         this.closeProducer(type)
       })
 
-      switch (type) {
-        case mediaType.audio: {
-          // this.setIsAudio(this.peerId, true)
-          client.event(_EVENTS.startAudio)
-          break
-        }
-        case mediaType.screen: {
-          // this.setIsScreen(true)
-          client.event(_EVENTS.startScreen)
-          break
-        }
-        case mediaType.video: {
-          // this.setIsVideo(true)
-          client.event(_EVENTS.startVideo)
-          break
-        }
-        default: {
-          break
-        }
-      }
-
       sound('joined')
       return producer
     } catch (error) {
@@ -167,7 +150,7 @@ export class ProducerManger {
 
   async produceScreenAudio(stream: MediaStream) {
     try {
-      if (store.producers.has(mediaType.audioTab)) {
+      if (this.producers.has(mediaType.audioTab)) {
         return console.warn(`Producer already exists for this type ${mediaType.audioTab}`)
       }
 
@@ -178,9 +161,9 @@ export class ProducerManger {
 
       console.log('PRODUCER SCREEN AUDIO', producer)
 
-      store.producers.set(mediaType.audioTab, producer)
+      this.producers.set(mediaType.audioTab, producer)
 
-      console.log('[produceScreenAudio] - PRODUCER LABEL', store.producers)
+      console.log('[produceScreenAudio] - PRODUCER LABEL', this.producers)
 
       await this.handleProducer(producer.id, mediaType.audio, stream)
 
@@ -216,7 +199,7 @@ export class ProducerManger {
   }
 
   closeProducer(type: string) {
-    const producer = store.producers.get(type)
+    const producer = this.producers.get(type)
     if (!producer) {
       return console.warn(`There is no producer for this type ${type}`)
     }
@@ -233,30 +216,12 @@ export class ProducerManger {
     client.socket.emit('producerClosed', data)
 
     producer.close()
-    store.producers.delete(type)
+    this.producers.delete(type)
 
     if (type === mediaType.audio) {
       store.localStream.audio?.getTracks().forEach((track) => track.stop())
     } else {
       store.localStream.video?.getTracks().forEach((track) => track.stop())
-    }
-
-    switch (type) {
-      case mediaType.audio: {
-        client.event(_EVENTS.stopAudio)
-        break
-      }
-      case mediaType.screen: {
-        client.event(_EVENTS.stopScreen)
-        break
-      }
-      case mediaType.video: {
-        client.event(_EVENTS.stopVideo)
-        break
-      }
-      default: {
-        break
-      }
     }
 
     sound('left')
