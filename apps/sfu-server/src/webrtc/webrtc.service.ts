@@ -30,13 +30,12 @@ export class WebrtcService {
     return this.roomService.checkOwner(roomId, peerId)
   }
 
-  removeMeData(socket: Socket, room: Room, peerName: string, isPresenter: boolean) {
+  removeMeData(socket: Socket, room: Room, isPresenter: boolean) {
     const roomId = room && socket.roomId
     const peerCounts = room && room.getPeers().size > 0
     const data = {
       roomId,
       peerId: socket.id,
-      peerName,
       peerCounts,
       isPresenter,
     }
@@ -177,9 +176,7 @@ export class WebrtcService {
         return Reply.error('Room or Peer not found')
       }
 
-      const { peerName } = peer
-
-      this.logger.debug('Get RouterRtpCapabilities', peerName)
+      this.logger.debug('Get RouterRtpCapabilities', peer.name)
       const rtpCapabilities = room.getRtpCapabilities()
 
       // logger.debug('Get RouterRtpCapabilities callback', { callback: getRouterRtpCapabilities });
@@ -197,9 +194,7 @@ export class WebrtcService {
         return Reply.error('Room or Peer not found')
       }
 
-      const { peerName } = peer
-
-      this.logger.debug('Create WebRtc transport', peerName)
+      this.logger.debug('Create WebRtc transport', peer.name)
       const createWebRtcTransport = await room.createWebRtcTransport(socket.id)
 
       // logger.debug('Create WebRtc transport callback', { callback: createWebRtcTransport });
@@ -217,9 +212,7 @@ export class WebrtcService {
         return Reply.error('Room or Peer not found')
       }
 
-      const { peerName } = peer
-
-      this.logger.debug('Connect transport', { peerName, transportId })
+      this.logger.debug('Connect transport', { peerName: peer.name, transportId })
       const connectTransport = await room.connectPeerTransport(socket.id, transportId, dtlsParameters)
 
       // logger.debug('Connect transport', { callback: connectTransport });
@@ -261,14 +254,11 @@ export class WebrtcService {
       if (!room && !peer) {
         return Reply.error('Room or Peer not found')
       }
-      const { peerName } = peer
 
-      // peerInfo.audio OR video ON
       const data = {
+        kind,
         roomId: room.id,
         peerId: socket.id,
-        peerName,
-        kind,
         type: appData.mediaType,
         status: true,
       }
@@ -280,7 +270,6 @@ export class WebrtcService {
       this.logger.debug('Produce', {
         kind,
         type: appData.mediaType,
-        peerName,
         peerId: socket.id,
         producerId,
       })
@@ -310,6 +299,54 @@ export class WebrtcService {
     room.closeProducer(socket.id, data.producerId)
   }
 
+  async pauseProducer(socket: Socket, data: KeyValue) {
+    const { producerId } = data
+    try {
+      const { room, peer } = this.roomService.getRoomAndPeer(socket)
+      if (!room && !peer) {
+        return Reply.error('Room or Peer not found')
+      }
+
+      const producer = peer.getProducer(producerId)
+
+      if (!producer) {
+        return Reply.error(`Producer with id "${producerId}" not found`)
+      }
+
+      await producer.pause()
+
+      this.logger.debug('Producer paused', { peerName: peer.name, producerId })
+
+      return Reply.success('successfully')
+    } catch (error: any) {
+      return Reply.error(error.message)
+    }
+  }
+
+  async resumeProducer(socket: Socket, data: KeyValue) {
+    const { producerId } = data
+    try {
+      const { room, peer } = this.roomService.getRoomAndPeer(socket)
+      if (!room && !peer) {
+        return Reply.error('Room or Peer not found')
+      }
+
+      const producer = peer.getProducer(producerId)
+
+      if (!producer) {
+        return Reply.error(`Producer with id "${producerId}" not found`)
+      }
+
+      await producer.resume()
+
+      this.logger.debug('Producer resumed', { peerName: peer.name, producerId })
+
+      return Reply.success('successfully')
+    } catch (error: any) {
+      return Reply.error(error.message)
+    }
+  }
+
   async consume(socket: Socket, { consumerTransportId, producerId, rtpCapabilities }) {
     try {
       const { room, peer } = this.roomService.getRoomAndPeer(socket)
@@ -317,11 +354,10 @@ export class WebrtcService {
         return Reply.error('Room or Peer not found')
       }
 
-      const { peerName } = peer
       const params = await room.consume(socket.id, consumerTransportId, producerId, rtpCapabilities)
 
       this.logger.debug('Consuming', {
-        peerName,
+        peerName: peer.name,
         producerId,
         consumerId: params?.id,
       })
@@ -350,9 +386,7 @@ export class WebrtcService {
 
       await consumer.resume()
 
-      const { peerName } = peer
-
-      this.logger.debug('Consumer resumed', { peerName, consumerId })
+      this.logger.debug('Consumer resumed', { peerName: peer.name, consumerId })
 
       return Reply.success('successfully')
     } catch (error: any) {
@@ -368,11 +402,9 @@ export class WebrtcService {
         return Reply.error('Room or Peer not found')
       }
 
-      const { peerName } = peer
-
       const isPresenter = await this.isPeerPresenter(socket.roomId, socket.id)
 
-      this.logger.debug('[Disconnect] - peer name', peerName)
+      this.logger.debug('[Disconnect] - peer name', peer.name)
 
       room.removePeer(socket.id)
 
@@ -394,7 +426,7 @@ export class WebrtcService {
         this.logger.debug('[Disconnect] - Last peer - current active RTMP streams', activeStreams)
       }
 
-      room.broadcast(socket.id, 'removeMe', this.removeMeData(socket, room, peerName, isPresenter))
+      room.broadcast(socket.id, 'removeMe', this.removeMeData(socket, room, isPresenter))
 
       // if (isPresenter) authHost.remove(socket)
 
@@ -411,15 +443,13 @@ export class WebrtcService {
         return Reply.error('Room or Peer not found')
       }
 
-      const { peerName } = peer
-
       const isPresenter = await this.isPeerPresenter(socket.roomId, socket.id)
 
-      this.logger.debug('Exit room', peerName)
+      this.logger.debug('Exit room', peer.name)
 
       room.removePeer(socket.id)
 
-      room.broadcast(socket.id, 'removeMe', this.removeMeData(socket, room, peerName, isPresenter))
+      room.broadcast(socket.id, 'removeMe', this.removeMeData(socket, room, isPresenter))
 
       if (room.getPeers().size === 0) {
         this.rtmpService.stopRTMPActiveStreams(isPresenter, room)
@@ -456,9 +486,7 @@ export class WebrtcService {
         return Reply.error('Room or Peer not found')
       }
 
-      const { peerName } = peer
-
-      this.logger.debug('Get producers', peerName)
+      this.logger.debug('Get producers', peer.name)
 
       // send all the current producer to newly joined member
       const producerList = room.getProducerListForPeer()

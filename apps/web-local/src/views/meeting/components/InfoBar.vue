@@ -6,7 +6,7 @@ defineOptions({
 })
 
 const props = defineProps({
-  data: {
+  peer: {
     type: Object,
     default: () => ({}),
   },
@@ -14,8 +14,8 @@ const props = defineProps({
 </script>
 <template>
   <div class="infobar-container">
-    <span v-if="!props.data.id">⭐️ {{ store.local.peerName }}</span>
-    <span v-else>{{ props.data.peerName }}</span>
+    <span v-if="!props.peer.id">⭐️ {{ store.local.peerName }}</span>
+    <span v-else>{{ props.peer.peerName }}</span>
   </div>
 </template>
 <style lang="scss" scoped>

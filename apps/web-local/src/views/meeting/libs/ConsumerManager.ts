@@ -7,11 +7,11 @@ import { sound } from './utils'
 export class ConsumerManager {
   consumers: Map<string, types.Consumer> = new Map()
 
-  async consume(producerId: string, peerName: string, peerInfo: KeyValue, type: string) {
+  async consume(type: string, producerId: string, peerInfo: KeyValue) {
     try {
-      const { consumer, stream, kind } = await this.getConsumeStream(producerId, peerInfo.peerId, type)
+      const { consumer, stream, kind } = await this.getConsumeStream(type, producerId, peerInfo.id)
 
-      console.log(`CONSUMER MEDIA TYPE ----> ${type}`, { peerName, stream, kind })
+      console.log(`CONSUMER MEDIA TYPE ----> ${type}`, { peerInfo, stream, kind })
       console.log('CONSUMER', consumer)
 
       this.consumers.set(consumer.id, consumer)
@@ -26,25 +26,21 @@ export class ConsumerManager {
 
       consumer.on('trackended', () => {
         console.log('Consumer track end', { id: consumer.id, type })
-        this.removeConsumer(consumer.id, consumer.kind)
+        this.removeConsumer(peerInfo.id, consumer.id, consumer.kind)
       })
 
       consumer.on('transportclose', () => {
         console.log('Consumer transport close', { id: consumer.id, type })
-        this.removeConsumer(consumer.id, consumer.kind)
+        this.removeConsumer(peerInfo.id, consumer.id, consumer.kind)
       })
 
-      this.handleConsumer(consumer.id, type, stream, peerInfo)
-
-      // if (kind === 'video' && isParticipantsListOpen) {
-      //   await getRoomParticipants()
-      // }
+      this.handleConsumer(peerInfo, consumer.kind, stream)
     } catch (error) {
       console.error('Error in consume', error)
     }
   }
 
-  async getConsumeStream(producerId: string, peerId: string, type: string) {
+  async getConsumeStream(type: string, producerId: string, peerId: string) {
     const { rtpCapabilities } = client.device
 
     const data = await client.request('consume', {
@@ -71,46 +67,35 @@ export class ConsumerManager {
     return { consumer, stream, kind }
   }
 
-  async handleConsumer(id: string, type: string, stream: MediaStream, peerInfo: KeyValue) {
+  async handleConsumer(peerInfo: KeyValue, kind: 'audio' | 'video', stream: MediaStream) {
     console.log('PEER-INFO', peerInfo)
+    const peerId = peerInfo.id
 
-    // const istream = await client.attachMediaStream(id, type, stream, 'Consumer')
-
-    if (!store.remoted[id]) {
-      store.remoted[id] = {}
+    if (!store.remoted[peerId]) {
+      store.remoted[peerId] = { ...peerInfo }
     }
-    store.remoted[id] = peerInfo
 
-    switch (type) {
-      case mediaType.audio: {
-        store.remoted[id].audioStream = stream
-        break
-      }
-      case mediaType.screen: {
-        store.remoted[id].videoStream = stream
-        sound('joined')
-        break
-      }
-      case mediaType.video: {
-        store.remoted[id].videoStream = stream
-        sound('joined')
-        break
-      }
-      default: {
-        break
-      }
-    }
+    store.remoted[peerId][kind] = stream
+
+    sound('joined')
   }
 
-  removeConsumer(consumerId: string, consumerKind: string) {
+  removeConsumer(peerId: string, consumerId: string, consumerKind: 'audio' | 'video') {
     console.log('Remove consumer', { consumerId, consumerKind })
-    store.remoted[consumerId]?.videoStream?.getTracks().forEach((track) => {
-      track.stop()
-    })
-    store.remoted[consumerId]?.audioStream?.getTracks().forEach((track) => {
-      track.stop()
-    })
-    delete store.remoted[consumerId]
+    if (store.remoted[peerId]) {
+      store.remoted[peerId][consumerKind]?.getTracks().forEach((track) => {
+        track.stop()
+      })
+      store.remoted[peerId][consumerKind]?.getTracks().forEach((track) => {
+        track.stop()
+      })
+
+      if (consumerKind === 'audio') {
+        store.remoted[peerId].useAudio = false
+      } else if (consumerKind === 'video') {
+        store.remoted[peerId].useVideo = false
+      }
+    }
     this.consumers.get(consumerId)?.close()
     this.consumers.delete(consumerId)
     sound('left')

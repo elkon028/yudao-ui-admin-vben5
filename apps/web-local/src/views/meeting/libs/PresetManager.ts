@@ -18,12 +18,12 @@ export class PresetManager {
     store.localStream.video = new MediaStream()
     store.localStream.audio = new MediaStream()
 
-    if (store.local.isVideoAllowed) await this.initVideo()
-    if (store.local.isAudioAllowed) await this.initAudio()
+    if (store.local.useVideo) await this.initVideo()
+    if (store.local.useAudio) await this.initAudio()
   }
 
   async initVideo() {
-    if (store.local.isVideoAllowed) {
+    if (store.local.useVideo) {
       await this.changeCamera(store.local.videoDeviceId)
     } else {
       this.stopTracks(store.localStream.video)
@@ -68,15 +68,15 @@ export class PresetManager {
   }
 
   toggleVideo() {
-    store.local.isVideoAllowed = !store.local.isVideoAllowed
+    store.local.useVideo = !store.local.useVideo
     this.initVideo()
-    sound(store.local.isVideoAllowed ? 'joined' : 'left')
+    sound(store.local.useVideo ? 'joined' : 'left')
   }
 
   toggleAudio() {
-    store.local.isAudioAllowed = !store.local.isAudioAllowed
+    store.local.useAudio = !store.local.useAudio
     this.initAudio()
-    sound(store.local.isAudioAllowed ? 'joined' : 'left')
+    sound(store.local.useAudio ? 'joined' : 'left')
   }
 
   async toggleScreenSharing() {

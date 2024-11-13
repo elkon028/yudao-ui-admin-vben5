@@ -59,6 +59,16 @@ export class WebrtcGateway {
       await this.webrtcService.producerClosed(client, data)
     })
 
+    client.on('pauseProducer', async (data: KeyValue, callback) => {
+      callback(await this.webrtcService.pauseProducer(client, data))
+    })
+
+    client.on('resumeProducer', async (data: KeyValue, callback) => {
+      callback(await this.webrtcService.resumeProducer(client, data))
+    })
+
+    // ==========
+
     client.on('consume', async (data: any, callback) => {
       callback(await this.webrtcService.consume(client, data))
     })

@@ -44,12 +44,12 @@ export class DeviceManager {
   }
 
   async refreshVideoDevices() {
-    if (!store.local.isVideoAllowed) return
+    if (!store.local.useVideo) return
     await this.initEnumerateVideoDevices()
   }
 
   async refreshAudioDevices() {
-    if (!store.local.isAudioAllowed) return
+    if (!store.local.useAudio) return
     await this.initEnumerateAudioDevices()
   }
 
@@ -59,10 +59,10 @@ export class DeviceManager {
       .getUserMedia({ video: true })
       .then(async (stream) => {
         await this.enumerateVideoDevices(stream)
-        store.local.isVideoAllowed = true
+        store.local.useVideo = true
       })
       .catch(() => {
-        store.local.isVideoAllowed = false
+        store.local.useVideo = false
       })
   }
 
@@ -93,10 +93,10 @@ export class DeviceManager {
       .getUserMedia({ audio: true })
       .then(async (stream) => {
         await this.enumerateAudioDevices(stream)
-        store.local.isAudioAllowed = true
+        store.local.useAudio = true
       })
       .catch(() => {
-        store.local.isAudioAllowed = false
+        store.local.useAudio = false
       })
   }
 

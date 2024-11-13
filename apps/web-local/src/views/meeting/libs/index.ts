@@ -16,3 +16,5 @@ const producerManger = new ProducerManger()
 const consumerManager = new ConsumerManager()
 
 export { client, consumerManager, deviceManager, presetManager, producerManger }
+
+export type { LocalType, MediaDeviceType, PeerType, RemotedType } from './types'

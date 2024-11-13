@@ -16,23 +16,21 @@ export class ProducerManger {
 
     switch (type) {
       case mediaType.audio: {
-        store.local.isAudioAllowed = true
+        store.local.useAudio = true
         mediaConstraints = deviceManager.getAudioConstraints(deviceId)
         break
       }
       case mediaType.screen: {
+        store.local.useScreen = true
         mediaConstraints = deviceManager.getScreenConstraints()
         break
       }
       case mediaType.video: {
-        store.local.isVideoAllowed = true
+        store.local.useVideo = true
         swapCamera
           ? (mediaConstraints = deviceManager.getCameraConstraints())
           : (mediaConstraints = deviceManager.getVideoConstraints(deviceId))
         break
-      }
-      default: {
-        return
       }
     }
 
@@ -110,7 +108,6 @@ export class ProducerManger {
 
       if (audio) {
         store.localStream.audio = stream
-        await this.handleProducer(producer.id, type, stream)
         const harker = hark(stream, { play: false })
         harker.on('volume_change', (dBs: number, _threshold: number) => {
           let audioVolume = Math.round(10 ** (dBs / 85) * 10)
@@ -119,7 +116,6 @@ export class ProducerManger {
         })
       } else {
         store.localStream.video = stream
-        await this.handleProducer(producer.id, type, stream)
       }
 
       producer.on('trackended', () => {
@@ -134,11 +130,10 @@ export class ProducerManger {
 
       producer.on('@close', () => {
         console.log('Closing producer', { id: producer.id, type })
-        this.closeProducer(type)
+        // this.closeProducer(type)
       })
 
       sound('joined')
-      return producer
     } catch (error) {
       console.error('Produce error:', error)
 
@@ -165,8 +160,6 @@ export class ProducerManger {
 
       console.log('[produceScreenAudio] - PRODUCER LABEL', this.producers)
 
-      await this.handleProducer(producer.id, mediaType.audio, stream)
-
       producer.on('trackended', () => {
         console.log('Producer Screen audio track ended', { id: producer.id })
         this.closeProducer(mediaType.audioTab)
@@ -186,14 +179,64 @@ export class ProducerManger {
     }
   }
 
-  async handleProducer(id: string, type: string, stream: MediaStream) {
-    console.log('Handle producer', { id, type, stream })
+  async resumeProducer(type: string) {
+    const producer = this.producers.get(type)
+    if (!producer) {
+      return console.warn(`There is no producer for this type ${type}`)
+    }
+
+    producer.resume()
+
+    try {
+      const response = await client.request('resumeProducer', { producerId: producer.id })
+      console.log('Producer resumed', response)
+    } catch (error) {
+      console.error('Error resuming producer', error)
+    }
+
     switch (type) {
       case mediaType.audio: {
-        return await client.attachMediaStream(id, type, stream, 'Producer')
+        store.local.useAudio = true
+        break
       }
       case mediaType.screen: {
-        return await client.attachMediaStream(id, type, stream, 'Producer')
+        store.local.useScreen = true
+        break
+      }
+      case mediaType.video: {
+        store.local.useVideo = true
+        break
+      }
+    }
+  }
+
+  async pauseProducer(type: string) {
+    const producer = this.producers.get(type)
+    if (!producer) {
+      return console.warn(`There is no producer for this type ${type}`)
+    }
+
+    producer.pause()
+
+    try {
+      const response = await client.request('pauseProducer', { producerId: producer.id })
+      console.log('Producer paused', response)
+    } catch (error) {
+      console.error('Error pausing producer', error)
+    }
+
+    switch (type) {
+      case mediaType.audio: {
+        store.local.useAudio = false
+        break
+      }
+      case mediaType.screen: {
+        store.local.useScreen = false
+        break
+      }
+      case mediaType.video: {
+        store.local.useVideo = false
+        break
       }
     }
   }
@@ -218,10 +261,25 @@ export class ProducerManger {
     producer.close()
     this.producers.delete(type)
 
-    if (type === mediaType.audio) {
-      store.localStream.audio?.getTracks().forEach((track) => track.stop())
-    } else {
-      store.localStream.video?.getTracks().forEach((track) => track.stop())
+    switch (type) {
+      case mediaType.audio: {
+        store.local.useAudio = false
+        store.localStream.audio?.getTracks().forEach((track) => track.stop())
+
+        break
+      }
+      case mediaType.screen: {
+        store.local.useScreen = false
+        store.localStream.video?.getTracks().forEach((track) => track.stop())
+
+        break
+      }
+      case mediaType.video: {
+        store.local.useVideo = false
+        store.localStream.video?.getTracks().forEach((track) => track.stop())
+
+        break
+      }
     }
 
     sound('left')

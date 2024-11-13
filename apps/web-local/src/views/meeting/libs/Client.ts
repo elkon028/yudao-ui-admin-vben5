@@ -1,6 +1,8 @@
 import type { types } from 'mediasoup-client'
 import type { Socket } from 'socket.io-client'
 
+import type { PeerType } from './'
+
 import DetectRTC from 'detectrtc'
 import * as mediasoupClient from 'mediasoup-client'
 import { io } from 'socket.io-client'
@@ -22,6 +24,7 @@ export class Client {
   declare device: types.Device
   declare producerTransport: types.Transport<types.AppData>
   declare consumerTransport: types.Transport<types.AppData>
+  declare peers: Record<string, PeerType>
 
   _moderator: KeyValue = {}
 
@@ -51,8 +54,7 @@ export class Client {
     this.socket.on('connect', () => {
       console.log('Connected to server')
       this.peerId = this.socket.id!
-      this.peerName = store.local.peerName
-
+      this.peerName = store.local.name
       store.local.peerId = this.peerId
 
       this.createRoom(this.roomId).then(async () => {
@@ -101,7 +103,7 @@ export class Client {
 
       console.log('##### JOIN ROOM #####')
 
-      store.peers = room.peers
+      this.peers = room.peers
 
       await this.joinAllowed(room)
     } catch (error) {
@@ -133,14 +135,14 @@ export class Client {
     console.log('07.0 ----> Room Survey', room.survey)
     console.log('07.0 ----> Room Leave Redirect', room.redirect)
 
-    console.log('07.1 ----> peers', store.peers)
+    console.log('07.1 ----> peers', this.peers)
 
-    for (const [_, peer] of Object.entries(store.peers)) {
+    for (const [_, peer] of Object.entries(this.peers)) {
       console.log('07.1 ----> peerId', peer.id, this.peerId)
       if (peer.id === this.peerId) {
         // ME
         console.log('07.1 ----> My Peer info', peer)
-        store.isPresenter = peer.peerPresenter || false
+        store.isPresenter = peer.isPresenter || false
       } else {
         // 参与者 PARTICIPANTS
         console.log('07.1 ----> Remote Peer info', peer)
@@ -160,14 +162,13 @@ export class Client {
     return {
       roomId: this.roomId,
       peerId: this.socket.id,
-      peerName: store.local.peerName,
-      peerHand: false,
-      peerPresenter: store.isPresenter,
-      peerAudio: store.local.isAudioAllowed,
-      peerVideo: store.local.isVideoAllowed,
-      peerScreen: store.local.isScreenAllowed,
-      peerRecording: store.local.isRecording,
-      peerVideoPrivacy: store.local.isVideoPrivacyActive,
+      name: store.local.name,
+      useHand: false,
+      useAudio: store.local.useAudio,
+      useVideo: store.local.useVideo,
+      useScreen: store.local.useScreen,
+      useRecording: store.local.useRecording,
+      isPresenter: store.isPresenter,
 
       isDesktopDevice: !DetectRTC.isMobileDevice && !isTabletDevice && !isIPadDevice,
       isMobileDevice: DetectRTC.isMobileDevice,
@@ -382,32 +383,20 @@ export class Client {
   handleNewProducers = async (data: KeyValue[]) => {
     if (data.length > 0) {
       console.log('SocketOn New producers', data)
-      for (const { producerId, peerName, peerInfo, type } of data) {
-        await consumerManager.consume(producerId, peerName, peerInfo, type)
+      for (const { producerId, peerInfo, type } of data) {
+        await consumerManager.consume(type, producerId, peerInfo)
       }
     }
   }
 
-  async attachMediaStream(id: string, type: string, stream: MediaStream, who: string) {
-    let track
-    const consumerStream = new MediaStream()
-    if ([mediaType.audio, mediaType.screen].includes(type)) {
-      track = stream.getAudioTracks()[0]!
-      consumerStream.addTrack(track)
-    }
-
-    console.log(`${who} Success attached media ${type}`, id)
-    return consumerStream
-  }
-
   async startLocalMedia() {
     console.log('08 ----> START LOCAL MEDIA...', store.local)
-    if (store.local.isAudioAllowed) {
+    if (store.local.useAudio) {
       console.log('09 ----> START AUDIO MEDIA')
       await producerManger.produce(mediaType.audio, store.local.speakerDeviceId)
     }
 
-    if (store.local.isVideoAllowed) {
+    if (store.local.useVideo) {
       console.log('10 ----> START VIDEO MEDIA')
       await producerManger.produce(mediaType.video, store.local.videoDeviceId)
     }
@@ -424,7 +413,7 @@ export class Client {
         roomId: this.roomId,
         peerId: this.peerId,
         peerName: this.peerName,
-        peerPresenter: store.isPresenter,
+        isPresenter: store.isPresenter,
         status: false,
         broadcast: true,
       }
@@ -437,66 +426,35 @@ export class Client {
   }
 
   handleConsumerClosed = (data: KeyValue) => {
-    const { consumerId, consumerKind } = data
+    const { peerId, consumerId, consumerKind } = data
     console.log('SocketOn Closing consumer', { consumerId, consumerKind })
-    consumerManager.removeConsumer(consumerId, consumerKind)
+    consumerManager.removeConsumer(peerId, consumerId, consumerKind)
   }
 
   handleUpdatePeerInfo = (data: KeyValue) => {
     console.log('SocketOn Peer info update:', data)
-    this.updatePeerInfo(data.peerName, data.peerId, data.type, data.status, false, data.peerPresenter)
+    this.updatePeerInfo(data.type, data.status, false, data.isPresenter)
   }
 
-  updatePeerInfo(
-    peerName: string,
-    peerId: string,
-    type: string,
-    status: boolean,
-    emit: boolean = true,
-    presenter: boolean = false,
-  ) {
-    console.log('updatePeerInfo', { peerName, peerId, type, status, emit, presenter })
-    if (emit) {
-      switch (type) {
-        case 'hand': {
-          store.local.peerHand = status
-          if (status) {
-            sound('raiseHand')
-          }
-          break
+  updatePeerInfo(type: string, status: boolean, emit: boolean = true, presenter: boolean = false) {
+    console.log('updatePeerInfo', { type, status, emit, presenter })
+    switch (type) {
+      case 'hand': {
+        store.local.useHand = status
+        if (status) {
+          sound('raiseHand')
         }
-        default: {
-          break
-        }
+        break
       }
-      const data = {
-        roomId: this.roomId,
-        peerName,
-        peerId,
-        type,
-        status,
-        broadcast: true,
-      }
-      this.socket.emit('updatePeerInfo', data)
-    } else {
-      switch (type) {
-        case 'hand': {
-          if (status) {
-            sound('raiseHand')
-          }
-          break
-        }
-        case 'screen': {
-          break
-        }
-        case 'video': {
-          break
-        }
-        default: {
-          break
-        }
+      default: {
+        break
       }
     }
+    this.socket.emit('updatePeerInfo', {
+      type,
+      status,
+      broadcast: true,
+    })
   }
 
   emitCmd(cmd: KeyValue) {
@@ -534,12 +492,35 @@ export class Client {
   }
 
   ejectAllOnLeave() {
-    const cmd = {
+    this.emitCmd({
       type: 'ejectAll',
-      peerName: this.peerName,
-      // peerUuid: this.peerUuid,
       broadcast: true,
-    }
-    this.emitCmd(cmd)
+    })
   }
+
+  async switchAudio() {
+    const producerExist = producerManger.producers.has(mediaType.audio)
+    if (store.local.useAudio) {
+      console.log('STOP AUDIO producerExist --->', producerExist)
+      await (producerExist
+        ? producerManger.pauseProducer(mediaType.audio)
+        : producerManger.closeProducer(mediaType.audio))
+    } else {
+      console.log('START AUDIO producerExist --->', producerExist)
+      await (producerExist
+        ? producerManger.resumeProducer(mediaType.audio)
+        : producerManger.produce(mediaType.audio, store.local.audioDeviceId))
+
+      this.updatePeerInfo('audio', true)
+    }
+  }
+
+  async switchVideo() {
+    await (store.local.useVideo
+      ? producerManger.closeProducer(mediaType.video)
+      : producerManger.produce(mediaType.video, store.local.videoDeviceId))
+  }
+
+  switchScreen() {}
+  switchMirror() {}
 }

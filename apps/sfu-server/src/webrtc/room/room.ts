@@ -119,9 +119,9 @@ export class Room {
   // ####################################################
 
   toJson() {
-    const peers: KeyValue[] = []
-    for (const [_, value] of this.peers.entries()) {
-      peers.push(value.peerInfo)
+    const peers = {}
+    for (const [peerId, peer] of this.peers) {
+      peers[peerId] = peer.peerInfo
     }
     return {
       id: this.id,
@@ -396,17 +396,15 @@ export class Room {
 
         if (audioVolume > 1) {
           this.peers.forEach(peer => {
-            const { id, peerAudio, peerName } = peer
-            if (peerAudio) {
+            const { id, name, useAudio } = peer
+            if (useAudio) {
               peer.producers.forEach((peerProducer: types.Producer) => {
                 if (peerProducer.id === producer.id && peerProducer.kind === 'audio') {
                   const data = {
                     peerId: id,
-                    peerName,
+                    peerName: name,
                     audioVolume,
                   }
-                  // Uncomment the following line for debugging
-                  // this.logger.debug('Sending audio volume', data);
                   this.sendToAll('audioVolume', data)
                 }
               })
@@ -435,16 +433,14 @@ export class Room {
       this.activeSpeakerObserver.on('dominantspeaker', dominantSpeaker => {
         this.logger.debug('activeSpeakerObserver "dominantspeaker" event', dominantSpeaker.producer.id)
         this.peers.forEach(peer => {
-          const { id, peerAudio, peerName } = peer
-          if (peerAudio) {
+          const { id, name, useAudio } = peer
+          if (useAudio) {
             peer.producers.forEach(peerProducer => {
               if (peerProducer.id === dominantSpeaker.producer.id && peerProducer.kind === 'audio') {
-                const data = {
-                  peer_id: id,
-                  peerName,
-                }
-                // this.logger.debug('Sending dominant speaker', data);
-                this.sendToAll('dominantSpeaker', data)
+                this.sendToAll('dominantSpeaker', {
+                  peerId: id,
+                  peerName: name,
+                })
               }
             })
           }
@@ -536,11 +532,10 @@ export class Room {
   getProducerListForPeer() {
     const producerList: KeyValue[] = []
     this.peers.forEach(peer => {
-      const { peerName, peerInfo } = peer
+      const { peerInfo } = peer
       peer.producers.forEach((producer: types.Producer) => {
         producerList.push({
           producerId: producer.id,
-          peerName,
           peerInfo,
           type: producer.appData.mediaType,
         })
@@ -602,12 +597,10 @@ export class Room {
 
     this.logger.debug(`Transport created with id: ${id}`)
 
-    const { peerName } = peer
-
     transport.on('icestatechange', iceState => {
       if (iceState === 'disconnected' || iceState === 'closed') {
         this.logger.debug('Transport closed "icestatechange" event', {
-          peerName,
+          peerName: peer.name,
           transportId: id,
           iceState,
         })
@@ -617,7 +610,7 @@ export class Room {
 
     transport.on('sctpstatechange', sctpState => {
       this.logger.debug('Transport "sctpstatechange" event', {
-        peerName,
+        peerName: peer.name,
         transportId: id,
         sctpState,
       })
@@ -626,7 +619,7 @@ export class Room {
     transport.on('dtlsstatechange', dtlsState => {
       if (dtlsState === 'failed' || dtlsState === 'closed') {
         this.logger.debug('Transport closed "dtlsstatechange" event', {
-          peerName,
+          peerName: peer.name,
           transportId: id,
           dtlsState,
         })
@@ -636,7 +629,7 @@ export class Room {
 
     transport.on('@close', () => {
       this.logger.debug('Transport closed', {
-        peerName,
+        peerName: peer.name,
         transportId: transport.id,
       })
     })
@@ -682,13 +675,12 @@ export class Room {
       throw new WsException(errorMsg)
     }
 
-    const { peerName, peerInfo } = peer
+    const { peerInfo } = peer
 
     this.broadcast(socketId, 'newProducers', [
       {
         producerId: peerProducer.id,
         producerSocketId: socketId,
-        peerName,
         peerInfo,
         type,
       },
@@ -746,6 +738,7 @@ export class Room {
 
       // Notify the client that consumer is closed
       this.send(socketId, 'consumerClosed', {
+        peerId: peer.id,
         consumerId: id,
         consumerKind: kind,
       })

@@ -1,86 +1,6 @@
+import type { LocalType, MediaDeviceType, RemotedType } from './'
+
 import { defineStore } from 'pinia'
-
-export type LocalType = {
-  roomId: string
-  peerId: string
-  peerName: string
-  peerHand: boolean
-
-  // features
-  useScreen: boolean
-  useMirror: boolean
-  isAudioAllowed: boolean
-  isVideoAllowed: boolean
-  speakerDisabled: boolean
-
-  isScreenAllowed: boolean
-  isRecording: boolean
-  isPresenter: boolean
-  isVideoPrivacyActive: boolean
-
-  // local deviceId
-  audioDeviceId: string
-  videoDeviceId: string
-  speakerDeviceId: string
-
-  // video stream config
-  videoFps: number
-  videoQuality: string
-
-  // screen stream config
-  screenFps: number
-  screenQuality: string
-
-  // audio config
-  autoGainControl: boolean
-  echoCancellation: boolean
-  noiseSuppression: boolean
-  sampleRate: number
-  sampleSize: number
-  channelCount: number
-  micLatencyRange: number
-  micVolumeRange: number
-
-  audioVolume: number
-}
-
-export type remotedType = {
-  id?: string
-  peerAudio?: boolean
-  peerHand?: boolean
-  peerName?: string
-  peerPresenter?: boolean
-  peerRecording?: boolean
-  peerScreen?: boolean
-  peerVideo?: boolean
-  peerVideoPrivacy?: boolean
-  videoStream?: MediaStream
-  audioStream?: MediaStream
-}
-
-export type PeerType = {
-  id?: string
-  peerName?: string
-  peerAudio?: boolean
-  peerHand?: boolean
-  peerPresenter?: boolean
-  peerRecording?: boolean
-  peerScreen?: boolean
-  peerVideo?: boolean
-  peerVideoPrivacy?: boolean
-  videoStream?: MediaStream
-  audioStream?: MediaStream
-  audioVolume?: number
-}
-
-export type MediaDeviceType = {
-  audio: MediaDeviceInfo[]
-  video: MediaDeviceInfo[]
-  speaker: MediaDeviceInfo[]
-
-  isEnumerateAudio: boolean
-  isEnumerateVideo: boolean
-}
 
 export const useWebRTCStore = defineStore(
   'WebRTCStore',
@@ -99,19 +19,17 @@ export const useWebRTCStore = defineStore(
     const local = reactive<LocalType>({
       roomId: '',
       peerId: '',
-      peerName: '',
-      peerHand: false,
+      name: '',
+
       // features
-      useScreen: false,
       useMirror: false,
+      useHand: false,
 
-      isAudioAllowed: false,
-      isVideoAllowed: false,
-      isScreenAllowed: false,
-
-      isRecording: false,
+      useAudio: false,
+      useVideo: false,
+      useScreen: false,
+      useRecording: false,
       isPresenter: false,
-      isVideoPrivacyActive: false,
 
       // local deviceId
       audioDeviceId: '',
@@ -149,8 +67,7 @@ export const useWebRTCStore = defineStore(
       isEnumerateVideo: false,
     })
 
-    const remoted = reactive<Record<string, remotedType>>({})
-    const peers = reactive<Record<string, PeerType>>({})
+    const remoted = reactive<Record<string, RemotedType>>({})
 
     const localStream = reactive({
       video: new MediaStream(),
@@ -161,7 +78,6 @@ export const useWebRTCStore = defineStore(
 
     return {
       local,
-      peers,
       remoted,
       mediaDevice,
       localStream,

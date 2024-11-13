@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { client, presetManager, store } from '../libs'
+import { client, store } from '../libs'
 import {
   IconFa6SolidArrowRightArrowLeft,
   IconFa6SolidArrowRightFromBracket,
@@ -19,22 +19,22 @@ defineOptions({
 </script>
 <template>
   <div class="toolbar-container">
-    <button @click="presetManager.toggleScreenSharing()">
+    <button @click="client.switchScreen()">
       <IconFa6SolidCircleStop v-if="store.local.useScreen" />
       <IconFa6SolidDesktop v-else />
     </button>
-    <button @click="presetManager.toggleAudio()">
-      <IconFa6SolidMicrophone v-if="store.local.isAudioAllowed" />
+    <button @click="client.switchAudio()">
+      <IconFa6SolidMicrophone v-if="store.local.useAudio" />
       <IconFa6SolidMicrophoneSlash v-else color="red" />
     </button>
-    <button :disabled="store.local.useScreen" @click="presetManager.toggleVideo()">
-      <IconFa6SolidVideo v-if="store.local.isVideoAllowed" />
+    <button :disabled="store.local.useScreen" @click="client.switchVideo()">
+      <IconFa6SolidVideo v-if="store.local.useVideo" />
       <IconFa6SolidVideoSlash v-else color="red" />
     </button>
-    <button @click="presetManager.toggleCameraMirror()">
+    <button @click="client.switchMirror()">
       <IconFa6SolidArrowRightArrowLeft />
     </button>
-    <button @click="client.updatePeerInfo(store.local.peerName, store.local.peerId, 'hand', true)">
+    <button @click="client.updatePeerInfo('hand', true)">
       <IconFa6SolidHand />
     </button>
     <button>

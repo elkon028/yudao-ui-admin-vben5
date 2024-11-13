@@ -5,14 +5,13 @@ export class Peer {
   private readonly logger = new Logger(`SFU-${Peer.name}`)
 
   id: string
-  peerHand: boolean
-  peerName: string
-  peerPresenter: boolean
-  peerAudio: boolean
-  peerVideo: boolean
-  peerVideoPrivacy: boolean
-  peerRecording: boolean
-  peerScreen: boolean
+  name: string
+  useHand: boolean
+  useAudio: boolean
+  useVideo: boolean
+  useScreen: boolean
+  useRecording: boolean
+  isPresenter: boolean
 
   transports: Map<string, types.WebRtcTransport> = new Map()
   consumers: Map<string, types.Consumer> = new Map()
@@ -20,14 +19,15 @@ export class Peer {
 
   constructor(socketId: string, data: KeyValue) {
     this.id = socketId
-    this.peerName = data.peerName
-    this.peerPresenter = data.peerPresenter
-    this.peerAudio = data.peerAudio
-    this.peerVideo = data.peerVideo
-    this.peerVideoPrivacy = data.peerVideoPrivacy
-    this.peerRecording = data.peerRecording
-    this.peerHand = data.peerHand
-    this.peerScreen = data.peerScreen
+    this.name = data.name
+
+    this.useHand = data.useHand
+    this.useAudio = data.useAudio
+    this.useVideo = data.useVideo
+    this.useScreen = data.useScreen
+    this.useRecording = data.useRecording
+
+    this.isPresenter = data.isPresenter
 
     this.transports = new Map()
     this.consumers = new Map()
@@ -37,14 +37,13 @@ export class Peer {
   get peerInfo() {
     return {
       id: this.id,
-      peerName: this.peerName,
-      peerPresenter: this.peerPresenter,
-      peerAudio: this.peerAudio,
-      peerVideo: this.peerVideo,
-      peerVideoPrivacy: this.peerVideoPrivacy,
-      peerRecording: this.peerRecording,
-      peerHand: this.peerHand,
-      peerScreen: this.peerScreen,
+      name: this.name,
+      useHand: this.useHand,
+      useAudio: this.useAudio,
+      useVideo: this.useVideo,
+      useScreen: this.useScreen,
+      useRecording: this.useRecording,
+      isPresenter: this.isPresenter,
     }
   }
 
@@ -57,36 +56,29 @@ export class Peer {
     switch (data.type) {
       case 'audio':
       case 'audioType': {
-        this.peerAudio = data.status
+        this.useAudio = data.status
         break
       }
       case 'hand': {
-        this.peerHand = data.status
+        this.useHand = data.status
         break
       }
       case 'presenter': {
-        this.peerPresenter = data.status
-        break
-      }
-      case 'privacy': {
-        this.peerVideoPrivacy = data.status
+        this.isPresenter = data.status
         break
       }
       case 'recording': {
-        this.peerRecording = data.status
+        this.useRecording = data.status
         break
       }
       case 'screen':
       case 'screenType': {
-        this.peerScreen = data.status
+        this.useScreen = data.status
         break
       }
       case 'video':
       case 'videoType': {
-        this.peerVideo = data.status
-        if (data.status === false) {
-          this.peerVideoPrivacy = data.status
-        }
+        this.useVideo = data.status
         break
       }
       default: {
@@ -143,7 +135,7 @@ export class Peer {
 
     this.logger.debug('CLOSE PEER - CHECK TRANSPORTS | PRODUCERS | CONSUMERS', {
       peerId: this.id,
-      peerName: this.peerName,
+      peerName: this.name,
       peerTransports,
       peerProducers,
       peerConsumers,
@@ -228,7 +220,7 @@ export class Peer {
       type,
       kind,
       appData,
-      peerName: this.peerName,
+      peerName: this.name,
       producerId: id,
       producerClosed: producer.closed,
     })
@@ -324,7 +316,7 @@ export class Peer {
     this.logger.debug('Consumer closed and deleted', {
       type,
       kind,
-      peerName: this.peerName,
+      peerName: this.name,
       consumerId: id,
       consumerClosed: consumer.closed,
     })

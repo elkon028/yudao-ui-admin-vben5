@@ -48,11 +48,11 @@ onMounted(async () => {
               <IconFa6SolidDesktop v-else />
             </button>
             <button @click="presetManager.toggleAudio()">
-              <IconFa6SolidMicrophone v-if="store.local.isAudioAllowed" />
+              <IconFa6SolidMicrophone v-if="store.local.useAudio" />
               <IconFa6SolidMicrophoneSlash v-else color="red" />
             </button>
             <button :disabled="store.local.useScreen" @click="presetManager.toggleVideo()">
-              <IconFa6SolidVideo v-if="store.local.isVideoAllowed" />
+              <IconFa6SolidVideo v-if="store.local.useVideo" />
               <IconFa6SolidVideoSlash v-else color="red" />
             </button>
             <button @click="presetManager.toggleCameraMirror()">
@@ -81,14 +81,14 @@ onMounted(async () => {
       </div>
       <div class="px-4">
         <ElInput
-          v-model="store.local.peerName"
+          v-model="store.local.name"
           :input-style="{ 'text-align': 'center', '--el-input-inner-height': '46px' }"
           placeholder="请输入昵称"
           size="large"
           @keyup.enter="router.push('/meeting/room')" />
       </div>
       <template #footer>
-        <ElButton :disabled="!store.local.peerName" size="large" type="primary" @click="router.push('/meeting/room')">
+        <ElButton :disabled="!store.local.name" size="large" type="primary" @click="router.push('/meeting/room')">
           进 入 会 议
         </ElButton>
       </template>
