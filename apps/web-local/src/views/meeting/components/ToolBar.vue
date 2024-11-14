@@ -34,8 +34,8 @@ defineOptions({
     <button @click="client.switchMirror()">
       <IconFa6SolidArrowRightArrowLeft />
     </button>
-    <button @click="client.updatePeerInfo('hand', true)">
-      <IconFa6SolidHand />
+    <button @click="client.switchHand()">
+      <IconFa6SolidHand :color="store.local.useHand ? 'green' : ''" />
     </button>
     <button>
       <IconFa6SolidComment />

@@ -5,31 +5,23 @@ import { defineStore } from 'pinia'
 export const useWebRTCStore = defineStore(
   'WebRTCStore',
   () => {
-    const moderator = reactive({
-      video_start_privacy: false,
-      audio_start_muted: false,
-      video_start_hidden: false,
-      audio_cant_unmute: false,
-      video_cant_unhide: false,
-      screen_cant_share: false,
-      chat_cant_privately: false,
-      chat_cant_chatgpt: false,
-    })
-
     const local = reactive<LocalType>({
-      roomId: '',
-      peerId: '',
+      id: '',
       name: '',
-
-      // features
-      useMirror: false,
+      isMe: true,
       useHand: false,
-
       useAudio: false,
       useVideo: false,
       useScreen: false,
       useRecording: false,
+
       isPresenter: false,
+
+      roomId: '',
+      peerId: '',
+
+      // features
+      useMirror: false,
 
       // local deviceId
       audioDeviceId: '',
@@ -81,7 +73,6 @@ export const useWebRTCStore = defineStore(
       remoted,
       mediaDevice,
       localStream,
-      moderator,
       isPresenter,
     }
   },
@@ -89,7 +80,7 @@ export const useWebRTCStore = defineStore(
     persist: {
       key: 'webrtc',
       storage: localStorage,
-      pick: ['local', 'moderator'],
+      pick: ['local.name', 'local.useAudio', 'local.useVideo'],
     },
   },
 )

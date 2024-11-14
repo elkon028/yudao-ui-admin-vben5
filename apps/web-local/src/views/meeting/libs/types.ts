@@ -1,15 +1,21 @@
-export type LocalType = {
-  roomId: string
-  peerId: string
+export interface PeerType {
+  id: string
   name: string
-
-  useMirror: boolean
+  isMe: boolean
   useHand: boolean
   useAudio: boolean
   useVideo: boolean
   useScreen: boolean
   useRecording: boolean
+
   isPresenter: boolean
+}
+
+export interface LocalType extends PeerType {
+  roomId: string
+  peerId: string
+
+  useMirror: boolean
 
   speakerDisabled: boolean
 
@@ -39,18 +45,7 @@ export type LocalType = {
   audioVolume: number
 }
 
-export type RemotedType = {
-  id?: string
-  name?: string
-
-  useHand?: boolean
-  useAudio?: boolean
-  useVideo?: boolean
-  useScreen?: boolean
-  useRecording?: boolean
-
-  isPresenter?: boolean
-
+export interface RemotedType extends PeerType {
   audio?: MediaStream
   video?: MediaStream
 }
@@ -62,21 +57,4 @@ export type MediaDeviceType = {
 
   isEnumerateAudio: boolean
   isEnumerateVideo: boolean
-}
-
-export type PeerType = {
-  id: string
-  isMe: boolean
-  name: string
-  useHand: boolean
-  useAudio: boolean
-  useVideo: boolean
-  useScreen: boolean
-  useRecording: boolean
-
-  isPresenter: boolean
-
-  videoStream: MediaStream
-  audioStream: MediaStream
-  audioVolume: number
 }

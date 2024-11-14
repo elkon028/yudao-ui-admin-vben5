@@ -339,7 +339,7 @@ export class DeviceManager {
       },
       video: false,
     }
-    if (client.isRulesActive && store.isPresenter) {
+    if (store.isPresenter) {
       constraints = {
         audio: {
           autoGainControl: store.local.autoGainControl,

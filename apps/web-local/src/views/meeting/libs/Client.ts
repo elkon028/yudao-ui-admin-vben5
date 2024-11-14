@@ -21,19 +21,10 @@ export class Client {
   peerName: string = ''
   isConnected: boolean = false
 
+  declare peers: Record<string, PeerType>
   declare device: types.Device
   declare producerTransport: types.Transport<types.AppData>
   declare consumerTransport: types.Transport<types.AppData>
-  declare peers: Record<string, PeerType>
-
-  _moderator: KeyValue = {}
-
-  // 广播模式(一对多)
-  isBroadcastingEnabled: boolean = false
-  // 大厅模式允许您仅在主持人批准后才允许进入
-  isLobbyEnabled: boolean = false
-
-  isRulesActive: boolean = true
 
   init() {
     if (this.socket && this.socket.connected) {
@@ -92,9 +83,13 @@ export class Client {
   }
 
   async createRoom(roomId: string) {
-    return this.request('createRoom', { roomId }).catch((error) => {
-      console.log('Create room:', error)
-    })
+    return this.request('createRoom', { roomId })
+      .then(() => {
+        store.isPresenter = true
+      })
+      .catch((error) => {
+        console.log('Create room:', error)
+      })
   }
 
   async joinRoom(data: KeyValue) {
@@ -124,11 +119,7 @@ export class Client {
     // ###################################
     this.socket.emit('getProducers')
     // ###################################
-    if (this.isBroadcastingEnabled) {
-      store.isPresenter ? await this.startLocalMedia() : this.handleRoomBroadcasting()
-    } else {
-      await this.startLocalMedia()
-    }
+    await this.startLocalMedia()
   }
 
   async handleRoomInfo(room: KeyValue) {
@@ -142,7 +133,6 @@ export class Client {
       if (peer.id === this.peerId) {
         // ME
         console.log('07.1 ----> My Peer info', peer)
-        store.isPresenter = peer.isPresenter || false
       } else {
         // 参与者 PARTICIPANTS
         console.log('07.1 ----> Remote Peer info', peer)
@@ -150,12 +140,6 @@ export class Client {
     }
 
     console.log('07.2 ----> isPresenter', store.isPresenter)
-
-    this.refreshParticipantsCount()
-  }
-
-  refreshParticipantsCount() {
-    this.socket.emit('refreshParticipantsCount')
   }
 
   getPeerInfo() {
@@ -402,25 +386,6 @@ export class Client {
     }
   }
 
-  handleRoomBroadcasting() {
-    console.log('07.4 ----> Room Broadcasting is currently active, and you are not the designated presenter')
-
-    const mediaTypes = ['audio', 'video', 'screen']
-
-    mediaTypes.forEach((type) => {
-      const data = {
-        type,
-        roomId: this.roomId,
-        peerId: this.peerId,
-        peerName: this.peerName,
-        isPresenter: store.isPresenter,
-        status: false,
-        broadcast: true,
-      }
-      this.socket.emit('updatePeerInfo', data)
-    })
-  }
-
   handleRemoveMe = (data: KeyValue) => {
     console.log('SocketOn Remove me:', data)
   }
@@ -433,7 +398,21 @@ export class Client {
 
   handleUpdatePeerInfo = (data: KeyValue) => {
     console.log('SocketOn Peer info update:', data)
-    this.updatePeerInfo(data.type, data.status, false, data.isPresenter)
+    const { type, status, peerId } = data
+    if (store.remoted[peerId]) {
+      switch (type) {
+        case 'hand': {
+          store.remoted[peerId].useHand = status
+          if (status) {
+            sound('raiseHand')
+          }
+          break
+        }
+        default: {
+          break
+        }
+      }
+    }
   }
 
   updatePeerInfo(type: string, status: boolean, emit: boolean = true, presenter: boolean = false) {
@@ -450,11 +429,9 @@ export class Client {
         break
       }
     }
-    this.socket.emit('updatePeerInfo', {
-      type,
-      status,
-      broadcast: true,
-    })
+    if (emit) {
+      this.socket.emit('updatePeerInfo', { type, status, peerId: this.peerId, broadcast: true })
+    }
   }
 
   emitCmd(cmd: KeyValue) {
@@ -496,6 +473,11 @@ export class Client {
       type: 'ejectAll',
       broadcast: true,
     })
+  }
+
+  async switchHand() {
+    store.local.useHand = !store.local.useHand
+    this.updatePeerInfo('hand', store.local.useHand)
   }
 
   async switchAudio() {

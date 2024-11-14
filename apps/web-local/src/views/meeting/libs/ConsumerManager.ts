@@ -1,5 +1,7 @@
 import type { types } from 'mediasoup-client'
 
+import type { PeerType } from './'
+
 import { client, store } from './'
 import { mediaType } from './constants'
 import { sound } from './utils'
@@ -7,7 +9,7 @@ import { sound } from './utils'
 export class ConsumerManager {
   consumers: Map<string, types.Consumer> = new Map()
 
-  async consume(type: string, producerId: string, peerInfo: KeyValue) {
+  async consume(type: string, producerId: string, peerInfo: PeerType) {
     try {
       const { consumer, stream, kind } = await this.getConsumeStream(type, producerId, peerInfo.id)
 
@@ -67,7 +69,7 @@ export class ConsumerManager {
     return { consumer, stream, kind }
   }
 
-  async handleConsumer(peerInfo: KeyValue, kind: 'audio' | 'video', stream: MediaStream) {
+  async handleConsumer(peerInfo: PeerType, kind: 'audio' | 'video', stream: MediaStream) {
     console.log('PEER-INFO', peerInfo)
     const peerId = peerInfo.id
 

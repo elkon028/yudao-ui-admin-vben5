@@ -26,10 +26,6 @@ const { pause } = useIntervalFn(() => {
   sessionTime.value = `${hours ? `${hours}h` : ''}${minutes ? `${minutes}m` : ''}${seconds ? `${seconds}s` : ''}`
 }, 1000)
 
-onMounted(() => {
-  console.log('mounted', peer)
-})
-
 onUnmounted(() => {
   pause()
 })
@@ -53,14 +49,14 @@ onUnmounted(() => {
       <IconFa6SolidCameraRetro />
     </button>
     <button>
-      <IconFa6SolidHand :color="peer.peerHand ? 'green' : ''" />
+      <IconFa6SolidHand :color="peer.useHand ? 'green' : ''" />
     </button>
     <button>
-      <IconFa6SolidMicrophone v-if="peer.peerAudio" />
+      <IconFa6SolidMicrophone v-if="peer.useAudio" />
       <IconFa6SolidMicrophoneSlash v-else color="red" />
     </button>
     <button>
-      <IconFa6SolidVideo v-if="peer.peerVideo" />
+      <IconFa6SolidVideo v-if="peer.useVideo" />
       <IconFa6SolidVideoSlash v-else color="red" />
     </button>
   </div>

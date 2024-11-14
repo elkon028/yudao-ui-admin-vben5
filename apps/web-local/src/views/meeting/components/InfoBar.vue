@@ -1,21 +1,14 @@
 <script setup lang="ts">
-import { store } from '../libs'
-
 defineOptions({
   name: 'SfuInfoBar',
 })
 
-const props = defineProps({
-  peer: {
-    type: Object,
-    default: () => ({}),
-  },
-})
+const { peer = {} } = defineProps<{ peer?: KeyValue }>()
 </script>
 <template>
   <div class="infobar-container">
-    <span v-if="!props.peer.id">⭐️ {{ store.local.peerName }}</span>
-    <span v-else>{{ props.peer.peerName }}</span>
+    <span v-if="peer.isMe">⭐️ {{ peer.name }}</span>
+    <span v-else>{{ peer.name }}</span>
   </div>
 </template>
 <style lang="scss" scoped>

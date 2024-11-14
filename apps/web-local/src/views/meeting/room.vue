@@ -26,9 +26,9 @@ onMounted(() => {
             playsinline
             poster="./images/loader.gif"></video>
           <ToolBar />
-          <StatusBar is-me />
+          <StatusBar :peer="store.local" />
           <VolumeBar :volume="store.local.audioVolume" />
-          <InfoBar />
+          <InfoBar :peer="store.local" />
         </div>
         <template v-for="(peer, peerId) in store.remoted" :key="peerId">
           <div :peerId="peerId" :role="peer.name" class="peer">
