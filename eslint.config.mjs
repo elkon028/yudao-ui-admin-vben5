@@ -330,8 +330,8 @@ export default defineConfig([
       'regexp/no-unused-capturing-group': 'off',
       'unicorn/no-array-reduce': 'off',
       'unicorn/no-nested-ternary': 'off', // 嵌套三元表达式
-      'unicorn/prefer-add-event-listener': 'off',
       'vue/html-closing-bracket-newline': 'off',
+      'unicorn/prefer-add-event-listener': 'off',
     },
   },
   {

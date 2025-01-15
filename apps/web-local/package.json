@@ -1,6 +1,6 @@
 {
   "name": "@vben/web-local",
-  "version": "5.4.6",
+  "version": "5.5.2",
   "license": "MIT",
   "type": "module",
   "scripts": {
@@ -32,25 +32,25 @@
     "@vben/utils": "workspace:*",
     "@vladmandic/face-api": "^1.7.14",
     "@vueuse/core": "catalog:",
-    "@vueuse/integrations": "^11.0.3",
+    "@vueuse/integrations": "^12.4.0",
     "@xterm/addon-fit": "^0.10.0",
     "@xterm/addon-web-links": "^0.11.0",
     "@xterm/addon-webgl": "^0.18.0",
     "@xterm/xterm": "^5.5.0",
-    "ali-oss": "^6.21.0",
+    "ali-oss": "^6.22.0",
     "animate.css": "^4.1.1",
     "axios": "catalog:",
     "dayjs": "catalog:",
     "detectrtc": "^1.4.1",
     "echarts": "catalog:",
     "element-plus": "catalog:",
-    "fabric": "^6.4.3",
+    "fabric": "^6.5.4",
     "hark": "^1.2.3",
     "lodash-es": "^4.17.21",
-    "mediasoup-client": "^3.7.17",
+    "mediasoup-client": "^3.8.1",
     "pinia": "catalog:",
     "protoo-client": "^4.0.6",
-    "socket.io-client": "^4.7.5",
+    "socket.io-client": "^4.8.1",
     "vue": "catalog:",
     "vue-router": "catalog:"
   },
@@ -60,8 +60,8 @@
     "@types/lodash-es": "^4.17.12",
     "@types/protoo-client": "^4.0.4",
     "theme-colors": "^0.1.0",
-    "unplugin-auto-import": "^0.18.3",
+    "unplugin-auto-import": "^19.0.0",
     "unplugin-element-plus": "catalog:",
-    "unplugin-vue-components": "^0.27.4"
+    "unplugin-vue-components": "^28.0.0"
   }
 }
