@@ -24,8 +24,8 @@ export class AuthController {
   }
 
   @ApiBearerAuth()
-  @UseGuards(AuthGuard)
   @Get('profile')
+  @UseGuards(AuthGuard)
   async getProfile(@Request() request: FastifyRequest) {
     return this.usersService.findOne(request.user.id)
   }

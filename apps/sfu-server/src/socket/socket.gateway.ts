@@ -11,12 +11,12 @@ import useServerConfig from '@/config/server.config'
 
 const serverConfig = useServerConfig()
 
+// 统一返回
+@UseInterceptors(new SFUWsResponseInterceptor())
 @WebSocketGateway({
   cors: serverConfig.cors,
   transports: ['websocket'],
 })
-// 统一返回
-@UseInterceptors(new SFUWsResponseInterceptor())
 export class SocketGateway {
   private readonly logger = new Logger(`SFU-${SocketGateway.name}`)
 

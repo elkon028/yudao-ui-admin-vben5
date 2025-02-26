@@ -1,5 +1,7 @@
 <script lang="ts" setup>
-import { EchartsUI, type EchartsUIType, useEcharts } from '#/plugins/echarts'
+import type { EchartsUIType } from '#/plugins/echarts'
+
+import { EchartsUI, useEcharts } from '#/plugins/echarts'
 
 defineOptions({
   name: 'RedisMemorySeries',

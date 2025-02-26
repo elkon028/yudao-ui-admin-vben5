@@ -3,9 +3,9 @@ import type { ProgressColor } from 'element-plus'
 
 import { formatBytes } from '#/utils'
 
-type ProgressColorWithTitle = {
+type ProgressColorWithTitle = ProgressColor & {
   title: string
-} & ProgressColor
+}
 
 const { data = {} } = defineProps<{
   data: KeyValue

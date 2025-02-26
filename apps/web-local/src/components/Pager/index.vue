@@ -8,7 +8,7 @@ const {
   },
 } = defineProps<{ pager: KeyValue }>()
 
-const emit = defineEmits(['change', 'size-change'])
+const emit = defineEmits(['change', 'sizeChange'])
 </script>
 
 <template>
@@ -20,5 +20,5 @@ const emit = defineEmits(['change', 'size-change'])
     background
     layout="prev, pager, next, total"
     @update:current-page="emit('change', $event)"
-    @update:page-size="emit('size-change', $event)" />
+    @update:page-size="emit('sizeChange', $event)" />
 </template>

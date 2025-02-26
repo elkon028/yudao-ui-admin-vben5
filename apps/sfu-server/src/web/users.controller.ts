@@ -17,8 +17,8 @@ export class UsersController {
     return await this.usersService.create(userCreateDto)
   }
 
-  @Get(':id')
   @ApiParam({ name: 'id', description: '用户ID' })
+  @Get(':id')
   async findOne(@Param() params) {
     return await this.usersService.findOne(params.id)
   }

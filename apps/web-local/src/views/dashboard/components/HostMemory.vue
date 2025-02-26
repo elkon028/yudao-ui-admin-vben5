@@ -3,11 +3,10 @@ import type { ProgressColor } from 'element-plus'
 
 import { formatBytes } from '#/utils'
 
-type ProgressColorWithTitle = {
+type ProgressColorWithTitle = ProgressColor & {
   title: string
-} & ProgressColor
+}
 
-// eslint-disable-next-line vue/require-valid-default-prop
 const { data = {}, processes = [] } = defineProps<{
   data: KeyValue
   processes: KeyValue[]

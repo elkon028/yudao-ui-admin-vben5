@@ -10,4 +10,20 @@ export const overridesPreferences = defineOverridesPreferences({
   app: {
     name: import.meta.env.VITE_APP_TITLE,
   },
+  breadcrumb: {
+    styleType: 'background',
+  },
+  copyright: {
+    enable: false,
+  },
+  footer: {
+    enable: false,
+  },
+  theme: {
+    radius: '0.25',
+    semiDarkSidebar: true,
+  },
+  transition: {
+    name: 'fade',
+  },
 });

@@ -36,7 +36,6 @@ function updateCSSVariables(variables: { [key: string]: number | string }, id = 
 /**
  * 对 ElementPlus CSS变量做适配
  * 更多 CSS 变量可在 src/styles/element-ui.scss 中定义
- * @param void
  */
 export function useElementPlusDesignTokens() {
   const { isDark } = usePreferences()

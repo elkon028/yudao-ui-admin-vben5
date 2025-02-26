@@ -4,7 +4,11 @@ export default {
   ...config,
   overrides: [
     {
-      files: ['apps/web-local/**/*', 'apps/sfu-server/**/*'],
+      files: [
+        'apps/web-local/**/*',
+        'apps/web-yudao/**/*',
+        'apps/sfu-server/**/*',
+      ],
       options: {
         bracketSameLine: true,
         printWidth: 120,

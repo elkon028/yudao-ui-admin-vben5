@@ -306,7 +306,7 @@ export default defineConfig([
     },
   },
   {
-    files: ['apps/web-local/**/*'],
+    files: ['apps/web-local/**/*', 'apps/web-yudao/**/*'],
     rules: {
       '@typescript-eslint/no-dynamic-delete': 'off',
       '@typescript-eslint/no-non-null-assertion': 'off',

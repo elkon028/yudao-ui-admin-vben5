@@ -1,5 +1,4 @@
 <script setup lang="ts">
-// eslint-disable-next-line vue/require-valid-default-prop
 const { status = true, text = ['成功', '失败'] } = defineProps<{ status?: boolean; text?: string[] }>()
 </script>
 

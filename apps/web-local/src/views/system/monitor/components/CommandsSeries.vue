@@ -1,5 +1,7 @@
 <script lang="ts" setup>
-import { EchartsUI, type EchartsUIType, useEcharts } from '@vben/plugins/echarts'
+import type { EchartsUIType } from '@vben/plugins/echarts'
+
+import { EchartsUI, useEcharts } from '@vben/plugins/echarts'
 
 interface Props {
   stats: KeyValue[]

@@ -1,14 +1,14 @@
 <script lang="ts" setup>
 import type { ProgressColor } from 'element-plus'
 
-type ProgressColorWithTitle = {
+type ProgressColorWithTitle = ProgressColor & {
   title: string
-} & ProgressColor
+}
 
 const {
   data = {},
   cpuTimes = {},
-  // eslint-disable-next-line vue/require-valid-default-prop
+
   processes = [],
 } = defineProps<{
   cpuTimes: KeyValue
