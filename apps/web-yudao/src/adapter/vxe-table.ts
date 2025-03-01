@@ -12,6 +12,7 @@ setupVbenVxeTable({
       grid: {
         align: 'center',
         border: false,
+        autoResize: true,
         columnConfig: {
           resizable: true,
         },
@@ -23,9 +24,9 @@ setupVbenVxeTable({
         proxyConfig: {
           autoLoad: true,
           response: {
-            result: 'items',
+            result: 'list',
             total: 'total',
-            list: 'items',
+            list: undefined,
           },
           showActiveMsg: true,
           showResponseMsg: false,

@@ -22,6 +22,12 @@ import { refreshTokenApi } from './core'
 const { apiURL } = useAppConfig(import.meta.env, import.meta.env.PROD)
 
 function createRequestClient(baseURL: string, options?: RequestClientOptions) {
+  options = Object.assign(options || {}, {
+    headers: {
+      'tenant-id': 1,
+    },
+  })
+
   const client = new RequestClient({
     ...options,
     baseURL,

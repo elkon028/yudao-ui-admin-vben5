@@ -308,6 +308,7 @@ export default defineConfig([
   {
     files: ['apps/web-local/**/*', 'apps/web-yudao/**/*'],
     rules: {
+      '@typescript-eslint/ban-ts-comment': 'off',
       '@typescript-eslint/no-dynamic-delete': 'off',
       '@typescript-eslint/no-non-null-assertion': 'off',
       // 'key-spacing': [
@@ -327,9 +328,11 @@ export default defineConfig([
       'no-undef': 'off',
       'perfectionist/sort-classes': 'off',
       'perfectionist/sort-object-types': 'off',
+      'regexp/no-obscure-range': 'off',
       'regexp/no-unused-capturing-group': 'off',
       'unicorn/no-array-reduce': 'off',
       'unicorn/no-nested-ternary': 'off', // 嵌套三元表达式
+      'unicorn/prefer-spread': 'off',
       'vue/html-closing-bracket-newline': 'off',
       'unicorn/prefer-add-event-listener': 'off',
     },
