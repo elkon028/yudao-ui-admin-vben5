@@ -5,7 +5,7 @@ import { defineComponent } from 'vue'
 
 import { Tag } from 'ant-design-vue'
 
-import { isHexColor } from '#/utils/color'
+import { isValidColor } from '#/utils'
 import { getDictOptions } from '#/utils/dict'
 
 export default defineComponent({
@@ -63,7 +63,7 @@ export default defineComponent({
         <Tag
           color={
             dictData.value?.colorType ??
-            (dictData.value?.cssClass && isHexColor(dictData.value?.cssClass) ? dictData.value?.cssClass : '')
+            (dictData.value?.cssClass && isValidColor(dictData.value?.cssClass) ? dictData.value?.cssClass : '')
           }>
           {dictData.value?.label || ''}
         </Tag>

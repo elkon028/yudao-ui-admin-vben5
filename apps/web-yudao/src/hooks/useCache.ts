@@ -1,8 +1,7 @@
 /**
  * 配置浏览器本地存储的方式，可直接存储对象数组。
  */
-
-import WebStorageCache from 'web-storage-cache'
+import { StorageManager } from '#/utils'
 
 type CacheType = 'localStorage' | 'sessionStorage'
 
@@ -22,7 +21,7 @@ export const CACHE_KEY = {
 }
 
 export const useCache = (type: CacheType = 'localStorage') => {
-  const wsCache: WebStorageCache = new WebStorageCache({ storage: type })
+  const wsCache = new StorageManager({ prefix: 'wsCache', storageType: type })
 
   return {
     wsCache,
@@ -31,7 +30,7 @@ export const useCache = (type: CacheType = 'localStorage') => {
 
 export const deleteUserCache = () => {
   const { wsCache } = useCache()
-  wsCache.delete(CACHE_KEY.USER)
-  wsCache.delete(CACHE_KEY.ROLE_ROUTERS)
+  wsCache.removeItem(CACHE_KEY.USER)
+  wsCache.removeItem(CACHE_KEY.ROLE_ROUTERS)
   // 注意，不要清理 LoginForm 登录表单
 }

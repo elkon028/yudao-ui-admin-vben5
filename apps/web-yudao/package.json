@@ -45,8 +45,7 @@
     "dayjs": "catalog:",
     "pinia": "catalog:",
     "vue": "catalog:",
-    "vue-router": "catalog:",
-    "web-storage-cache": "^1.1.1"
+    "vue-router": "catalog:"
   },
   "devDependencies": {
     "unplugin-auto-import": "^19.0.0",
