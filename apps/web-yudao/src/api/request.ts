@@ -22,12 +22,6 @@ import { refreshTokenApi } from './core'
 const { apiURL } = useAppConfig(import.meta.env, import.meta.env.PROD)
 
 function createRequestClient(baseURL: string, options?: RequestClientOptions) {
-  options = Object.assign(options || {}, {
-    headers: {
-      'tenant-id': 1,
-    },
-  })
-
   const client = new RequestClient({
     ...options,
     baseURL,
@@ -70,6 +64,7 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
 
       config.headers.Authorization = formatToken(accessStore.accessToken)
       config.headers['Accept-Language'] = preferences.app.locale
+      config.headers['tenant-id'] = 1
       return config
     },
   })
@@ -77,9 +72,18 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
   // 处理返回的响应数据格式
   client.addResponseInterceptor(
     defaultResponseInterceptor({
-      codeField: 'code',
-      dataField: 'data',
       successCode: 0,
+      codeField: 'code',
+      dataField: (responseData) => {
+        if ('tableConfig' in responseData && 'list' in responseData.data && 'total' in responseData.data) {
+          return {
+            list: responseData.data.list,
+            total: responseData.data.total,
+            tableConfig: responseData.tableConfig,
+          }
+        }
+        return responseData.data
+      },
     }),
   )
 

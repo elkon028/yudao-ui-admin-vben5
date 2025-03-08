@@ -11,19 +11,20 @@ const columns: VxeTableGridOptions['columns'] = [
   { title: '序号', type: 'seq', width: 50 },
   { field: 'name', title: '名称', align: 'left' },
   { field: 'type', title: '字典类型' },
-  { field: 'status', title: '状态', slots: { default: 'status' } },
+  { field: 'status', title: '状态', align: 'center', slots: { default: 'status' } },
   { field: 'remark', title: '备注' },
   { field: 'createTime', title: '创建时间', formatter: 'formatDateTime' },
   {
     field: 'action',
     fixed: 'right',
+    align: 'center',
     slots: { default: 'action' },
     title: '操作',
-    width: 120,
+    width: 100,
   },
 ]
 
-const GridTable = useGridTable({ columns, fetchDataApi: DictApi.getDictTypePage })
+const GridTable = useGridTable({ title: '表格标题', columns, fetchDataApi: DictApi.getDictTypePage })
 </script>
 
 <template>

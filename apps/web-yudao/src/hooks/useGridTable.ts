@@ -6,12 +6,14 @@ import { defineComponent, h } from 'vue'
 import { useVbenVxeGrid } from '#/adapter/vxe-table'
 
 interface optionsType {
+  title?: string
+  titleHelp?: string
   columns: VxeTableGridOptions['columns']
   fetchDataApi: (formValues: Recordable) => Promise<any>
 }
 
 export const useGridTable = (options: optionsType) => {
-  const { columns, fetchDataApi } = options
+  const { title, titleHelp, columns, fetchDataApi } = options
   const GridTable = defineComponent(
     (props: VxeGridProps, { attrs, slots }) => {
       const formOptions: VbenFormProps = {
@@ -21,6 +23,7 @@ export const useGridTable = (options: optionsType) => {
           {
             component: 'Input',
             fieldName: 'name',
+            formItemClass: 'col-start-1',
             componentProps: {
               allowClear: true,
               placeholder: '请输入字典名称关键字',
@@ -75,13 +78,16 @@ export const useGridTable = (options: optionsType) => {
         keepSource: true,
         pagerConfig: {},
         proxyConfig: {
+          seq: true,
           ajax: {
             query: async ({ page }, formValues) => {
-              return await fetchDataApi({
+              const data = await fetchDataApi({
                 pageNo: page.currentPage,
                 pageSize: page.pageSize,
                 ...formValues,
               })
+              console.log(data)
+              return data
             },
           },
         },
@@ -110,8 +116,8 @@ export const useGridTable = (options: optionsType) => {
       }
 
       const [Grid] = useVbenVxeGrid({
-        tableTitle: 'Example Table',
-        tableTitleHelp: 'This is a example table',
+        tableTitle: title,
+        tableTitleHelp: titleHelp,
         formOptions,
         gridOptions,
         gridEvents,
