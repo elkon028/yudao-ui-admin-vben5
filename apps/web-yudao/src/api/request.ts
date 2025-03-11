@@ -14,6 +14,7 @@ import {
 import { useAccessStore } from '@vben/stores'
 
 import { message } from 'ant-design-vue'
+import qs from 'qs'
 
 import { useAuthStore } from '#/store'
 
@@ -106,7 +107,7 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
       const responseData = error?.response?.data ?? {}
       const errorMessage = responseData?.error ?? responseData?.message ?? ''
       // 如果没有错误信息，则会根据状态码进行提示
-      message.error(errorMessage || msg)
+      message.error(errorMessage || responseData?.msg || msg)
     }),
   )
 
@@ -115,6 +116,12 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
 
 export const requestClient = createRequestClient(apiURL, {
   responseReturn: 'data',
+  // axios get请求 params 带数组参数的处理
+  // from origin 'url' has been blocked by CORS policy
+  paramsSerializer(params) {
+    // 'repeat' | 'comma' | 'brackets' | 'indices'
+    return qs.stringify(params, { arrayFormat: 'repeat' })
+  },
 })
 
 export const baseRequestClient = new RequestClient({ baseURL: apiURL })

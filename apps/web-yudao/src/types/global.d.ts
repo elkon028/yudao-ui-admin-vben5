@@ -6,6 +6,7 @@ declare module '@vben/types' {
     accessCodes: string[]
   }
 }
+
 declare global {
   /** 全局声明 */
 

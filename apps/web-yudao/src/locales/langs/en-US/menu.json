@@ -1,0 +1,22 @@
+{
+  "dashboard": {
+    "title": "Dashboard",
+    "analytics": "Analytics",
+    "workspace": "Workspace"
+  },
+  "system": {
+    "title": "系统管理",
+    "user": "用户管理",
+    "role": "角色管理",
+    "menu": "菜单管理",
+    "dept": "部门管理",
+    "dict": "字典管理"
+  },
+  "infra": {
+    "title": "基础设施",
+    "config": "配置中心",
+    "gateway": "网关管理",
+    "monitor": "监控中心",
+    "codegen": "代码生成"
+  }
+}

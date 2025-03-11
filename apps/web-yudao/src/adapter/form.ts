@@ -1,9 +1,10 @@
-import type { VbenFormSchema as FormSchema, VbenFormProps } from '@vben/common-ui'
-
 import type { ComponentType } from './component'
 
-import { setupVbenForm, useVbenForm as useForm, z } from '@vben/common-ui'
+import type { VbenFormSchema as FormSchema, VbenFormProps } from '#/plugins/vben-form'
+
 import { $t } from '@vben/locales'
+
+import { setupVbenForm, useVbenForm as useForm, z } from '#/plugins/vben-form'
 
 setupVbenForm<ComponentType>({
   config: {

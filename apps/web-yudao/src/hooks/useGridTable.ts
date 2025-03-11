@@ -4,6 +4,7 @@ import type { VxeGridListeners, VxeGridProps, VxeTableGridOptions } from '#/adap
 import { defineComponent, h } from 'vue'
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table'
+import { isDayjsObject } from '#/utils'
 
 interface optionsType {
   title?: string
@@ -14,63 +15,54 @@ interface optionsType {
 
 export const useGridTable = (options: optionsType) => {
   const { title, titleHelp, columns, fetchDataApi } = options
+
+  const formOptions: VbenFormProps = reactive({
+    collapsed: true,
+    collapsedCols: 1,
+    // 控制表单是否显示折叠按钮
+    showCollapseButton: true,
+    // 是否在字段值改变时提交表单
+    submitOnChange: false,
+    // 按下回车时是否提交表单
+    submitOnEnter: false,
+    actionWrapperClass: 'col-span-2 text-left',
+    commonConfig: {
+      labelWidth: 80,
+    },
+    schema: [],
+  })
+
+  function getTableColumns(
+    columns: VxeTableGridOptions['columns'],
+    tableColumns: Recordable[],
+  ): VxeTableGridOptions['columns'] {
+    return tableColumns.map((item: Recordable) => {
+      const column = columns?.find((column) => column.field === item.prop)
+      return {
+        title: item.title,
+        field: item.prop,
+        slots: column ? column.slots : undefined,
+        formatter: column ? column.formatter : undefined,
+      }
+    })
+  }
+
+  function getSearchColumns(searchColumns: Recordable[]): VbenFormProps['schema'] {
+    return searchColumns.map((column: Recordable) => {
+      return {
+        component: column.type,
+        fieldName: column.prop,
+        componentProps: {
+          allowClear: true,
+          placeholder: column.type === 'RangePicker' ? undefined : column.placeholder,
+        },
+        label: column.label,
+      }
+    })
+  }
+
   const GridTable = defineComponent(
     (props: VxeGridProps, { attrs, slots }) => {
-      const formOptions: VbenFormProps = {
-        // 默认展开
-        collapsed: false,
-        schema: [
-          {
-            component: 'Input',
-            fieldName: 'name',
-            formItemClass: 'col-start-1',
-            componentProps: {
-              allowClear: true,
-              placeholder: '请输入字典名称关键字',
-            },
-            label: '字典名称',
-          },
-          {
-            component: 'Input',
-            componentProps: {
-              allowClear: true,
-              placeholder: '请输入字典类型关键字',
-            },
-            fieldName: 'type',
-            label: '字典类型',
-          },
-          {
-            component: 'RadioGroup',
-            fieldName: 'status',
-            label: '状态',
-            componentProps: {
-              optionType: 'button',
-              options: [
-                {
-                  label: '不限',
-                  value: undefined,
-                },
-                {
-                  label: '启用',
-                  value: 0,
-                },
-                {
-                  label: '禁用',
-                  value: 1,
-                },
-              ],
-              placeholder: '请选择',
-            },
-          },
-        ],
-        // 控制表单是否显示折叠按钮
-        showCollapseButton: true,
-        // 是否在字段值改变时提交表单
-        submitOnChange: false,
-        // 按下回车时是否提交表单
-        submitOnEnter: false,
-      }
-
       const gridOptions: VxeTableGridOptions = {
         columns,
         exportConfig: {},
@@ -80,13 +72,30 @@ export const useGridTable = (options: optionsType) => {
         proxyConfig: {
           seq: true,
           ajax: {
-            query: async ({ page }, formValues) => {
+            query: async ({ page, $grid }, formValues) => {
+              Object.entries(formValues).forEach(([key, value]) => {
+                if (Array.isArray(value)) {
+                  formValues[key] = value.map((item) => {
+                    if (isDayjsObject(item)) {
+                      return item.format('YYYY-MM-DD 00:00:00')
+                    }
+                    return item
+                  })
+                } else if (isDayjsObject(value)) {
+                  formValues[key] = value.format('YYYY-MM-DD 00:00:00')
+                }
+              })
+
               const data = await fetchDataApi({
                 pageNo: page.currentPage,
                 pageSize: page.pageSize,
                 ...formValues,
               })
-              console.log(data)
+              const { tableConfig } = data
+              if (tableConfig) {
+                $grid.loadColumn(getTableColumns(columns, tableConfig.tableColumns)!)
+                formOptions.schema = getSearchColumns(tableConfig.searchColumns)
+              }
               return data
             },
           },
@@ -112,6 +121,9 @@ export const useGridTable = (options: optionsType) => {
         // 列宽拖动发生变化时
         resizableChange: (params) => {
           console.log(params)
+        },
+        pageChange: ({ currentPage, pageSize }) => {
+          console.log({ currentPage, pageSize })
         },
       }
 

@@ -1,8 +1,8 @@
 import { h } from 'vue'
 
-import { setupVbenVxeTable, useVbenVxeGrid } from '@vben/plugins/vxe-table'
-
 import { Button, Image } from 'ant-design-vue'
+
+import { setupVbenVxeTable, useVbenVxeGrid } from '#/plugins/vxe-table'
 
 import { useVbenForm } from './form'
 
@@ -22,7 +22,6 @@ setupVbenVxeTable({
           enabled: false,
         },
         proxyConfig: {
-          autoLoad: true,
           response: {
             result: 'list',
             total: 'total',
@@ -61,4 +60,4 @@ setupVbenVxeTable({
 
 export { useVbenVxeGrid }
 
-export type * from '@vben/plugins/vxe-table'
+export type * from '#/plugins/vxe-table'
