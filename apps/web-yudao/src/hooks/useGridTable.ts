@@ -4,7 +4,6 @@ import type { VxeGridListeners, VxeGridProps, VxeTableGridOptions } from '#/adap
 import { defineComponent, h } from 'vue'
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table'
-import { isDayjsObject } from '#/utils'
 
 interface optionsType {
   title?: string
@@ -73,19 +72,6 @@ export const useGridTable = (options: optionsType) => {
           seq: true,
           ajax: {
             query: async ({ page, $grid }, formValues) => {
-              Object.entries(formValues).forEach(([key, value]) => {
-                if (Array.isArray(value)) {
-                  formValues[key] = value.map((item) => {
-                    if (isDayjsObject(item)) {
-                      return item.format('YYYY-MM-DD 00:00:00')
-                    }
-                    return item
-                  })
-                } else if (isDayjsObject(value)) {
-                  formValues[key] = value.format('YYYY-MM-DD 00:00:00')
-                }
-              })
-
               const data = await fetchDataApi({
                 pageNo: page.currentPage,
                 pageSize: page.pageSize,

@@ -38,8 +38,6 @@ export const useAuthStore = defineStore('auth', () => {
         // 获取用户信息并存储到 accessStore 中
         userInfo = await fetchUserInfo()
 
-        console.log('userInfo', userInfo)
-
         userStore.setUserInfo(userInfo)
         accessStore.setAccessCodes(userInfo.accessCodes)
 

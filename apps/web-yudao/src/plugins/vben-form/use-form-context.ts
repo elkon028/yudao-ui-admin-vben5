@@ -18,6 +18,8 @@ type ExtendFormProps = VbenFormProps & { formApi: ExtendedFormApi }
 export const [injectFormProps, provideFormProps] =
   createContext<[ComputedRef<ExtendFormProps> | ExtendFormProps, FormActions]>('VbenFormProps')
 
+export const [injectComponentRefMap, provideComponentRefMap] = createContext<Map<string, unknown>>('ComponentRefMap')
+
 export function useFormInitial(props: ComputedRef<VbenFormProps> | VbenFormProps) {
   const slots = useSlots()
   const initialValues = generateInitialValues()
