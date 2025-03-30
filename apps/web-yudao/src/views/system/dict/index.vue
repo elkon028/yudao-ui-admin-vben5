@@ -24,7 +24,7 @@ const columns: VxeTableGridOptions['columns'] = [
   },
 ]
 
-const GridTable = useGridTable({ title: '表格标题', columns, fetchDataApi: DictApi.getDictTypePage })
+const GridTable = useGridTable({ title: '字典列表', columns, fetchDataApi: DictApi.getDictTypePage })
 </script>
 
 <template>
