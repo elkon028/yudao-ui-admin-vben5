@@ -1,12 +1,12 @@
-import type { RouteRecordRaw } from 'vue-router';
+import type { RouteRecordRaw } from 'vue-router'
 
-import { LOGIN_PATH } from '@vben/constants';
-import { preferences } from '@vben/preferences';
+import { LOGIN_PATH } from '@vben/constants'
+import { preferences } from '@vben/preferences'
 
-import { $t } from '#/locales';
+import { $t } from '#/locales'
 
-const BasicLayout = () => import('#/layouts/basic.vue');
-const AuthPageLayout = () => import('#/layouts/auth.vue');
+const BasicLayout = () => import('#/layouts/basic.vue')
+const AuthPageLayout = () => import('#/layouts/auth.vue')
 /** 全局404页面 */
 const fallbackNotFoundRoute: RouteRecordRaw = {
   component: () => import('#/views/_core/fallback/not-found.vue'),
@@ -18,7 +18,7 @@ const fallbackNotFoundRoute: RouteRecordRaw = {
   },
   name: 'FallbackNotFound',
   path: '/:path(.*)*',
-};
+}
 
 /** 基本路由，这些路由是必须存在的 */
 const coreRoutes: RouteRecordRaw[] = [
@@ -67,8 +67,7 @@ const coreRoutes: RouteRecordRaw[] = [
       {
         name: 'QrCodeLogin',
         path: 'qrcode-login',
-        component: () =>
-          import('#/views/_core/authentication/qrcode-login.vue'),
+        component: () => import('#/views/_core/authentication/qrcode-login.vue'),
         meta: {
           title: $t('page.auth.qrcodeLogin'),
         },
@@ -76,8 +75,7 @@ const coreRoutes: RouteRecordRaw[] = [
       {
         name: 'ForgetPassword',
         path: 'forget-password',
-        component: () =>
-          import('#/views/_core/authentication/forget-password.vue'),
+        component: () => import('#/views/_core/authentication/forget-password.vue'),
         meta: {
           title: $t('page.auth.forgetPassword'),
         },
@@ -92,6 +90,6 @@ const coreRoutes: RouteRecordRaw[] = [
       },
     ],
   },
-];
+]
 
-export { coreRoutes, fallbackNotFoundRoute };
+export { coreRoutes, fallbackNotFoundRoute }
