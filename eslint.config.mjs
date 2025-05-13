@@ -306,7 +306,7 @@ export default defineConfig([
     },
   },
   {
-    files: ['apps/web-local/**/*', 'apps/web-yudao/**/*'],
+    files: ['apps/web-local/**/*', 'apps/web-antd-yudao/**/*'],
     rules: {
       '@typescript-eslint/ban-ts-comment': 'off',
       '@typescript-eslint/no-dynamic-delete': 'off',

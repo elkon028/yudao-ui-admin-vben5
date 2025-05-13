@@ -31,8 +31,8 @@ export function useVbenForm<
         h(VbenUseForm, { ...props, ...attrs, formApi: extendedApi }, slots);
     },
     {
-      name: 'VbenUseForm',
       inheritAttrs: false,
+      name: 'VbenUseForm',
     },
   );
   // Add reactivity support
