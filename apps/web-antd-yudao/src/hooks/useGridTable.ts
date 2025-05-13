@@ -138,8 +138,8 @@ export const useGridTable = (options: optionsType) => {
       return () => h(Grid, { ...props, ...attrs }, slots)
     },
     {
-      inheritAttrs: false,
       name: 'GridTable',
+      inheritAttrs: false,
     },
   )
 
