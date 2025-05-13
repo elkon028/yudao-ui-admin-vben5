@@ -306,11 +306,13 @@ export default defineConfig([
     },
   },
   {
-    files: ['apps/web-local/**/*', 'apps/web-antd-yudao/**/*'],
+    files: ['apps/web-local/**/*', 'apps/web-ele-yudao/**/*'],
     rules: {
       '@typescript-eslint/ban-ts-comment': 'off',
       '@typescript-eslint/no-dynamic-delete': 'off',
       '@typescript-eslint/no-non-null-assertion': 'off',
+      'eslint-comments/no-unlimited-disable': 'off',
+      'vue/require-default-prop': 'off',
       // 'key-spacing': [
       //   2,
       //   {

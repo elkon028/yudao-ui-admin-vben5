@@ -13,12 +13,12 @@
       "path": "apps/web-antd",
     },
     {
-      "name": "@vben/web-antd-yudao",
-      "path": "apps/web-antd-yudao",
-    },
-    {
       "name": "@vben/web-ele",
       "path": "apps/web-ele",
+    },
+    {
+      "name": "@vben/web-ele-yudao",
+      "path": "apps/web-ele-yudao",
     },
     {
       "name": "@vben/web-local",

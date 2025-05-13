@@ -6,7 +6,7 @@ export default {
     {
       files: [
         'apps/web-local/**/*',
-        'apps/web-antd-yudao/**/*',
+        'apps/web-ele-yudao/**/*',
         'apps/sfu-server/**/*',
       ],
       options: {
