@@ -1,5 +1,5 @@
-@use './element.css';
 @use './dark.css';
+@use './element.scss';
 
 #app {
   /** fix: vben flex layout css bug **/
@@ -8,7 +8,7 @@
 
     > aside + div > main {
       min-height: 0;
-      overflow-y: auto;
+      overflow-y: hidden;
     }
 
     .tabs-chrome__extra {

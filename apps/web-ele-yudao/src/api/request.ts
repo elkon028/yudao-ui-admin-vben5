@@ -45,9 +45,10 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
    */
   async function doRefreshToken() {
     const accessStore = useAccessStore()
-    const { refreshToken } = await refreshTokenApi(accessStore.refreshToken)
-    accessStore.setAccessToken(refreshToken)
-    return refreshToken
+    const { refreshToken, accessToken } = await refreshTokenApi(accessStore.refreshToken)
+    accessStore.setAccessToken(accessToken)
+    accessStore.setRefreshToken(refreshToken)
+    return accessToken
   }
 
   function formatToken(token: null | string) {
@@ -98,7 +99,7 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
 
   // 通用的错误处理,如果没有进入上面的错误处理逻辑，就会进入这里
   client.addResponseInterceptor(
-    errorMessageResponseInterceptor((msg: string, error) => {
+    errorMessageResponseInterceptor(async (msg: string, error) => {
       // 这里可以根据业务进行定制,你可以拿到 error 内的信息进行定制化处理，根据不同的 code 做不同的提示，而不是直接使用 message.error 提示 msg
       // 当前mock接口返回的错误字段是 error 或者 message
       const responseData = error?.response?.data ?? {}

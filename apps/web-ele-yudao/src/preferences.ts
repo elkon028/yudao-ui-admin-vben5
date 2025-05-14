@@ -9,19 +9,22 @@ export const overridesPreferences = defineOverridesPreferences({
   // overrides
   app: {
     name: import.meta.env.VITE_APP_TITLE,
-    enableRefreshToken: true,
+    enableRefreshToken: false,
   },
   breadcrumb: {
     styleType: 'background',
   },
   copyright: {
     enable: false,
+    companyName: '',
+    companySiteLink: '',
+    date: '',
   },
   footer: {
     enable: false,
   },
-  // overrides
   theme: {
+    mode: 'light',
     radius: '0.25',
     builtinType: 'deep-green',
     semiDarkSidebar: true,

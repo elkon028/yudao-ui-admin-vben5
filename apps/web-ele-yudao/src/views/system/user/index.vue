@@ -1,9 +1,11 @@
 <script setup lang="ts"></script>
 <template>
   <PageLayout>
-    <div class="flex h-full gap-4">
-      <SystemUserDeptTree />
-      <div class="flex-1">main</div>
-    </div>
+    <ElContainer class="gap-4">
+      <ElAside width="240px">
+        <SystemUserDeptTree />
+      </ElAside>
+      <ElMain>main</ElMain>
+    </ElContainer>
   </PageLayout>
 </template>

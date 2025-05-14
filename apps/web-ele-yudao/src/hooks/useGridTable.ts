@@ -4,143 +4,195 @@ import type { VxeGridListeners, VxeGridProps, VxeTableGridOptions } from '#/adap
 import { defineComponent, h } from 'vue'
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table'
+import { getIntDictOptions } from '#/utils/dict'
 
-interface optionsType {
+interface OptionsType {
   title?: string
   titleHelp?: string
-  columns: VxeTableGridOptions['columns']
-  formProps?: Recordable
-  fetchDataApi: (formValues: Recordable) => Promise<any>
+  formConfig?: Recordable
+  gridConfig?: Recordable
+  fetchDataApi: (params: Recordable) => Promise<any>
   formatFormValues?: (formValues: Recordable) => Recordable
 }
 
-export const useGridTable = (options: optionsType) => {
-  const { title, titleHelp, columns, formProps = {}, fetchDataApi, formatFormValues } = options
-
-  const formOptions: VbenFormProps = reactive({
-    collapsed: true,
-    collapsedCols: 1,
-    // 控制表单是否显示折叠按钮
-    showCollapseButton: true,
-    // 是否在字段值改变时提交表单
-    submitOnChange: false,
-    // 按下回车时是否提交表单
-    submitOnEnter: false,
-    actionButtonsReverse: true,
-    compact: true,
-    wrapperClass: 'grid-cols-4',
-    commonConfig: {
-      labelWidth: 80,
+const defaultFormConfig = {
+  schema: [],
+  collapsed: true,
+  collapsedCols: 1,
+  // 控制表单是否显示折叠按钮
+  showCollapseButton: true,
+  // 是否在字段值改变时提交表单
+  submitOnChange: false,
+  // 按下回车时是否提交表单
+  submitOnEnter: false,
+  actionButtonsReverse: true,
+  compact: true,
+  wrapperClass: 'grid-cols-4',
+  commonConfig: {
+    labelWidth: 80,
+    componentProps: {
+      clearable: true,
     },
-    schema: [],
-    ...formProps,
+  },
+}
+
+const defaultGridConfig = {
+  columns: [],
+  exportConfig: {},
+  height: 'auto',
+  keepSource: true,
+  toolbarConfig: {
+    custom: true,
+    export: true,
+    refresh: true,
+    resizable: true,
+    search: true,
+    zoom: true,
+  },
+  rowConfig: {
+    useKey: true,
+    isHover: true,
+  },
+  columnConfig: {
+    useKey: true,
+  },
+  checkboxConfig: {
+    highlight: true,
+    labelField: 'name',
+  },
+}
+
+function getTableColumns(
+  columns: VxeTableGridOptions['columns'],
+  tableConfig: Recordable,
+): VxeTableGridOptions['columns'] {
+  columns = columns || []
+  const tableColumns = tableConfig?.tableColumns || []
+  const seqColumn = columns.find((column) => column.type === 'seq')
+  const actionColumn = columns.find((column) => column.slots?.default === 'action')
+
+  columns.forEach((item) => {
+    // 填充本地设置
+    if (item.type === 'seq' || item.slots?.default === 'action') {
+      return
+    }
+    if (!tableColumns.some((column: Recordable) => column.field === item.field)) {
+      tableColumns.push(item)
+    }
   })
 
-  function getTableColumns(
-    columns: VxeTableGridOptions['columns'],
-    tableColumns: Recordable[],
-  ): VxeTableGridOptions['columns'] {
-    return tableColumns.map((item: Recordable) => {
-      const column = columns?.find((column) => column.field === item.prop)
-      return {
-        title: item.title,
-        field: item.prop,
-        slots: column ? column.slots : undefined,
-        formatter: column ? column.formatter : undefined,
-      }
-    })
-  }
+  if (seqColumn) tableColumns.unshift(seqColumn)
+  if (actionColumn) tableColumns.push(actionColumn)
 
-  function getSearchColumns(searchColumns: Recordable[]): VbenFormProps['schema'] {
-    return searchColumns.map((column: Recordable) => {
-      let component = column.type
-      const componentProps: Recordable = {
+  return tableColumns.map((item: Recordable) => {
+    item.field = item.field?.replaceAll('$', '.')
+    // 优先本地设置
+    const local = columns.find((column) => column.field === item.field)
+    return {
+      title: local?.title || item.title,
+      field: local?.field || item.field,
+      type: local?.type || item.type,
+      width: local?.width || item.width,
+      align: local?.align || item.align,
+      slots: local?.slots || item.slots,
+      formatter: local?.formatter || item.formatter,
+    }
+  })
+}
+
+function getSearchColumns(schemas: VbenFormProps['schema'], tableConfig: Recordable): VbenFormProps['schema'] {
+  schemas = schemas || []
+  const searchColumns = tableConfig?.searchColumns || []
+  schemas.forEach((item) => {
+    // 填充本地设置
+    if (!searchColumns.some((column: Recordable) => column.fieldName === item.fieldName)) {
+      searchColumns.push(item)
+    }
+  })
+  return searchColumns.map((column: Recordable) => {
+    const schema = schemas.find((item) => item.fieldName === column.fieldName)
+    // 优先本地设置
+    const result: Recordable = {
+      label: schema?.label || column.label,
+      fieldName: schema?.fieldName || column.fieldName,
+      component: schema?.component || column.component,
+      componentProps: schema?.componentProps || {
         clearable: true,
         placeholder: column.placeholder,
-      }
+      },
+    }
 
-      if (column.type === 'RangePicker') {
-        component = 'DatePicker'
-        if (column.dataType === 'LocalDateTime[]') {
-          componentProps.type = 'daterange'
-          componentProps.startPlaceholder = '开始日期'
-          componentProps.endPlaceholder = '结束日期'
-        } else if (column.dataType === 'LocalDateTime') {
-          componentProps.type = 'date'
-        }
+    if (result.component === 'RangePicker') {
+      result.component = 'DatePicker'
+      if (column.dataType === 'LocalDateTime[]') {
+        result.componentProps.type = 'daterange'
+        result.componentProps.startPlaceholder = '开始日期'
+        result.componentProps.endPlaceholder = '结束日期'
+      } else if (column.dataType === 'LocalDateTime') {
+        result.componentProps.type = 'date'
       }
+    } else if (result.component === 'Integer' && column.format) {
+      result.component = 'Select'
+      result.componentProps.options = getIntDictOptions(column.format)
+    }
 
-      return {
-        component,
-        componentProps,
-        fieldName: column.prop,
-        label: column.label,
-      }
-    })
+    return result
+  })
+}
+
+export const useGridTable = (options: OptionsType) => {
+  const { title, titleHelp, formConfig = {}, gridConfig = {}, fetchDataApi, formatFormValues } = options
+
+  const formOptions: VbenFormProps = reactive({
+    ...defaultFormConfig,
+    ...formConfig,
+  })
+
+  const GridApi = ref()
+
+  const gridOptions: VxeTableGridOptions = {
+    proxyConfig: {
+      seq: true,
+      ajax: {
+        query: async ({ page }, formValues) => {
+          // 查询前格式化查询条件
+          formValues = formatFormValues?.(formValues) ?? formValues
+
+          return await fetchDataApi({
+            pageNo: page.currentPage,
+            pageSize: page.pageSize,
+            ...formValues,
+          })
+        },
+        querySuccess: ({ response: { tableConfig } }) => {
+          const formSchema = getSearchColumns(formConfig.schema, tableConfig)
+          const gripColumns = getTableColumns(gridConfig.columns, tableConfig)
+          GridApi.value.grid.loadColumn(gripColumns)
+          if (formSchema?.length) {
+            GridApi.value.formApi.setState({ schema: formSchema })
+          } else {
+            GridApi.value.setGridOptions({ toolbarConfig: { search: false }, formOptions: null })
+            GridApi.value.toggleSearchForm(false)
+          }
+        },
+      },
+    },
+    ...defaultGridConfig,
+    ...gridConfig,
+  }
+
+  const gridEvents: VxeGridListeners = {
+    // 列宽拖动发生变化时
+    resizableChange: (params) => {
+      console.log(params)
+    },
+    pageChange: ({ currentPage, pageSize }) => {
+      console.log({ currentPage, pageSize })
+    },
   }
 
   const GridTable = defineComponent(
     (props: VxeGridProps, { attrs, slots }) => {
-      const gridOptions: VxeTableGridOptions = {
-        columns,
-        exportConfig: {},
-        height: 'auto',
-        keepSource: true,
-        pagerConfig: {},
-        proxyConfig: {
-          seq: true,
-          ajax: {
-            query: async ({ page, $grid }, formValues) => {
-              // 查询前格式化查询条件
-              formValues = formatFormValues?.(formValues) ?? formValues
-
-              const data = await fetchDataApi({
-                pageNo: page.currentPage,
-                pageSize: page.pageSize,
-                ...formValues,
-              })
-
-              const { tableConfig } = data
-              if (tableConfig) {
-                $grid.loadColumn(getTableColumns(columns, tableConfig.tableColumns)!)
-              }
-              return data
-            },
-            querySuccess: ({ response: { tableConfig } }) => {
-              if (tableConfig) {
-                const { formApi } = gridApi
-                formApi.setState({ schema: getSearchColumns(tableConfig.searchColumns) })
-              }
-            },
-          },
-        },
-        toolbarConfig: {
-          custom: true,
-          export: true,
-          refresh: true,
-          resizable: true,
-          search: true,
-          zoom: true,
-        },
-        rowConfig: {
-          isHover: true,
-        },
-        checkboxConfig: {
-          highlight: true,
-          labelField: 'name',
-        },
-      }
-
-      const gridEvents: VxeGridListeners = {
-        // 列宽拖动发生变化时
-        resizableChange: (params) => {
-          console.log(params)
-        },
-        pageChange: ({ currentPage, pageSize }) => {
-          console.log({ currentPage, pageSize })
-        },
-      }
-
       const [Grid, gridApi] = useVbenVxeGrid({
         tableTitle: title,
         tableTitleHelp: titleHelp,
@@ -149,6 +201,7 @@ export const useGridTable = (options: optionsType) => {
         gridEvents,
       })
 
+      GridApi.value = gridApi
       return () => h(Grid, { ...props, ...attrs }, slots)
     },
     {
@@ -157,5 +210,5 @@ export const useGridTable = (options: optionsType) => {
     },
   )
 
-  return GridTable
+  return [GridTable, GridApi]
 }

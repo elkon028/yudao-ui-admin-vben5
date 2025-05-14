@@ -39,23 +39,25 @@ const handleNodeClick = async (row: { [key: string]: any }) => {
 </script>
 
 <template>
-  <ElCard v-loading="loading">
-    <ElInput v-model="searchValue" class="mb-[20px]" clearable placeholder="请输入部门名称">
-      <template #prefix>
-        <Icon icon="ep:search" />
-      </template>
-    </ElInput>
-    <template v-if="deptList">
-      <ElTree
-        ref="treeRef"
-        :data="deptList"
-        :expand-on-click-node="false"
-        :filter-node-method="filterNode"
-        :props="treeDefaultProps"
-        default-expand-all
-        highlight-current
-        node-key="id"
-        @node-click="handleNodeClick" />
-    </template>
+  <ElCard v-loading="loading" class="h-full" body-class="h-full">
+    <div class="flex h-full flex-col">
+      <ElInput v-model="searchValue" class="mb-[20px]" clearable placeholder="请输入部门名称">
+        <template #prefix>
+          <Icon icon="ep:search" />
+        </template>
+      </ElInput>
+      <ElScrollbar class="flex-1">
+        <ElTree
+          ref="treeRef"
+          :data="deptList"
+          :expand-on-click-node="false"
+          :filter-node-method="filterNode"
+          :props="treeDefaultProps"
+          default-expand-all
+          highlight-current
+          node-key="id"
+          @node-click="handleNodeClick" />
+      </ElScrollbar>
+    </div>
   </ElCard>
 </template>

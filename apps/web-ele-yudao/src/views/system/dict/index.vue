@@ -1,11 +1,9 @@
 <script lang="ts" setup>
-import type { VxeTableGridOptions } from '#/adapter/vxe-table'
-
 import { DictApi } from '#/api'
 import { useGridTable } from '#/hooks/useGridTable'
 import { DICT_TYPE } from '#/utils/dict'
 
-const columns: VxeTableGridOptions['columns'] = [
+const columns = [
   { title: '序号', type: 'seq', width: 50 },
   { field: 'name', title: '名称', align: 'left' },
   { field: 'type', title: '字典类型' },
@@ -22,14 +20,14 @@ const columns: VxeTableGridOptions['columns'] = [
   },
 ]
 
-const GridTable = useGridTable({
+const [GridTable] = useGridTable({
   title: '字典列表',
-  columns,
-  formProps: {
+  formConfig: {
     fieldMappingTime: [['createTime', ['startTime', 'endTime'], 'YYYY-MM-DD 00:00:00']],
   },
+  gridConfig: { columns },
   fetchDataApi: DictApi.getDictTypePage,
-  formatFormValues: (formValues: any) => {
+  formatFormValues: (formValues: Recordable) => {
     formValues.createTime = [formValues.startTime, formValues.endTime]
     delete formValues.startTime
     delete formValues.endTime

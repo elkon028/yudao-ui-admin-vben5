@@ -20,6 +20,7 @@ export default defineConfig(async () => {
             filepath: './.eslintrc-auto-import.json',
             globalsPropValue: true,
           },
+          dirs: ['src/hooks'],
           imports: ['vue', 'vue-router', 'vue-i18n', '@vueuse/head', '@vueuse/core'],
           resolvers: [ElementPlusResolver()],
           vueTemplate: true,
