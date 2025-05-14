@@ -1,5 +1,5 @@
 @use './dark.css';
-@use './element.scss';
+@use './element';
 
 #app {
   /** fix: vben flex layout css bug **/
