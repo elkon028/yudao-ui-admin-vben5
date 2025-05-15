@@ -68,6 +68,6 @@ export const updateUserStatus = (id: number, status: number) => {
 }
 
 // 获取用户精简信息列表
-export const getSimpleUserList = (): Promise<UserVO[]> => {
-  return requestClient.get('/system/user/simple-list')
+export const getSimpleUserList = (ids?: string): Promise<UserVO[]> => {
+  return requestClient.get('/system/user/simple-list', { params: { ids } })
 }

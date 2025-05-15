@@ -5,8 +5,10 @@ import { DeptApi } from '#/api'
 import { arrayToTree, treeDefaultProps } from '#/utils/array'
 
 defineOptions({ name: 'SystemUserDeptTree' })
-
 const emits = defineEmits(['nodeClick'])
+
+const modelValue = defineModel({ type: Number })
+
 const loading = ref(false)
 const searchValue = ref('')
 const deptList = ref<Recordable[]>() // 树形结构
@@ -39,16 +41,17 @@ const handleNodeClick = async (row: { [key: string]: any }) => {
 </script>
 
 <template>
-  <ElCard v-loading="loading" class="h-full" body-class="h-full">
+  <el-card v-loading="loading" class="h-full" body-class="h-full">
     <div class="flex h-full flex-col">
-      <ElInput v-model="searchValue" class="mb-[20px]" clearable placeholder="请输入部门名称">
+      <el-input v-model="searchValue" class="mb-[20px]" clearable placeholder="请输入部门名称">
         <template #prefix>
           <Icon icon="ep:search" />
         </template>
-      </ElInput>
-      <ElScrollbar class="flex-1">
+      </el-input>
+      <el-scrollbar class="flex-1">
         <ElTree
           ref="treeRef"
+          :current-node-key="modelValue"
           :data="deptList"
           :expand-on-click-node="false"
           :filter-node-method="filterNode"
@@ -57,7 +60,7 @@ const handleNodeClick = async (row: { [key: string]: any }) => {
           highlight-current
           node-key="id"
           @node-click="handleNodeClick" />
-      </ElScrollbar>
+      </el-scrollbar>
     </div>
-  </ElCard>
+  </el-card>
 </template>

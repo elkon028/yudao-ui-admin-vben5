@@ -22,6 +22,15 @@ const routes: RouteRecordRaw[] = [
         },
       },
       {
+        name: 'SystemDept',
+        path: 'dept',
+        component: () => import('#/views/system/dept/index.vue'),
+        meta: {
+          icon: 'carbon:identification',
+          title: $t('menu.system.dept'),
+        },
+      },
+      {
         name: 'SystemDict',
         path: 'dict',
         component: () => import('#/views/system/dict/index.vue'),

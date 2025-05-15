@@ -3,9 +3,8 @@
  */
 import { useDictStore } from '#/store'
 
-const dictStore = useDictStore()
-
 export const getDictOptions = (dictType: string) => {
+  const dictStore = useDictStore()
   return dictStore.getDictByType(dictType) || []
 }
 

@@ -1,0 +1,98 @@
+import type { ProcessDefinitionVO } from '#/api/bpm/model'
+import type { CandidateStrategy, NodeType } from '#/utils/SimpleProcessDesignerV2'
+
+import { requestClient } from '#/api/request'
+
+export type Task = {
+  id: string
+  name: string
+}
+
+export type ProcessInstanceVO = {
+  id: number
+  name: string
+  processDefinitionId: string
+  category: string
+  result: number
+  tasks: Task[]
+  fields: string[]
+  status: number
+  remark: string
+  businessKey: string
+  createTime: string
+  endTime: string
+  processDefinition?: ProcessDefinitionVO
+}
+
+// 用户信息
+export type User = {
+  id: number
+  nickname: string
+  avatar: string
+}
+
+// 审批任务信息
+export type ApprovalTaskInfo = {
+  id: number
+  ownerUser: User
+  assigneeUser: User
+  status: number
+  reason: string
+  signPicUrl: string
+}
+
+// 审批节点信息
+export type ApprovalNodeInfo = {
+  id: number
+  name: string
+  nodeType: NodeType
+  candidateStrategy?: CandidateStrategy
+  status: number
+  startTime?: Date
+  endTime?: Date
+  candidateUsers?: User[]
+  tasks: ApprovalTaskInfo[]
+}
+
+export const getProcessInstanceMyPage = async (params: any) => {
+  return await requestClient.get('/bpm/process-instance/my-page', { params })
+}
+
+export const getProcessInstanceManagerPage = async (params: any) => {
+  return await requestClient.get('/bpm/process-instance/manager-page', { params })
+}
+
+export const createProcessInstance = async (data: any) => {
+  return await requestClient.post('/bpm/process-instance/create', data)
+}
+
+export const cancelProcessInstanceByStartUser = async (id: number, reason: string) => {
+  return await requestClient.delete('/bpm/process-instance/cancel-by-start-user', { params: { id, reason } })
+}
+
+export const cancelProcessInstanceByAdmin = async (id: number, reason: string) => {
+  return await requestClient.delete('/bpm/process-instance/cancel-by-admin', { params: { id, reason } })
+}
+
+export const getProcessInstance = async (id: string) => {
+  return await requestClient.get(`/bpm/process-instance/get?id=${id}`)
+}
+
+export const getProcessInstanceCopyPage = async (params: any) => {
+  return await requestClient.get('/bpm/process-instance/copy/page', { params })
+}
+
+// 获取审批详情
+export const getApprovalDetail = async (params: any) => {
+  return await requestClient.get('bpm/process-instance/get-approval-detail', { params })
+}
+
+// 获取表单字段权限
+export const getFormFieldsPermission = async (params: any) => {
+  return await requestClient.get('/bpm/process-instance/get-form-fields-permission', { params })
+}
+
+// 获取流程实例的 BPMN 模型视图
+export const getProcessInstanceBpmnModelView = async (id: string) => {
+  return await requestClient.get(`/bpm/process-instance/get-bpmn-model-view?id=${id}`)
+}

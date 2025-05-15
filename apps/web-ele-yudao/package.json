@@ -19,6 +19,7 @@
     "#/*": "./src/*"
   },
   "dependencies": {
+    "@microsoft/fetch-event-source": "^2.0.1",
     "@vben/access": "workspace:*",
     "@vben/common-ui": "workspace:*",
     "@vben/constants": "workspace:*",

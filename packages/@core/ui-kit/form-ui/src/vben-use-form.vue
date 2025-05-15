@@ -74,9 +74,12 @@ onMounted(async () => {
     () => form.values,
     async (newVal) => {
       if (forward.value.handleValuesChange) {
-        const fields = state.value.schema?.map((item) => {
-          return item.fieldName;
-        });
+        // const fields = state.value.schema?.map((item) => {
+        //   return item.fieldName;
+        // });
+
+        // setFieldValue 不会触发表单值变化，所以这里应从 values 中获取字段名
+        const fields = Object.keys(newVal);
 
         if (fields && fields.length > 0) {
           const changedFields: string[] = [];

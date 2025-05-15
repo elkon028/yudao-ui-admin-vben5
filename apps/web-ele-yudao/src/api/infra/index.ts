@@ -1,2 +1,5 @@
+export * as ApiAccessLogApi from './apiAccessLog'
+export * as ApiErrorLogApi from './apiErrorLog'
 export * as CodegenApi from './codegen'
+export * as ConfigApi from './config'
 export * as DataSourceConfigApi from './dataSourceConfig'

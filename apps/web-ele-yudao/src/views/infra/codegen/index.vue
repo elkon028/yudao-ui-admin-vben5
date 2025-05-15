@@ -23,7 +23,7 @@ const formSchema = [
 
 const columns = [
   { title: '序号', type: 'seq', width: 50 },
-  { title: '数据源', align: 'left', slots: { default: 'dataSource' } },
+  { title: '数据源', field: 'dataSource', align: 'left', slots: { default: 'dataSource' } },
   { field: 'tableName', title: '表名称' },
   { field: 'tableComment', title: '表描述' },
   { field: 'className', title: '实体' },
@@ -62,7 +62,7 @@ onMounted(async () => {
         {{ dataSource.find((config) => config.id === row.dataSourceConfigId)?.name }}
       </template>
       <template #action>
-        <ElButton link type="primary">编辑</ElButton>
+        <el-button link type="primary">编辑</el-button>
       </template>
     </GridTable>
   </PageLayout>

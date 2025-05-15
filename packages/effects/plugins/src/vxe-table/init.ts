@@ -9,7 +9,7 @@ import { useVbenForm } from '@vben-core/form-ui';
 import {
   VxeButton,
   VxeCheckbox,
-
+  VxeDrawer,
   // VxeFormGather,
   // VxeForm,
   // VxeFormItem,
@@ -24,7 +24,7 @@ import {
   // VxeOptgroup,
   // VxeOption,
   // VxePulldown,
-  // VxeRadio,
+  VxeRadio,
   // VxeRadioButton,
   VxeRadioGroup,
   VxeSelect,
@@ -83,12 +83,13 @@ export function initVxeTable() {
   // VxeUI.component(VxeList);
   VxeUI.component(VxeLoading);
   VxeUI.component(VxeModal);
+  VxeUI.component(VxeDrawer);
   VxeUI.component(VxeNumberInput);
   // VxeUI.component(VxeOptgroup);
   // VxeUI.component(VxeOption);
   VxeUI.component(VxePager);
   // VxeUI.component(VxePulldown);
-  // VxeUI.component(VxeRadio);
+  VxeUI.component(VxeRadio);
   // VxeUI.component(VxeRadioButton);
   VxeUI.component(VxeRadioGroup);
   VxeUI.component(VxeSelect);
