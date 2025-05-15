@@ -1,25 +1,25 @@
 import { requestClient } from '#/api/request'
 
 export interface SmsLogVO {
-  id: number | null
-  channelId: number | null
+  id: null | number
+  channelId: null | number
   channelCode: string
-  templateId: number | null
+  templateId: null | number
   templateCode: string
-  templateType: number | null
+  templateType: null | number
   templateContent: string
   templateParams: Map<string, object> | null
   apiTemplateId: string
   mobile: string
-  userId: number | null
-  userType: number | null
-  sendStatus: number | null
+  userId: null | number
+  userType: null | number
+  sendStatus: null | number
   sendTime: Date | null
   apiSendCode: string
   apiSendMsg: string
   apiRequestId: string
   apiSerialNo: string
-  receiveStatus: number | null
+  receiveStatus: null | number
   receiveTime: Date | null
   apiReceiveCode: string
   apiReceiveMsg: string

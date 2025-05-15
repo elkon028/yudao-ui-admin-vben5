@@ -19,7 +19,7 @@ export const getTenantPackagePage = (params: PageParam) => {
 
 // 获得租户
 export const getTenantPackage = (id: number) => {
-  return requestClient.get({ url: '/system/tenant-package/get?id=' + id })
+  return requestClient.get({ url: `/system/tenant-package/get?id=${id}` })
 }
 
 // 新增租户套餐
@@ -34,7 +34,7 @@ export const updateTenantPackage = (data: TenantPackageVO) => {
 
 // 删除租户套餐
 export const deleteTenantPackage = (id: number) => {
-  return requestClient.delete({ url: '/system/tenant-package/delete?id=' + id })
+  return requestClient.delete({ url: `/system/tenant-package/delete?id=${id}` })
 }
 // 获取租户套餐精简信息列表
 export const getTenantPackageList = () => {

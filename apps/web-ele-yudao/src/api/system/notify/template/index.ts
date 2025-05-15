@@ -13,9 +13,9 @@ export interface NotifyTemplateVO {
 }
 
 export interface NotifySendReqVO {
-  userId: number | null
+  userId: null | number
   templateCode: string
-  templateParams: Map<String, Object>
+  templateParams: Map<string, object>
 }
 
 // 查询站内信模板列表
@@ -25,7 +25,7 @@ export const getNotifyTemplatePage = async (params: PageParam) => {
 
 // 查询站内信模板详情
 export const getNotifyTemplate = async (id: number) => {
-  return await requestClient.get({ url: '/system/notify-template/get?id=' + id })
+  return await requestClient.get({ url: `/system/notify-template/get?id=${id}` })
 }
 
 // 新增站内信模板
@@ -40,7 +40,7 @@ export const updateNotifyTemplate = async (data: NotifyTemplateVO) => {
 
 // 删除站内信模板
 export const deleteNotifyTemplate = async (id: number) => {
-  return await requestClient.delete({ url: '/system/notify-template/delete?id=' + id })
+  return await requestClient.delete({ url: `/system/notify-template/delete?id=${id}` })
 }
 
 // 发送站内信

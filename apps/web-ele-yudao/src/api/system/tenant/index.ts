@@ -38,7 +38,7 @@ export const getTenantPage = (params: TenantPageReqVO) => {
 
 // 查询租户详情
 export const getTenant = (id: number) => {
-  return requestClient.get({ url: '/system/tenant/get?id=' + id })
+  return requestClient.get({ url: `/system/tenant/get?id=${id}` })
 }
 
 // 新增租户
@@ -53,7 +53,7 @@ export const updateTenant = (data: TenantVO) => {
 
 // 删除租户
 export const deleteTenant = (id: number) => {
-  return requestClient.delete({ url: '/system/tenant/delete?id=' + id })
+  return requestClient.delete({ url: `/system/tenant/delete?id=${id}` })
 }
 
 // 导出租户
