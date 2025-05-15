@@ -28,10 +28,10 @@ export interface SmsLogVO {
 
 // 查询短信日志列表
 export const getSmsLogPage = (params: PageParam) => {
-  return requestClient.get({ url: '/system/sms-log/page', params })
+  return requestClient.get('/system/sms-log/page', { params })
 }
 
 // 导出短信日志
-export const exportSmsLog = (params) => {
-  return requestClient.download({ url: '/system/sms-log/export-excel', params })
+export const exportSmsLog = (params: any) => {
+  return requestClient.download('/system/sms-log/export-excel', { params })
 }

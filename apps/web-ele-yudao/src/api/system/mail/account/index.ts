@@ -13,30 +13,30 @@ export interface MailAccountVO {
 
 // 查询邮箱账号列表
 export const getMailAccountPage = async (params: PageParam) => {
-  return await requestClient.get({ url: '/system/mail-account/page', params })
+  return await requestClient.get('/system/mail-account/page', { params })
 }
 
 // 查询邮箱账号详情
 export const getMailAccount = async (id: number) => {
-  return await requestClient.get({ url: `/system/mail-account/get?id=${id}` })
+  return await requestClient.get(`/system/mail-account/get?id=${id}`)
 }
 
 // 新增邮箱账号
 export const createMailAccount = async (data: MailAccountVO) => {
-  return await requestClient.post({ url: '/system/mail-account/create', data })
+  return await requestClient.post('/system/mail-account/create', data)
 }
 
 // 修改邮箱账号
 export const updateMailAccount = async (data: MailAccountVO) => {
-  return await requestClient.put({ url: '/system/mail-account/update', data })
+  return await requestClient.put('/system/mail-account/update', data)
 }
 
 // 删除邮箱账号
 export const deleteMailAccount = async (id: number) => {
-  return await requestClient.delete({ url: `/system/mail-account/delete?id=${id}` })
+  return await requestClient.delete(`/system/mail-account/delete?id=${id}`)
 }
 
 // 获得邮箱账号精简列表
 export const getSimpleMailAccountList = async () => {
-  return requestClient.get({ url: '/system/mail-account/simple-list' })
+  return requestClient.get('/system/mail-account/simple-list')
 }

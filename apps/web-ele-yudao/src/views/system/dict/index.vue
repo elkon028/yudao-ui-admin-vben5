@@ -5,8 +5,8 @@ import { DICT_TYPE } from '#/utils/dict'
 
 const columns = [
   { title: '序号', type: 'seq', width: 50 },
-  { field: 'id', align: 'center' },
-  { field: 'status', title: '状态', align: 'center', slots: { default: 'status' } },
+  { title: '字典编号', field: 'id', align: 'center' },
+  { title: '状态', field: 'status', align: 'center', slots: { default: 'status' } },
   {
     field: 'action',
     fixed: 'right',

@@ -26,12 +26,12 @@ const formSchema = [
 ]
 
 const columns = [
-  { field: 'id', title: '部门编号', align: 'center' },
+  { title: '部门编号', field: 'id', align: 'center' },
   { title: '部门名称', field: 'name', treeNode: true },
   { title: '负责人', field: 'leaderUser' },
   { title: '排序值', field: 'sort', align: 'center' },
   { title: '状态', field: 'status', align: 'center', slots: { default: 'status' } },
-  { field: 'createTime', title: '创建时间', formatter: 'formatDateTime' },
+  { title: '创建时间', field: 'createTime', formatter: 'formatDateTime' },
   {
     title: '操作',
     field: 'action',
@@ -41,15 +41,9 @@ const columns = [
   },
 ]
 
-const formValues = ref<Recordable>({})
 const [GridTable, GridApi] = useGridTable({
   title: '部门列表',
-  formConfig: {
-    schema: formSchema,
-    handleValuesChange(values: Recordable) {
-      formValues.value = values
-    },
-  },
+  formConfig: { schema: formSchema },
   gridConfig: {
     columns,
     treeConfig: {
@@ -101,25 +95,12 @@ const handleCommand = async (command: string, row: Recordable) => {
           @change="handleCommand('switchStatus', row)" />
       </template>
       <template #action="{ row }">
-        <el-button type="primary" link v-access:code="['system:user:update']"> <Icon icon="ep:edit" />修改 </el-button>
-        <el-dropdown
-          @command="(command) => handleCommand(command, row)"
-          v-access:code="['system:user:delete', 'system:user:update-password', 'system:permission:assign-user-role']">
-          <el-button type="primary" link><Icon icon="ep:d-arrow-right" /> 更多</el-button>
-          <template #dropdown>
-            <el-dropdown-menu>
-              <el-dropdown-item command="delete" v-if="hasAccessByCodes(['system:user:delete'])">
-                <Icon icon="ep:delete" />删除
-              </el-dropdown-item>
-              <el-dropdown-item command="resetPassword" v-if="hasAccessByCodes(['system:user:update-password'])">
-                <Icon icon="ep:key" />重置密码
-              </el-dropdown-item>
-              <el-dropdown-item command="assignRole" v-if="hasAccessByCodes(['system:permission:assign-user-role'])">
-                <Icon icon="ep:circle-check" />分配角色
-              </el-dropdown-item>
-            </el-dropdown-menu>
-          </template>
-        </el-dropdown>
+        <el-button type="primary" link v-access:code="['system:dept:update']" @click="handleCommand('update', row)">
+          <Icon icon="ep:edit" />修改
+        </el-button>
+        <el-button type="danger" link v-access:code="['system:dept:delete']" @click="handleCommand('delete', row)">
+          <Icon icon="ep:delete" />删除
+        </el-button>
       </template>
     </GridTable>
   </PageLayout>

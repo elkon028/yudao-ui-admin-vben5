@@ -14,11 +14,11 @@ export interface SocialUserVO {
 }
 
 // 查询社交用户列表
-export const getSocialUserPage = async (params) => {
-  return await requestClient.get({ url: `/system/social-user/page`, params })
+export const getSocialUserPage = async (params: any) => {
+  return await requestClient.get(`/system/social-user/page`, { params })
 }
 
 // 查询社交用户详情
 export const getSocialUser = async (id: number) => {
-  return await requestClient.get({ url: `/system/social-user/get?id=${id}` })
+  return await requestClient.get(`/system/social-user/get?id=${id}`)
 }

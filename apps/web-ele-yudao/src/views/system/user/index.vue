@@ -98,7 +98,8 @@ const handleCommand = async (command: string, row: Recordable) => {
           </template>
           <template #action="{ row }">
             <el-button type="primary" link v-access:code="['system:user:update']">
-              <Icon icon="ep:edit" />修改
+              <Icon icon="ep:edit" />
+              <span>修改</span>
             </el-button>
             <el-dropdown
               @command="(command) => handleCommand(command, row)"
@@ -107,19 +108,25 @@ const handleCommand = async (command: string, row: Recordable) => {
                 'system:user:update-password',
                 'system:permission:assign-user-role',
               ]">
-              <el-button type="primary" link><Icon icon="ep:d-arrow-right" /> 更多</el-button>
+              <el-button type="primary" link>
+                <Icon icon="ep:d-arrow-right" />
+                <span>更多</span>
+              </el-button>
               <template #dropdown>
                 <el-dropdown-menu>
                   <el-dropdown-item command="delete" v-if="hasAccessByCodes(['system:user:delete'])">
-                    <Icon icon="ep:delete" />删除
+                    <Icon icon="ep:delete" />
+                    <span>删除</span>
                   </el-dropdown-item>
                   <el-dropdown-item command="resetPassword" v-if="hasAccessByCodes(['system:user:update-password'])">
-                    <Icon icon="ep:key" />重置密码
+                    <Icon icon="ep:key" />
+                    <span>重置密码</span>
                   </el-dropdown-item>
                   <el-dropdown-item
                     command="assignRole"
                     v-if="hasAccessByCodes(['system:permission:assign-user-role'])">
-                    <Icon icon="ep:circle-check" />分配角色
+                    <Icon icon="ep:circle-check" />
+                    <span>分配角色</span>
                   </el-dropdown-item>
                 </el-dropdown-menu>
               </template>

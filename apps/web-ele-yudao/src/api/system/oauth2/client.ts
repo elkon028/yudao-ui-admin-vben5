@@ -23,25 +23,25 @@ export interface OAuth2ClientVO {
 
 // 查询 OAuth2 客户端的列表
 export const getOAuth2ClientPage = (params: PageParam) => {
-  return requestClient.get({ url: '/system/oauth2-client/page', params })
+  return requestClient.get('/system/oauth2-client/page', { params })
 }
 
 // 查询 OAuth2 客户端的详情
 export const getOAuth2Client = (id: number) => {
-  return requestClient.get({ url: `/system/oauth2-client/get?id=${id}` })
+  return requestClient.get(`/system/oauth2-client/get?id=${id}`)
 }
 
 // 新增 OAuth2 客户端
 export const createOAuth2Client = (data: OAuth2ClientVO) => {
-  return requestClient.post({ url: '/system/oauth2-client/create', data })
+  return requestClient.post('/system/oauth2-client/create', data)
 }
 
 // 修改 OAuth2 客户端
 export const updateOAuth2Client = (data: OAuth2ClientVO) => {
-  return requestClient.put({ url: '/system/oauth2-client/update', data })
+  return requestClient.put('/system/oauth2-client/update', data)
 }
 
 // 删除 OAuth2
 export const deleteOAuth2Client = (id: number) => {
-  return requestClient.delete({ url: `/system/oauth2-client/delete?id=${id}` })
+  return requestClient.delete(`/system/oauth2-client/delete?id=${id}`)
 }

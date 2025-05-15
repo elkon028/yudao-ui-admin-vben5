@@ -1,12 +1,13 @@
 <script lang="tsx">
 import type { PropType } from 'vue'
 
+import type { DictDataType } from '#/utils'
+
 import { defineComponent } from 'vue'
 
 import { ElTag } from 'element-plus'
 
-import { isValidColor } from '#/utils'
-import { getDictOptions } from '#/utils/dict'
+import { getDictOptions, isBoolean, isNumber, isString, isValidColor } from '#/utils'
 
 export default defineComponent({
   name: 'DictTag',
@@ -31,42 +32,61 @@ export default defineComponent({
     },
   },
   setup: (props) => {
-    const dictData = ref<DictVO.Data>()
-    const getDictData = () => {
-      let dictOptions: DictVO.Data[] = []
-      dictOptions = getDictOptions(props.type)
-      if (dictOptions && dictOptions.length === 0) return
-
-      dictOptions.forEach((dict: DictVO.Data) => {
-        if (dict.value === props.value.toString()) {
-          if (`${dict.colorType}` === 'primary') dict.colorType = 'processing'
-          else if (`${dict.colorType}` === 'danger') dict.colorType = 'error'
-          else if (`${dict.colorType}` === 'info') dict.colorType = 'default'
-
-          dictData.value = dict
-        }
-      })
-    }
+    const valueArr: any = computed(() => {
+      // 1. 是 Number 类型和 Boolean 类型的情况
+      if (isNumber(props.value) || isBoolean(props.value)) {
+        return [String(props.value)]
+      }
+      // 2. 是字符串（进一步判断是否有包含分隔符号 -> props.sepSymbol ）
+      else if (isString(props.value)) {
+        return props.value.split(props.separator)
+      }
+      // 3. 数组
+      else if (Array.isArray(props.value)) {
+        return props.value.map(String)
+      }
+      return []
+    })
 
     const rederDictTag = () => {
-      if (!props.type) return null
-
+      if (!props.type) {
+        return null
+      }
       // 解决自定义字典标签值为零时标签不渲染的问题
-      if (props.value === undefined || props.value === null) return null
+      if (props.value === undefined || props.value === null || props.value === '') {
+        return null
+      }
 
-      getDictData()
+      const dictOptions = getDictOptions(props.type)
 
-      if (dictData.value === undefined) return null
-
-      // 添加标签的文字颜色为白色，解决自定义背景颜色时标签文字看不清的问题 && isHexColor(dictData.value?.cssClass)
       return (
-        <ElTag
-          color={
-            dictData.value?.colorType ??
-            (dictData.value?.cssClass && isValidColor(dictData.value?.cssClass) ? dictData.value?.cssClass : '')
-          }>
-          {dictData.value?.label || ''}
-        </ElTag>
+        <div
+          class="dict-tag"
+          style={{
+            display: 'inline-flex',
+            gap: props.gutter,
+            justifyContent: 'center',
+            alignItems: 'center',
+          }}>
+          {dictOptions.map((dict: DictDataType) => {
+            if (valueArr.value.includes(dict.value)) {
+              if (['default', 'primary'].includes(`${dict.colorType}`)) {
+                dict.colorType = ''
+              }
+              return (
+                // 添加标签的文字颜色为白色，解决自定义背景颜色时标签文字看不清的问题
+                <ElTag
+                  color={dict?.cssClass && isValidColor(dict?.cssClass) ? dict?.cssClass : ''}
+                  disableTransitions={true}
+                  style={dict?.cssClass ? 'color: #fff' : ''}
+                  type={dict?.colorType || undefined}>
+                  {dict?.label}
+                </ElTag>
+              )
+            }
+            return ''
+          })}
+        </div>
       )
     }
     return () => rederDictTag()

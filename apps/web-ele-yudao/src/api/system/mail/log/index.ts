@@ -21,10 +21,10 @@ export interface MailLogVO {
 
 // 查询邮件日志列表
 export const getMailLogPage = async (params: PageParam) => {
-  return await requestClient.get({ url: '/system/mail-log/page', params })
+  return await requestClient.get('/system/mail-log/page', { params })
 }
 
 // 查询邮件日志详情
 export const getMailLog = async (id: number) => {
-  return await requestClient.get({ url: `/system/mail-log/get?id=${id}` })
+  return await requestClient.get(`/system/mail-log/get?id=${id}`)
 }

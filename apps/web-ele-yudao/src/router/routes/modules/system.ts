@@ -13,6 +13,34 @@ const routes: RouteRecordRaw[] = [
     path: '/system',
     children: [
       {
+        name: 'SystemTenant',
+        path: 'tenant',
+        meta: {
+          icon: 'carbon:stay-inside',
+          title: $t('menu.system.tenant.title'),
+        },
+        children: [
+          {
+            name: 'SystemTenantList',
+            path: 'list',
+            component: () => import('#/views/system/tenant/index.vue'),
+            meta: {
+              icon: 'carbon:license-third-party',
+              title: $t('menu.system.tenant.list'),
+            },
+          },
+          {
+            name: 'SystemTenantPackage',
+            path: 'package',
+            component: () => import('#/views/system/tenantPackage/index.vue'),
+            meta: {
+              icon: 'carbon:money',
+              title: $t('menu.system.tenant.package'),
+            },
+          },
+        ],
+      },
+      {
         name: 'SystemUser',
         path: 'user',
         component: () => import('#/views/system/user/index.vue'),
@@ -22,12 +50,30 @@ const routes: RouteRecordRaw[] = [
         },
       },
       {
+        name: 'SystemRole',
+        path: 'role',
+        component: () => import('#/views/system/role/index.vue'),
+        meta: {
+          icon: 'carbon:user-certification',
+          title: $t('menu.system.role'),
+        },
+      },
+      {
         name: 'SystemDept',
         path: 'dept',
         component: () => import('#/views/system/dept/index.vue'),
         meta: {
           icon: 'carbon:identification',
           title: $t('menu.system.dept'),
+        },
+      },
+      {
+        name: 'SystemPost',
+        path: 'post',
+        component: () => import('#/views/system/post/index.vue'),
+        meta: {
+          icon: 'carbon:document-horizontal',
+          title: $t('menu.system.post'),
         },
       },
       {

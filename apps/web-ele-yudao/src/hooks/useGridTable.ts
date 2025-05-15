@@ -134,6 +134,8 @@ function getTableColumns(
       slots: local?.slots || item.slots,
       formatter: local?.formatter || item.formatter,
       treeNode: local?.treeNode || item.treeNode,
+      className: local?.className || item.className,
+      cellRender: local?.cellRender || item.cellRender,
       // 优先远程设置
       title: item.title || local?.title,
       field: item.field || local?.field,

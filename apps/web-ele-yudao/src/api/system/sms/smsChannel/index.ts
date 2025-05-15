@@ -14,30 +14,30 @@ export interface SmsChannelVO {
 
 // 查询短信渠道列表
 export const getSmsChannelPage = (params: PageParam) => {
-  return requestClient.get({ url: '/system/sms-channel/page', params })
+  return requestClient.get('/system/sms-channel/page', { params })
 }
 
 // 获得短信渠道精简列表
 export function getSimpleSmsChannelList() {
-  return requestClient.get({ url: '/system/sms-channel/simple-list' })
+  return requestClient.get('/system/sms-channel/simple-list')
 }
 
 // 查询短信渠道详情
 export const getSmsChannel = (id: number) => {
-  return requestClient.get({ url: `/system/sms-channel/get?id=${id}` })
+  return requestClient.get(`/system/sms-channel/get?id=${id}`)
 }
 
 // 新增短信渠道
 export const createSmsChannel = (data: SmsChannelVO) => {
-  return requestClient.post({ url: '/system/sms-channel/create', data })
+  return requestClient.post('/system/sms-channel/create', data)
 }
 
 // 修改短信渠道
 export const updateSmsChannel = (data: SmsChannelVO) => {
-  return requestClient.put({ url: '/system/sms-channel/update', data })
+  return requestClient.put('/system/sms-channel/update', data)
 }
 
 // 删除短信渠道
 export const deleteSmsChannel = (id: number) => {
-  return requestClient.delete({ url: `/system/sms-channel/delete?id=${id}` })
+  return requestClient.delete(`/system/sms-channel/delete?id=${id}`)
 }

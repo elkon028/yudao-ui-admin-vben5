@@ -3,6 +3,20 @@
  */
 import { useDictStore } from '#/store'
 
+/**
+ * 获取 dictType 对应的数据字典数组
+ *
+ * @param dictType 数据类型
+ * @returns {*|Array} 数据字典数组
+ */
+export interface DictDataType {
+  dictType: string
+  label: string
+  value: boolean | number | string
+  colorType: '' | 'danger' | 'info' | 'success' | 'warning'
+  cssClass: string
+}
+
 export const getDictOptions = (dictType: string) => {
   const dictStore = useDictStore()
   return dictStore.getDictByType(dictType) || []

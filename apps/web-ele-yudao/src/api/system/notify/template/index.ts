@@ -20,30 +20,30 @@ export interface NotifySendReqVO {
 
 // 查询站内信模板列表
 export const getNotifyTemplatePage = async (params: PageParam) => {
-  return await requestClient.get({ url: '/system/notify-template/page', params })
+  return await requestClient.get('/system/notify-template/page', { params })
 }
 
 // 查询站内信模板详情
 export const getNotifyTemplate = async (id: number) => {
-  return await requestClient.get({ url: `/system/notify-template/get?id=${id}` })
+  return await requestClient.get(`/system/notify-template/get?id=${id}`)
 }
 
 // 新增站内信模板
 export const createNotifyTemplate = async (data: NotifyTemplateVO) => {
-  return await requestClient.post({ url: '/system/notify-template/create', data })
+  return await requestClient.post('/system/notify-template/create', data)
 }
 
 // 修改站内信模板
 export const updateNotifyTemplate = async (data: NotifyTemplateVO) => {
-  return await requestClient.put({ url: '/system/notify-template/update', data })
+  return await requestClient.put('/system/notify-template/update', data)
 }
 
 // 删除站内信模板
 export const deleteNotifyTemplate = async (id: number) => {
-  return await requestClient.delete({ url: `/system/notify-template/delete?id=${id}` })
+  return await requestClient.delete(`/system/notify-template/delete?id=${id}`)
 }
 
 // 发送站内信
 export const sendNotify = (data: NotifySendReqVO) => {
-  return requestClient.post({ url: '/system/notify-template/send-notify', data })
+  return requestClient.post('/system/notify-template/send-notify', data)
 }

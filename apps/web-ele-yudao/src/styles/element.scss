@@ -14,3 +14,13 @@
     outline: none;
   }
 }
+
+.el-dropdown__list {
+  .el-dropdown-menu {
+    padding: 0;
+
+    .el-dropdown-menu__item {
+      gap: 5px;
+    }
+  }
+}
