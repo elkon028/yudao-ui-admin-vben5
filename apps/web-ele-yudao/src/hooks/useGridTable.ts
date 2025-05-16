@@ -42,7 +42,6 @@ const defaultGridConfig: VxeTableGridOptions = {
   align: 'left',
   height: '100%',
   stripe: true,
-  keepSource: false,
   toolbarConfig: {
     custom: true,
     export: true,

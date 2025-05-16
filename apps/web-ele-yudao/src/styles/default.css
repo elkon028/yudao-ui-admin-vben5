@@ -1,0 +1,7 @@
+:root {
+  --foreground: 240 10% 40%;
+}
+
+[data-theme] {
+  --foreground: 240 10% 40%;
+}

@@ -1,6 +1,12 @@
 <script lang="ts" setup>
+import { useVbenModal } from '@vben/common-ui'
+
 import { TenantApi, TenantPackageApi } from '#/api'
-import { DICT_TYPE, getIntDictOptions } from '#/utils'
+import { DICT_TYPE, downloadFileFromBlob, getIntDictOptions } from '#/utils'
+
+import TenantForm from './TenantForm.vue'
+
+const message = useMessage()
 
 const formSchema = [
   {
@@ -76,7 +82,18 @@ const columns = [
 const [GridTable, GridApi] = useGridTable({
   title: '租户列表',
   formConfig: { schema: formSchema },
-  gridConfig: { columns },
+  gridConfig: {
+    columns,
+    exportConfig: {
+      remote: true,
+      filename: '租户列表',
+      types: ['xlsx'],
+      async exportMethod() {
+        const data = await TenantApi.exportTenant(GridApi.formApi.getValues() as any)
+        downloadFileFromBlob({ source: data, fileName: '租户列表.xlsx' })
+      },
+    },
+  },
   fetchDataApi: TenantApi.getTenantPage,
 })
 
@@ -85,17 +102,35 @@ onMounted(async () => {
   packageList.value = await TenantPackageApi.getTenantPackageList()
 })
 
-const handleCommand = async (command: string, row: Recordable) => {
-  if (command === 'deptSelect') {
-    await GridApi.formApi.resetForm()
-    await GridApi.formApi.setFieldValue('deptId', row.id, false)
-    await GridApi.formApi.submitForm()
+const [FormModal, ModalApi] = useVbenModal({
+  connectedComponent: TenantForm,
+})
+
+const handleCommand = async (command: string, row?: Recordable) => {
+  if (command === 'create') {
+    ModalApi.setData({}).open()
+  } else if (command === 'update') {
+    ModalApi.setData(row).open()
+  } else if (command === 'delete') {
+    try {
+      await message.delConfirm()
+      await TenantApi.deleteTenant(row!.id)
+      GridApi.grid.remove(row)
+      message.success('删除成功')
+    } catch {}
   }
 }
 </script>
 <template>
   <PageLayout>
+    <FormModal @submit="GridApi.query()" />
     <GridTable>
+      <template #toolbar-tools>
+        <el-button type="primary" v-access:code="['system:tenant:create']" @click="handleCommand('create')">
+          <Icon icon="ep:plus" />
+          <span>新增租户</span>
+        </el-button>
+      </template>
       <template #package="{ row }">
         <el-tag v-if="row.packageId === 0" type="danger">系统租户</el-tag>
         <template v-else v-for="item in packageList">
@@ -108,11 +143,18 @@ const handleCommand = async (command: string, row: Recordable) => {
         <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="row.status" />
       </template>
       <template #action="{ row }">
-        <el-button type="primary" link v-access:code="['system:tenant:update']" @click="handleCommand('update', row)">
-          <Icon icon="ep:edit" />修改
+        <el-button link type="primary" v-access:code="['system:tenant:update']" @click="handleCommand('update', row)">
+          <Icon icon="ep:edit" />
+          <span>修改</span>
         </el-button>
-        <el-button type="danger" link v-access:code="['system:tenant:delete']" @click="handleCommand('delete', row)">
-          <Icon icon="ep:delete" />删除
+        <el-button
+          link
+          type="danger"
+          :disabled="row.packageId === 0"
+          v-access:code="['system:tenant:delete']"
+          @click="handleCommand('delete', row)">
+          <Icon icon="ep:delete" />
+          <span>删除</span>
         </el-button>
       </template>
     </GridTable>

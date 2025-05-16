@@ -1,5 +1,14 @@
 import { requestClient } from '#/api/request'
 
+export type DictTypeVO = {
+  id: number | undefined
+  name: string
+  type: string
+  status: number
+  remark: string
+  createTime: Date
+}
+
 // 查询字典（精简)列表
 export const getSimpleDictTypeList = () => {
   return requestClient.get('/system/dict-type/list-all-simple')
@@ -16,12 +25,12 @@ export const getDictType = (id: number) => {
 }
 
 // 新增字典
-export const createDictType = (data: DictVO.Type) => {
+export const createDictType = (data: DictTypeVO) => {
   return requestClient.post('/system/dict-type/create', data)
 }
 
 // 修改字典
-export const updateDictType = (data: DictVO.Type) => {
+export const updateDictType = (data: DictTypeVO) => {
   return requestClient.put('/system/dict-type/update', data)
 }
 

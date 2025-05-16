@@ -32,10 +32,9 @@ export function arrayToTree(
     const id = item.id
     const parentId = item[parentField]
 
-    // item._depth = 1
-    // item._count = 0
-    // item._parent = null
-    // item._path = []
+    item._depth = 1
+    item._count = 0
+    item.isLeaf = true
     item.children = []
 
     // 存储节点映射
@@ -43,8 +42,6 @@ export function arrayToTree(
 
     // 如果没有 parentId，则为根节点
     if (!parentId) {
-      // item._root = item
-      // item._path = [item]
       roots.push(item)
     }
   }
@@ -55,12 +52,9 @@ export function arrayToTree(
     const parent = parentId ? idNodeMap[parentId] : null
 
     if (parent) {
-      // item._root = parent._root
-      // item._depth = parent._depth + 1
-
-      // item._parent = parent
-      // item._path = [...parent._path, item]
-      // parent._count += 1
+      item._depth = parent._depth + 1
+      parent._count += 1
+      parent.isLeaf = false
       parent.children.push(item)
     }
 

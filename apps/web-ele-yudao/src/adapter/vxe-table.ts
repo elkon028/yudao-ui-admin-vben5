@@ -2,16 +2,23 @@ import { h } from 'vue'
 
 import { setupVbenVxeTable, useVbenVxeGrid } from '@vben/plugins/vxe-table'
 
+import VxeUIPluginExportXLSX from '@vxe-ui/plugin-export-xlsx'
 import { ElButton, ElImage } from 'element-plus'
+import ExcelJS from 'exceljs'
 
 import { useVbenForm } from './form'
 
 setupVbenVxeTable({
   configVxeTable: (vxeUI) => {
+    vxeUI.use(VxeUIPluginExportXLSX, {
+      ExcelJS,
+    })
+
     vxeUI.setConfig({
       grid: {
-        align: 'center',
-        border: false,
+        align: 'left',
+        height: '100%',
+        stripe: true,
         columnConfig: {
           resizable: true,
         },

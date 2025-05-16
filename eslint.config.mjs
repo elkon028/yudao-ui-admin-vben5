@@ -308,26 +308,13 @@ export default defineConfig([
   {
     files: ['apps/web-local/**/*', 'apps/web-ele-yudao/**/*'],
     rules: {
+      'no-undef': 'off',
       '@typescript-eslint/ban-ts-comment': 'off',
       '@typescript-eslint/no-dynamic-delete': 'off',
       '@typescript-eslint/no-non-null-assertion': 'off',
       'eslint-comments/no-unlimited-disable': 'off',
       'vue/require-default-prop': 'off',
-      // 'key-spacing': [
-      //   2,
-      //   {
-      //     multiLine: {
-      //       afterColon: true,
-      //       align: 'colon',
-      //       beforeColon: true,
-      //     },
-      //     singleLine: {
-      //       afterColon: true,
-      //       beforeColon: false,
-      //     },
-      //   },
-      // ],
-      'no-undef': 'off',
+      'vue/html-closing-bracket-newline': 'off',
       'perfectionist/sort-classes': 'off',
       'perfectionist/sort-object-types': 'off',
       'regexp/no-obscure-range': 'off',
@@ -335,7 +322,7 @@ export default defineConfig([
       'unicorn/no-array-reduce': 'off',
       'unicorn/no-nested-ternary': 'off', // 嵌套三元表达式
       'unicorn/prefer-spread': 'off',
-      'vue/html-closing-bracket-newline': 'off',
+      'unicorn/prefer-switch': 'off',
       'unicorn/prefer-add-event-listener': 'off',
     },
   },

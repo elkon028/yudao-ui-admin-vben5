@@ -1,6 +1,12 @@
 <script lang="ts" setup>
+import { useVbenModal } from '@vben/common-ui'
+
 import { TenantPackageApi } from '#/api'
 import { DICT_TYPE, getIntDictOptions } from '#/utils'
+
+import TenantPackageForm from './TenantPackageForm.vue'
+
+const message = useMessage()
 
 const formSchema = [
   {
@@ -51,34 +57,54 @@ const [GridTable, GridApi] = useGridTable({
   fetchDataApi: TenantPackageApi.getTenantPackagePage,
 })
 
-const handleCommand = async (command: string, row: Recordable) => {
-  if (command === 'deptSelect') {
-    await GridApi.formApi.resetForm()
-    await GridApi.formApi.setFieldValue('deptId', row.id, false)
-    await GridApi.formApi.submitForm()
+const [FormModal, ModalApi] = useVbenModal({
+  connectedComponent: TenantPackageForm,
+})
+
+const handleCommand = async (command: string, row?: Recordable) => {
+  if (command === 'create') {
+    ModalApi.setData({}).open()
+  } else if (command === 'update') {
+    ModalApi.setData(row).open()
+  } else if (command === 'delete') {
+    try {
+      await message.delConfirm()
+      await TenantPackageApi.deleteTenantPackage(row!.id)
+      GridApi.grid.remove(row)
+      message.success('删除成功')
+    } catch {}
   }
 }
 </script>
 <template>
   <PageLayout>
+    <FormModal @submit="GridApi.query()" />
     <GridTable>
+      <template #toolbar-tools>
+        <el-button type="primary" v-access:code="['system:tenant-package:create']" @click="handleCommand('create')">
+          <Icon icon="ep:plus" />
+          <span>新增套餐</span>
+        </el-button>
+      </template>
       <template #status="{ row }">
         <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="row.status" />
       </template>
       <template #action="{ row }">
         <el-button
-          type="primary"
           link
+          type="primary"
           v-access:code="['system:tenant-package:update']"
           @click="handleCommand('update', row)">
-          <Icon icon="ep:edit" />修改
+          <Icon icon="ep:edit" />
+          <span>修改</span>
         </el-button>
         <el-button
-          type="danger"
           link
+          type="danger"
           v-access:code="['system:tenant-package:delete']"
           @click="handleCommand('delete', row)">
-          <Icon icon="ep:delete" />删除
+          <Icon icon="ep:delete" />
+          <span>删除</span>
         </el-button>
       </template>
     </GridTable>

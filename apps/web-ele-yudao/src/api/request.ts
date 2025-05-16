@@ -17,6 +17,7 @@ import { ElMessage } from 'element-plus'
 import qs from 'qs'
 
 import { useAuthStore } from '#/store'
+import { isObject } from '#/utils'
 
 import { refreshTokenApi } from './core'
 
@@ -74,7 +75,12 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
       successCode: 0,
       codeField: 'code',
       dataField: (responseData) => {
-        if ('tableConfig' in responseData && 'list' in responseData.data && 'total' in responseData.data) {
+        if (
+          isObject(responseData.data) &&
+          'tableConfig' in responseData &&
+          'list' in responseData.data &&
+          'total' in responseData.data
+        ) {
           return {
             list: responseData.data.list,
             total: responseData.data.total,
