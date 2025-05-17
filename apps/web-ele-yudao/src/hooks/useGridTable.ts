@@ -4,9 +4,9 @@ import type { ExtendedVxeGridApi, VxeGridListeners, VxeGridProps, VxeTableGridOp
 import { defineComponent, h } from 'vue'
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table'
-import { getIntDictOptions, isDayjsObject } from '#/utils'
+import { formatDate, getIntDictOptions, isDate, isDayjsObject, mergeWithArrayOverride } from '#/utils'
 
-interface OptionsType {
+interface GridTableProps {
   title?: string
   titleHelp?: string
   formConfig?: Recordable
@@ -60,9 +60,6 @@ const defaultGridConfig: VxeTableGridOptions = {
   customConfig: {
     storage: true,
     mode: 'drawer',
-    checkMethod({ column }) {
-      return !(column.type === 'seq' || column.slots?.default === 'action')
-    },
   },
   exportConfig: {
     types: ['csv'],
@@ -79,14 +76,12 @@ const defaultGridConfig: VxeTableGridOptions = {
 function formatFormValues(formValues: Recordable) {
   Object.entries(formValues).forEach(([key, value]) => {
     if (Array.isArray(value)) {
-      formValues[key] = value.map((item) => {
-        if (isDayjsObject(item)) {
-          return item.format('YYYY-MM-DD 00:00:00')
-        }
-        return item
-      })
-    } else if (isDayjsObject(value)) {
-      formValues[key] = value.format('YYYY-MM-DD 00:00:00')
+      const [startTime, endTime] = value
+      if ((isDate(startTime) && isDate(endTime)) || (isDayjsObject(startTime) && isDayjsObject(endTime))) {
+        formValues[key] = [formatDate(startTime, 'YYYY-MM-DD 00:00:00'), formatDate(endTime, 'YYYY-MM-DD 23:59:59')]
+      }
+    } else if (isDate(value) || isDayjsObject(value)) {
+      formValues[key] = formatDate(value, 'YYYY-MM-DD 00:00:00')
     }
   })
   return formValues
@@ -125,6 +120,12 @@ function getTableColumns(
     if (item.type === 'seq') {
       item.align = 'center'
       item.minWidth = 60
+    }
+
+    if (item.slots?.default === 'action') {
+      item.field = '_action'
+      item.align = item.align || 'center'
+      item.fixed = item.fixed || 'right'
     }
 
     return {
@@ -180,7 +181,6 @@ function getSearchColumns(schemas: VbenFormProps['schema'], tableConfig: Recorda
         result.componentProps.type = 'date'
         result.componentProps.placeholder = '请选择日期'
       }
-      result.componentProps.valueFormat = 'YYYY-MM-DD 00:00:00'
     } else if (result.component === 'Integer' && column.format) {
       result.component = 'Select'
       result.componentProps.options = getIntDictOptions(column.format)
@@ -190,7 +190,7 @@ function getSearchColumns(schemas: VbenFormProps['schema'], tableConfig: Recorda
   })
 }
 
-export const useGridTable = (options: OptionsType): [any, ExtendedVxeGridApi] => {
+export const useGridTable = (options: GridTableProps): [any, ExtendedVxeGridApi] => {
   const {
     title,
     titleHelp,
@@ -204,8 +204,7 @@ export const useGridTable = (options: OptionsType): [any, ExtendedVxeGridApi] =>
   defaultGridConfig.id = fetchDataApi.name
 
   const formOptions: VbenFormProps = reactive({
-    ...defaultFormConfig,
-    ...formConfig,
+    ...mergeWithArrayOverride(defaultFormConfig, formConfig),
   })
 
   const gridOptions: VxeTableGridOptions = {
@@ -245,8 +244,7 @@ export const useGridTable = (options: OptionsType): [any, ExtendedVxeGridApi] =>
         },
       },
     },
-    ...defaultGridConfig,
-    ...gridConfig,
+    ...mergeWithArrayOverride(defaultGridConfig, gridConfig),
   }
 
   const gridEvents: VxeGridListeners = {

@@ -33,10 +33,12 @@ declare module 'vue' {
     ElTag: typeof import('element-plus/es')['ElTag']
     ElTree: typeof import('element-plus/es')['ElTree']
     ElTreeV2: typeof import('element-plus/es')['ElTreeV2']
-    Icon: typeof import('./../components/Icon.ts')['default']
+    Icon: typeof import('./../components/Icon/index.vue')['default']
     PageLayout: typeof import('./../components/PageLayout/index.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
+    SearchForm: typeof import('./../components/SearchForm/index.vue')['default']
+    SearchFormColumn: typeof import('./../components/SearchForm/SearchFormColumn.vue')['default']
     SystemUserDeptTree: typeof import('./../components/SystemUserDeptTree/index.vue')['default']
   }
   export interface ComponentCustomProperties {

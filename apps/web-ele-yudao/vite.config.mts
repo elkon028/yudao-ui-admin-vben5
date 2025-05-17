@@ -27,8 +27,8 @@ export default defineConfig(async () => {
         }),
         Components({
           dts: 'src/types/components.d.ts',
-          extensions: ['vue', 'ts'],
-          include: [/\.vue$/, /\.vue\?vue/, /[^/]+\.ts$/],
+          extensions: ['vue', 'md'],
+          include: [/\.vue$/, /\.vue\?vue/, /[^/]+\.md$/],
           resolvers: [ElementPlusResolver()],
         }),
       ],

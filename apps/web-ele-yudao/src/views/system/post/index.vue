@@ -37,13 +37,7 @@ const columns = [
   { title: '状态', field: 'status', align: 'center', slots: { default: 'status' } },
   { title: '岗位备注', field: 'remark' },
   { title: '创建时间', field: 'createTime', formatter: 'formatDateTime' },
-  {
-    title: '操作',
-    field: 'action',
-    fixed: 'right',
-    align: 'center',
-    slots: { default: 'action' },
-  },
+  { title: '操作', slots: { default: 'action' } },
 ]
 
 const [GridTable, GridApi] = useGridTable({

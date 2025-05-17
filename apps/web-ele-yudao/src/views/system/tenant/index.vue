@@ -70,13 +70,7 @@ const columns = [
   { title: '租户状态', field: 'status', align: 'center', slots: { default: 'status' } },
   { title: '过期时间', field: 'expireTime', formatter: 'formatDateTime' },
   { title: '创建时间', field: 'createTime', formatter: 'formatDateTime' },
-  {
-    title: '操作',
-    field: 'action',
-    fixed: 'right',
-    align: 'center',
-    slots: { default: 'action' },
-  },
+  { title: '操作', slots: { default: 'action' } },
 ]
 
 const [GridTable, GridApi] = useGridTable({
@@ -85,7 +79,7 @@ const [GridTable, GridApi] = useGridTable({
   gridConfig: {
     columns,
     exportConfig: {
-      remote: true,
+      remote: false,
       filename: '租户列表',
       types: ['xlsx'],
       async exportMethod() {
@@ -120,9 +114,25 @@ const handleCommand = async (command: string, row?: Recordable) => {
     } catch {}
   }
 }
+
+const [SearchForm, formValues] = useSearchForm({
+  cols: 3,
+  columns: [
+    { label: '租户名称0', field: 'name1', type: 'Input' },
+    { label: '租户名称1', field: 'name2', type: 'Input' },
+    { label: '租户名称2', field: 'name3', type: 'Input' },
+    { label: '租户名称3', field: 'name4', type: 'Input' },
+    { label: '租户名称4', field: 'name5', type: 'Select', options: getIntDictOptions(DICT_TYPE.COMMON_STATUS) },
+  ],
+  onSubmit: () => {
+    console.log(formValues)
+  },
+})
 </script>
 <template>
   <PageLayout>
+    <SearchForm />
+    {{ formValues }}
     <FormModal @submit="GridApi.query()" />
     <GridTable>
       <template #toolbar-tools>

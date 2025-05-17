@@ -49,14 +49,8 @@ const columns = [
   { title: '邮箱', field: 'email' },
   { title: '手机号', field: 'mobile' },
   { title: '状态', field: 'status', align: 'center', slots: { default: 'status' } },
-  { field: 'createTime', title: '创建时间', formatter: 'formatDateTime' },
-  {
-    title: '操作',
-    field: 'action',
-    fixed: 'right',
-    align: 'center',
-    slots: { default: 'action' },
-  },
+  { title: '创建时间', field: 'createTime', formatter: 'formatDateTime' },
+  { title: '操作', slots: { default: 'action' } },
 ]
 
 const formValues = ref<Recordable>({})

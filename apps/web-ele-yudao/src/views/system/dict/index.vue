@@ -7,14 +7,7 @@ const columns = [
   { title: '序号', type: 'seq', width: 50 },
   { title: '字典编号', field: 'id', align: 'center' },
   { title: '状态', field: 'status', align: 'center', slots: { default: 'status' } },
-  {
-    field: 'action',
-    fixed: 'right',
-    align: 'center',
-    slots: { default: 'action' },
-    title: '操作',
-    width: 100,
-  },
+  { title: '操作', slots: { default: 'action' } },
 ]
 
 const [GridTable] = useGridTable({
