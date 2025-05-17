@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { FormColumn } from './types'
 
-const { column = {} } = defineProps<{ column: FormColumn }>()
+const { column } = defineProps<{ column: FormColumn }>()
 const modelValue = defineModel<any>()
 </script>
 <template>
@@ -17,7 +17,7 @@ const modelValue = defineModel<any>()
     <el-date-picker
       v-model="modelValue"
       clearable
-      :type="column.props.type || 'date'"
+      :type="column.props?.type || 'date'"
       placeholder="选择日期"
       start-placeholder="开始日期"
       end-placeholder="结束日期" />
