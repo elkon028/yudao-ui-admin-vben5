@@ -1,84 +1,77 @@
 <script lang="ts" setup>
-import type { CSSProperties } from 'vue';
+import type { CSSProperties } from 'vue'
 
-import type { CropperAvatarProps } from './typing';
+import type { CropperAvatarProps } from './typing'
 
-import { computed, ref, unref, watch, watchEffect } from 'vue';
+import { computed, ref, unref, watch, watchEffect } from 'vue'
 
-import { useVbenModal } from '@vben/common-ui';
-import { $t } from '@vben/locales';
+import { useVbenModal } from '@vben/common-ui'
+import { $t } from '@vben/locales'
 
-import { ElButton, ElMessage } from 'element-plus';
+import { ElButton, ElMessage } from 'element-plus'
 
-import cropperModal from './cropper-modal.vue';
+import cropperModal from './cropper-modal.vue'
 
-defineOptions({ name: 'CropperAvatar' });
+defineOptions({ name: 'CropperAvatar' })
 
 const props = withDefaults(defineProps<CropperAvatarProps>(), {
   width: 200,
   value: '',
   showBtn: true,
+  // @ts-ignore
   btnProps: () => ({}),
   btnText: '',
   uploadApi: () => Promise.resolve(),
   size: 5,
-});
+})
 
-const emit = defineEmits(['update:value', 'change']);
+const emit = defineEmits(['update:value', 'change'])
 
-const sourceValue = ref(props.value || '');
-const prefixCls = 'cropper-avatar';
+const sourceValue = ref(props.value || '')
+const prefixCls = 'cropper-avatar'
 const [CropperModal, modalApi] = useVbenModal({
   connectedComponent: cropperModal,
-});
+})
 
-const getClass = computed(() => [prefixCls]);
+const getClass = computed(() => [prefixCls])
 
-const getWidth = computed(() => `${`${props.width}`.replace(/px/, '')}px`);
+const getWidth = computed(() => `${`${props.width}`.replace(/px/, '')}px`)
 
-const getIconWidth = computed(
-  () => `${Number.parseInt(`${props.width}`.replace(/px/, '')) / 2}px`,
-);
+const getIconWidth = computed(() => `${Number.parseInt(`${props.width}`.replace(/px/, '')) / 2}px`)
 
-const getStyle = computed((): CSSProperties => ({ width: unref(getWidth) }));
+const getStyle = computed((): CSSProperties => ({ width: unref(getWidth) }))
 
-const getImageWrapperStyle = computed(
-  (): CSSProperties => ({ height: unref(getWidth), width: unref(getWidth) }),
-);
+const getImageWrapperStyle = computed((): CSSProperties => ({ height: unref(getWidth), width: unref(getWidth) }))
 
 watchEffect(() => {
-  sourceValue.value = props.value || '';
-});
+  sourceValue.value = props.value || ''
+})
 
 watch(
   () => sourceValue.value,
   (v: string) => {
-    emit('update:value', v);
+    emit('update:value', v)
   },
-);
+)
 
 function handleUploadSuccess({ data, source }: any) {
-  sourceValue.value = source;
-  emit('change', { data, source });
-  ElMessage.success($t('ui.cropper.uploadSuccess'));
+  sourceValue.value = source
+  emit('change', { data, source })
+  ElMessage.success($t('ui.cropper.uploadSuccess'))
 }
 
-const closeModal = () => modalApi.close();
-const openModal = () => modalApi.open();
+const closeModal = () => modalApi.close()
+const openModal = () => modalApi.open()
 
 defineExpose({
   closeModal,
   openModal,
-});
+})
 </script>
 
 <template>
   <div :class="getClass" :style="getStyle">
-    <div
-      :class="`${prefixCls}-image-wrapper`"
-      :style="getImageWrapperStyle"
-      @click="openModal"
-    >
+    <div :class="`${prefixCls}-image-wrapper`" :style="getImageWrapperStyle" @click="openModal">
       <div :class="`${prefixCls}-image-mask`" :style="getImageWrapperStyle">
         <span
           :style="{
@@ -87,26 +80,15 @@ defineExpose({
             height: `${getIconWidth}`,
             lineHeight: `${getIconWidth}`,
           }"
-          class="icon-[ant-design--cloud-upload-outlined] text-[#d6d6d6]"
-        ></span>
+          class="icon-[ant-design--cloud-upload-outlined] text-[#d6d6d6]"></span>
       </div>
       <img v-if="sourceValue" :src="sourceValue" alt="avatar" />
     </div>
-    <ElButton
-      v-if="showBtn"
-      :class="`${prefixCls}-upload-btn`"
-      @click="openModal"
-      v-bind="btnProps"
-    >
+    <ElButton v-if="showBtn" :class="`${prefixCls}-upload-btn`" @click="openModal" v-bind="btnProps">
       {{ btnText ? btnText : $t('ui.cropper.selectImage') }}
     </ElButton>
 
-    <CropperModal
-      :size="size"
-      :src="sourceValue"
-      :upload-api="uploadApi"
-      @upload-success="handleUploadSuccess"
-    />
+    <CropperModal :size="size" :src="sourceValue" :upload-api="uploadApi" @upload-success="handleUploadSuccess" />
   </div>
 </template>
 

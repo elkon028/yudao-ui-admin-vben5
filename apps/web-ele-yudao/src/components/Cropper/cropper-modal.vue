@@ -1,112 +1,106 @@
 <script lang="ts" setup>
-import type { CropendResult, CropperModalProps, CropperType } from './typing';
+import type { CropendResult, CropperModalProps, CropperType } from './typing'
 
-import { ref } from 'vue';
+import { ref } from 'vue'
 
-import { useVbenModal } from '@vben/common-ui';
-import { $t } from '@vben/locales';
-import { dataURLtoBlob, isFunction } from '@vben/utils';
+import { useVbenModal } from '@vben/common-ui'
+import { $t } from '@vben/locales'
 
-import {
-  ElAvatar,
-  ElButton,
-  ElMessage,
-  ElSpace,
-  ElTooltip,
-  ElUpload,
-} from 'element-plus';
+import { ElAvatar, ElButton, ElMessage, ElSpace, ElTooltip, ElUpload } from 'element-plus'
 
-import CropperImage from './cropper.vue';
+import { dataURLtoBlob, isFunction } from '#/utils'
 
-defineOptions({ name: 'CropperModal' });
+import CropperImage from './cropper.vue'
+
+defineOptions({ name: 'CropperModal' })
 
 const props = withDefaults(defineProps<CropperModalProps>(), {
   circled: true,
   size: 0,
   src: '',
   uploadApi: () => Promise.resolve(),
-});
+})
 
-const emit = defineEmits(['uploadSuccess', 'uploadError', 'register']);
+const emit = defineEmits(['uploadSuccess', 'uploadError', 'register'])
 
-let filename = '';
-const src = ref(props.src || '');
-const previewSource = ref('');
-const cropper = ref<CropperType>();
-let scaleX = 1;
-let scaleY = 1;
+let filename = ''
+const src = ref(props.src || '')
+const previewSource = ref('')
+const cropper = ref<CropperType>()
+let scaleX = 1
+let scaleY = 1
 
-const prefixCls = 'cropper-am';
+const prefixCls = 'cropper-am'
 const [Modal, modalApi] = useVbenModal({
   onConfirm: handleOk,
   onOpenChange(isOpen) {
     if (isOpen) {
       // 打开时，进行 loading 加载。后续 CropperImage 组件加载完毕，会自动关闭 loading（通过 handleReady）
-      modalLoading(true);
+      modalLoading(true)
     } else {
       // 关闭时，清空右侧预览
-      previewSource.value = '';
-      modalLoading(false);
+      previewSource.value = ''
+      modalLoading(false)
     }
   },
-});
+})
 
 function modalLoading(loading: boolean) {
-  modalApi.setState({ confirmLoading: loading, loading });
+  modalApi.setState({ confirmLoading: loading, loading })
 }
 
 // Block upload
 function handleBeforeUpload(file: File) {
   if (props.size > 0 && file.size > 1024 * 1024 * props.size) {
-    emit('uploadError', { msg: $t('ui.cropper.imageTooBig') });
-    return false;
+    emit('uploadError', { msg: $t('ui.cropper.imageTooBig') })
+    return false
   }
-  const reader = new FileReader();
-  reader.readAsDataURL(file);
-  src.value = '';
-  previewSource.value = '';
+  const reader = new FileReader()
+  reader.readAsDataURL(file)
+  src.value = ''
+  previewSource.value = ''
   reader.addEventListener('load', (e) => {
-    src.value = (e.target?.result as string) ?? '';
-    filename = file.name;
-  });
-  return false;
+    src.value = (e.target?.result as string) ?? ''
+    filename = file.name
+  })
+  return false
 }
 
 function handleCropend({ imgBase64 }: CropendResult) {
-  previewSource.value = imgBase64;
+  previewSource.value = imgBase64
 }
 
 function handleReady(cropperInstance: CropperType) {
-  cropper.value = cropperInstance;
+  cropper.value = cropperInstance
   // 画布加载完毕 关闭 loading
-  modalLoading(false);
+  modalLoading(false)
 }
 
 function handlerToolbar(event: string, arg?: number) {
   if (event === 'scaleX') {
-    scaleX = arg = scaleX === -1 ? 1 : -1;
+    scaleX = arg = scaleX === -1 ? 1 : -1
   }
   if (event === 'scaleY') {
-    scaleY = arg = scaleY === -1 ? 1 : -1;
+    scaleY = arg = scaleY === -1 ? 1 : -1
   }
-  (cropper?.value as any)?.[event]?.(arg);
+  ;(cropper?.value as any)?.[event]?.(arg)
 }
 
 async function handleOk() {
-  const uploadApi = props.uploadApi;
+  const uploadApi = props.uploadApi
   if (uploadApi && isFunction(uploadApi)) {
     if (!previewSource.value) {
-      ElMessage.warning('未选择图片');
-      return;
+      ElMessage.warning('未选择图片')
+      return
     }
-    const blob = dataURLtoBlob(previewSource.value);
+    const blob = dataURLtoBlob(previewSource.value)
     try {
-      modalLoading(true);
-      const url = await uploadApi({ file: blob, filename, name: 'file' });
-      emit('uploadSuccess', { data: url, source: previewSource.value });
-      await modalApi.close();
+      modalLoading(true)
+      const url = await uploadApi({ file: blob, filename, name: 'file' })
+      emit('uploadSuccess', { data: url, source: previewSource.value })
+      await modalApi.close()
     } finally {
-      modalLoading(false);
+      modalLoading(false)
     }
   }
 }
@@ -118,8 +112,7 @@ async function handleOk() {
     :confirm-text="$t('ui.cropper.okText')"
     :fullscreen-button="false"
     :title="$t('ui.cropper.modalTitle')"
-    class="w-[800px]"
-  >
+    class="w-[800px]">
     <div :class="prefixCls">
       <div :class="`${prefixCls}-left`" class="w-full">
         <div :class="`${prefixCls}-cropper`">
@@ -129,20 +122,12 @@ async function handleOk() {
             :src="src"
             height="300px"
             @cropend="handleCropend"
-            @ready="handleReady"
-          />
+            @ready="handleReady" />
         </div>
 
         <div :class="`${prefixCls}-toolbar`">
-          <ElUpload
-            :before-upload="handleBeforeUpload"
-            :file-list="[]"
-            accept="image/*"
-          >
-            <ElTooltip
-              :content="$t('ui.cropper.selectImage')"
-              placement="bottom"
-            >
+          <ElUpload :before-upload="handleBeforeUpload" :file-list="[]" accept="image/*">
+            <ElTooltip :content="$t('ui.cropper.selectImage')" placement="bottom">
               <ElButton size="small" type="primary">
                 <template #icon>
                   <div class="flex items-center justify-center">
@@ -154,12 +139,7 @@ async function handleOk() {
           </ElUpload>
           <ElSpace>
             <ElTooltip :content="$t('ui.cropper.btn_reset')" placement="bottom">
-              <ElButton
-                :disabled="!src"
-                size="small"
-                type="primary"
-                @click="handlerToolbar('reset')"
-              >
+              <ElButton :disabled="!src" size="small" type="primary" @click="handlerToolbar('reset')">
                 <template #icon>
                   <div class="flex items-center justify-center">
                     <span class="icon-[ant-design--reload-outlined]"></span>
@@ -167,54 +147,26 @@ async function handleOk() {
                 </template>
               </ElButton>
             </ElTooltip>
-            <ElTooltip
-              :content="$t('ui.cropper.btn_rotate_left')"
-              placement="bottom"
-            >
-              <ElButton
-                :disabled="!src"
-                size="small"
-                type="primary"
-                @click="handlerToolbar('rotate', -45)"
-              >
+            <ElTooltip :content="$t('ui.cropper.btn_rotate_left')" placement="bottom">
+              <ElButton :disabled="!src" size="small" type="primary" @click="handlerToolbar('rotate', -45)">
                 <template #icon>
                   <div class="flex items-center justify-center">
-                    <span
-                      class="icon-[ant-design--rotate-left-outlined]"
-                    ></span>
+                    <span class="icon-[ant-design--rotate-left-outlined]"></span>
                   </div>
                 </template>
               </ElButton>
             </ElTooltip>
-            <ElTooltip
-              :content="$t('ui.cropper.btn_rotate_right')"
-              placement="bottom"
-            >
-              <ElButton
-                :disabled="!src"
-                size="small"
-                type="primary"
-                @click="handlerToolbar('rotate', 45)"
-              >
+            <ElTooltip :content="$t('ui.cropper.btn_rotate_right')" placement="bottom">
+              <ElButton :disabled="!src" size="small" type="primary" @click="handlerToolbar('rotate', 45)">
                 <template #icon>
                   <div class="flex items-center justify-center">
-                    <span
-                      class="icon-[ant-design--rotate-right-outlined]"
-                    ></span>
+                    <span class="icon-[ant-design--rotate-right-outlined]"></span>
                   </div>
                 </template>
               </ElButton>
             </ElTooltip>
-            <ElTooltip
-              :content="$t('ui.cropper.btn_scale_x')"
-              placement="bottom"
-            >
-              <ElButton
-                :disabled="!src"
-                size="small"
-                type="primary"
-                @click="handlerToolbar('scaleX')"
-              >
+            <ElTooltip :content="$t('ui.cropper.btn_scale_x')" placement="bottom">
+              <ElButton :disabled="!src" size="small" type="primary" @click="handlerToolbar('scaleX')">
                 <template #icon>
                   <div class="flex items-center justify-center">
                     <span class="icon-[vaadin--arrows-long-h]"></span>
@@ -222,16 +174,8 @@ async function handleOk() {
                 </template>
               </ElButton>
             </ElTooltip>
-            <ElTooltip
-              :content="$t('ui.cropper.btn_scale_y')"
-              placement="bottom"
-            >
-              <ElButton
-                :disabled="!src"
-                size="small"
-                type="primary"
-                @click="handlerToolbar('scaleY')"
-              >
+            <ElTooltip :content="$t('ui.cropper.btn_scale_y')" placement="bottom">
+              <ElButton :disabled="!src" size="small" type="primary" @click="handlerToolbar('scaleY')">
                 <template #icon>
                   <div class="flex items-center justify-center">
                     <span class="icon-[vaadin--arrows-long-v]"></span>
@@ -239,16 +183,8 @@ async function handleOk() {
                 </template>
               </ElButton>
             </ElTooltip>
-            <ElTooltip
-              :content="$t('ui.cropper.btn_zoom_in')"
-              placement="bottom"
-            >
-              <ElButton
-                :disabled="!src"
-                size="small"
-                type="primary"
-                @click="handlerToolbar('zoom', 0.1)"
-              >
+            <ElTooltip :content="$t('ui.cropper.btn_zoom_in')" placement="bottom">
+              <ElButton :disabled="!src" size="small" type="primary" @click="handlerToolbar('zoom', 0.1)">
                 <template #icon>
                   <div class="flex items-center justify-center">
                     <span class="icon-[ant-design--zoom-in-outlined]"></span>
@@ -256,16 +192,8 @@ async function handleOk() {
                 </template>
               </ElButton>
             </ElTooltip>
-            <ElTooltip
-              :content="$t('ui.cropper.btn_zoom_out')"
-              placement="bottom"
-            >
-              <ElButton
-                :disabled="!src"
-                size="small"
-                type="primary"
-                @click="handlerToolbar('zoom', -0.1)"
-              >
+            <ElTooltip :content="$t('ui.cropper.btn_zoom_out')" placement="bottom">
+              <ElButton :disabled="!src" size="small" type="primary" @click="handlerToolbar('zoom', -0.1)">
                 <template #icon>
                   <div class="flex items-center justify-center">
                     <span class="icon-[ant-design--zoom-out-outlined]"></span>
@@ -278,11 +206,7 @@ async function handleOk() {
       </div>
       <div :class="`${prefixCls}-right`">
         <div :class="`${prefixCls}-preview`">
-          <img
-            v-if="previewSource"
-            :alt="$t('ui.cropper.preview')"
-            :src="previewSource"
-          />
+          <img v-if="previewSource" :alt="$t('ui.cropper.preview')" :src="previewSource" />
         </div>
         <template v-if="previewSource">
           <div :class="`${prefixCls}-group`">
@@ -318,20 +242,8 @@ async function handleOk() {
     height: 300px;
     background: #eee;
     background-image:
-      linear-gradient(
-        45deg,
-        rgb(0 0 0 / 25%) 25%,
-        transparent 0,
-        transparent 75%,
-        rgb(0 0 0 / 25%) 0
-      ),
-      linear-gradient(
-        45deg,
-        rgb(0 0 0 / 25%) 25%,
-        transparent 0,
-        transparent 75%,
-        rgb(0 0 0 / 25%) 0
-      );
+      linear-gradient(45deg, rgb(0 0 0 / 25%) 25%, transparent 0, transparent 75%, rgb(0 0 0 / 25%) 0),
+      linear-gradient(45deg, rgb(0 0 0 / 25%) 25%, transparent 0, transparent 75%, rgb(0 0 0 / 25%) 0);
     background-position:
       0 0,
       12px 12px;

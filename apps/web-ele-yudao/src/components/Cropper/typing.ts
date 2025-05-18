@@ -1,45 +1,45 @@
-import type Cropper from 'cropperjs';
-import type { ButtonProps } from 'element-plus';
+import type Cropper from 'cropperjs'
+import type { ButtonProps } from 'element-plus'
 
-import type { CSSProperties } from 'vue';
+import type { CSSProperties } from 'vue'
 
 export interface apiFunParams {
-  file: Blob;
-  filename: string;
-  name: string;
+  file: Blob
+  filename: string
+  name: string
 }
 
 export interface CropendResult {
-  imgBase64: string;
-  imgInfo: Cropper.Data;
+  imgBase64: string
+  imgInfo: Cropper.Data
 }
 
 export interface CropperProps {
-  src?: string;
-  alt?: string;
-  circled?: boolean;
-  realTimePreview?: boolean;
-  height?: number | string;
-  crossorigin?: '' | 'anonymous' | 'use-credentials' | undefined;
-  imageStyle?: CSSProperties;
-  options?: Cropper.Options;
+  src?: string
+  alt?: string
+  circled?: boolean
+  realTimePreview?: boolean
+  height?: number | string
+  crossorigin?: '' | 'anonymous' | 'use-credentials' | undefined
+  imageStyle?: CSSProperties
+  options?: Cropper.Options
 }
 
 export interface CropperAvatarProps {
-  width?: number | string;
-  value?: string;
-  showBtn?: boolean;
-  btnProps?: ButtonProps;
-  btnText?: string;
-  uploadApi?: (params: apiFunParams) => Promise<any>;
-  size?: number;
+  width?: number | string
+  value?: string
+  showBtn?: boolean
+  btnProps?: ButtonProps
+  btnText?: string
+  uploadApi?: (params: apiFunParams) => Promise<any>
+  size?: number
 }
 
 export interface CropperModalProps {
-  circled?: boolean;
-  uploadApi?: (params: apiFunParams) => Promise<any>;
-  src?: string;
-  size?: number;
+  circled?: boolean
+  uploadApi?: (params: apiFunParams) => Promise<any>
+  src?: string
+  size?: number
 }
 
 export const defaultOptions: Cropper.Options = {
@@ -63,6 +63,6 @@ export const defaultOptions: Cropper.Options = {
   guides: true,
   movable: true,
   rotatable: true,
-};
+}
 
-export type { Cropper as CropperType };
+export type { Cropper as CropperType }
