@@ -56,12 +56,14 @@ const rootStyle = computed<StyleValue>(() => {
         <slot name="extra"></slot>
       </div>
     </div>
-
+    <div v-if="$slots.header" class="page-layout--header">
+      <slot name="header"></slot>
+    </div>
     <div :class="cn('page-layout--content', contentClass, scroll ? 'overflow-y-auto' : '')">
       <slot></slot>
     </div>
 
-    <div v-if="$slots.footer" :class="cn('bg-card align-center flex px-6 py-4', footerClass)">
+    <div v-if="$slots.footer" :class="cn('page-layout--footer bg-card align-center flex px-6 py-4', footerClass)">
       <slot name="footer"></slot>
     </div>
   </div>

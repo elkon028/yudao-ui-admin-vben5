@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { useVbenModal } from '@vben/common-ui'
 
-import { TenantPackageApi } from '#/api'
+import { SystemTenantPackageApi } from '#/api'
 import { DICT_TYPE, getIntDictOptions } from '#/utils'
 
 import MemuOptions from './MenuOptions.vue'
@@ -26,7 +26,7 @@ const [Modal, modalApi] = useVbenModal({
     modalData.value = await modalApi.lock().getData()
     modalApi.setState({ title: modalTitle.value })
     if (modalData.value.id) {
-      formData.value = await TenantPackageApi.getTenantPackage(modalData.value.id)
+      formData.value = await SystemTenantPackageApi.getTenantPackage(modalData.value.id)
     }
     modalApi.unlock()
   },
@@ -35,8 +35,8 @@ const [Modal, modalApi] = useVbenModal({
       modalApi.lock()
       await formRef.value.validate()
       await (formData.value.id
-        ? TenantPackageApi.updateTenantPackage(formData.value)
-        : TenantPackageApi.createTenantPackage(formData.value))
+        ? SystemTenantPackageApi.updateTenantPackage(formData.value)
+        : SystemTenantPackageApi.createTenantPackage(formData.value))
       modalApi.close()
       message.success('操作成功')
       emits('submit', formData.value)

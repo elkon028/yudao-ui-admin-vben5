@@ -16,6 +16,8 @@ import { $t } from '#/locales'
 import { useAuthStore } from '#/store'
 import LoginForm from '#/views/_core/authentication/login.vue'
 
+import TenantDropdown from './components/TenantDropdown.vue'
+
 const notifications = ref<NotificationItem[]>([
   {
     avatar: 'https://avatar.vercel.sh/vercel.svg?text=VB',
@@ -140,6 +142,9 @@ watch(
     </template>
     <template #lock-screen>
       <LockScreen :avatar @to-login="handleLogout" />
+    </template>
+    <template #header-right-1>
+      <TenantDropdown class="w-30 mr-2" />
     </template>
   </BasicLayout>
 </template>

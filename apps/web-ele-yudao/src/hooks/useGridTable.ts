@@ -1,39 +1,19 @@
-import type { VbenFormProps } from '#/adapter/form'
-import type { ExtendedVxeGridApi, VxeGridListeners, VxeGridProps, VxeTableGridOptions } from '#/adapter/vxe-table'
+import type { ExtendedVxeGridApi, VxeGridProps, VxeTableGridOptions } from '#/adapter/vxe-table'
+import type { SearchFormProps } from '#/components/SearchForm/types'
 
 import { defineComponent, h } from 'vue'
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table'
-import { formatDate, getIntDictOptions, isDate, isDayjsObject, mergeWithArrayOverride } from '#/utils'
+import { formatDate, isDate, isDayjsObject, mergeWithArrayOverride } from '#/utils'
 
 interface GridTableProps {
   title?: string
   titleHelp?: string
-  formConfig?: Recordable
+  formConfig?: SearchFormProps
   gridConfig?: Recordable
   fetchDataApi: (params: Recordable) => Promise<any>
   afterFetchData?: (data: any) => any
   afterDataSuccess?: (response?: any) => any
-}
-
-const defaultFormConfig = {
-  schema: [],
-  collapsed: true,
-  // 控制表单是否显示折叠按钮
-  showCollapseButton: true,
-  // 是否在字段值改变时提交表单
-  submitOnChange: false,
-  // 按下回车时是否提交表单
-  submitOnEnter: false,
-  actionButtonsReverse: true,
-  compact: true,
-  wrapperClass: 'grid-cols-4',
-  commonConfig: {
-    labelWidth: 80,
-    componentProps: {
-      clearable: true,
-    },
-  },
 }
 
 const defaultGridConfig: VxeTableGridOptions = {
@@ -147,54 +127,13 @@ function getTableColumns(
   })
 }
 
-function getSearchColumns(schemas: VbenFormProps['schema'], tableConfig: Recordable): VbenFormProps['schema'] {
-  schemas = schemas || []
-  const searchColumns = tableConfig?.searchColumns || []
-  schemas.forEach((item) => {
-    // 填充本地设置
-    if (!searchColumns.some((column: Recordable) => column.fieldName === item.fieldName)) {
-      searchColumns.push(item)
-    }
-  })
-  return searchColumns.map((column: Recordable) => {
-    const schema = schemas.find((item) => item.fieldName === column.fieldName)
-    // 优先本地设置
-    const result: Recordable = {
-      label: schema?.label || column.label,
-      fieldName: schema?.fieldName || column.fieldName,
-      component: schema?.component || column.component || 'Input',
-      componentProps: Object.assign(
-        {
-          clearable: true,
-          placeholder: column.placeholder,
-        },
-        schema?.componentProps || {},
-      ),
-    }
-
-    if (result.component === 'DatePicker') {
-      if (column.dataType === 'LocalDateTime[]' || result.componentProps?.type === 'daterange') {
-        result.componentProps.type = 'daterange'
-        result.componentProps.startPlaceholder = '开始日期'
-        result.componentProps.endPlaceholder = '结束日期'
-      } else if (column.dataType === 'LocalDateTime' || result.componentProps?.type === 'date') {
-        result.componentProps.type = 'date'
-        result.componentProps.placeholder = '请选择日期'
-      }
-    } else if (result.component === 'Integer' && column.format) {
-      result.component = 'Select'
-      result.componentProps.options = getIntDictOptions(column.format)
-    }
-
-    return result
-  })
-}
-
-export const useGridTable = (options: GridTableProps): [any, ExtendedVxeGridApi] => {
+export const useGridTable = (
+  options: GridTableProps,
+): [typeof GridTable, ExtendedVxeGridApi, typeof SearchForm, Ref<Recordable>] => {
   const {
     title,
     titleHelp,
-    formConfig = {},
+    formConfig,
     gridConfig = {},
     fetchDataApi,
     afterFetchData = (data) => data,
@@ -202,10 +141,6 @@ export const useGridTable = (options: GridTableProps): [any, ExtendedVxeGridApi]
   } = options
 
   defaultGridConfig.id = fetchDataApi.name
-
-  const formOptions: VbenFormProps = reactive({
-    ...mergeWithArrayOverride(defaultFormConfig, formConfig),
-  })
 
   const gridOptions: VxeTableGridOptions = {
     proxyConfig: {
@@ -225,20 +160,10 @@ export const useGridTable = (options: GridTableProps): [any, ExtendedVxeGridApi]
         },
         querySuccess: (data) => {
           const { tableConfig } = data.response
-          const formSchema = getSearchColumns(formConfig.schema, tableConfig)
+
           const gridColumns = getTableColumns(gridConfig.columns, tableConfig)
 
-          // console.log({ formSchema, gridColumns })
-
           GridApi.setGridOptions({ columns: gridColumns })
-
-          if (formSchema?.length) {
-            GridApi.formApi.setState({ schema: formSchema })
-            GridApi.toggleSearchForm(true)
-          } else {
-            GridApi.setGridOptions({ toolbarConfig: { search: false } })
-            GridApi.toggleSearchForm(false)
-          }
 
           afterDataSuccess(data)
         },
@@ -247,23 +172,13 @@ export const useGridTable = (options: GridTableProps): [any, ExtendedVxeGridApi]
     ...mergeWithArrayOverride(defaultGridConfig, gridConfig),
   }
 
-  const gridEvents: VxeGridListeners = {
-    // 列宽拖动发生变化时
-    // resizableChange: (params) => {
-    //   console.log(params)
-    // },
-    // pageChange: ({ currentPage, pageSize }) => {
-    //   console.log({ currentPage, pageSize })
-    // },
-  }
-
   const [Grid, GridApi] = useVbenVxeGrid({
     tableTitle: title,
     tableTitleHelp: titleHelp,
-    formOptions,
     gridOptions,
-    gridEvents,
   })
+
+  const [SearchForm, formValues] = useSearchForm(formConfig)
 
   const GridTable = defineComponent(
     (props: VxeGridProps, { attrs, slots }) => {
@@ -272,5 +187,5 @@ export const useGridTable = (options: GridTableProps): [any, ExtendedVxeGridApi]
     { name: 'GridTable', inheritAttrs: false },
   )
 
-  return [GridTable, GridApi]
+  return [GridTable, GridApi, SearchForm, formValues]
 }

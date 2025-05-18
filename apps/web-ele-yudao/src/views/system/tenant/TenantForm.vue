@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { useVbenModal } from '@vben/common-ui'
 
-import { TenantApi, TenantPackageApi } from '#/api'
+import { SystemTenantApi, SystemTenantPackageApi } from '#/api'
 import { DICT_TYPE, getIntDictOptions } from '#/utils'
 
 const emits = defineEmits(['submit'])
@@ -22,7 +22,7 @@ const formRules = reactive({
   username: [{ required: true, message: '用户名称不能为空', trigger: 'blur' }],
   password: [{ required: true, message: '用户密码不能为空', trigger: 'blur' }],
 })
-const packageList = ref<TenantPackageApi.TenantPackageVO[]>([])
+const packageList = ref<SystemTenantPackageApi.SystemTenantPackageApi.TenantPackage[]>([])
 
 const disabled = computed(() => formData.value.packageId === 0)
 const [Modal, modalApi] = useVbenModal({
@@ -31,9 +31,9 @@ const [Modal, modalApi] = useVbenModal({
     formData.value = { status: 0 }
     modalData.value = await modalApi.lock().getData()
     modalApi.setState({ title: modalTitle.value })
-    packageList.value = await TenantPackageApi.getTenantPackageList()
+    packageList.value = await SystemTenantPackageApi.getTenantPackageList()
     if (modalData.value.id) {
-      formData.value = await TenantApi.getTenant(modalData.value.id)
+      formData.value = await SystemTenantApi.getTenant(modalData.value.id)
     }
     modalApi.unlock()
   },
@@ -41,7 +41,9 @@ const [Modal, modalApi] = useVbenModal({
     try {
       modalApi.lock()
       await formRef.value.validate()
-      await (formData.value.id ? TenantApi.updateTenant(formData.value) : TenantApi.createTenant(formData.value))
+      await (formData.value.id
+        ? SystemTenantApi.updateTenant(formData.value)
+        : SystemTenantApi.createTenant(formData.value))
       modalApi.close()
       message.success('操作成功')
       emits('submit', formData.value)

@@ -36,6 +36,8 @@
     "@vben/utils": "workspace:*",
     "@vueuse/core": "catalog:",
     "@vxe-ui/plugin-export-xlsx": "^4.2.1",
+    "cropperjs": "catalog:",
+    "crypto-js": "catalog:",
     "dayjs": "catalog:",
     "element-plus": "catalog:",
     "exceljs": "^4.4.0",
@@ -45,6 +47,7 @@
     "vue-router": "catalog:"
   },
   "devDependencies": {
+    "@types/crypto-js": "catalog:",
     "@types/qs": "catalog:",
     "unplugin-auto-import": "^19.0.0",
     "unplugin-element-plus": "catalog:",

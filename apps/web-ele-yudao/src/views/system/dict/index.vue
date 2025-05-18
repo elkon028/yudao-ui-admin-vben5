@@ -1,24 +1,28 @@
 <script lang="ts" setup>
-import { DictApi } from '#/api'
+import { SystemDictTypeApi } from '#/api'
 import { useGridTable } from '#/hooks/useGridTable'
 import { DICT_TYPE } from '#/utils/dict'
 
-const columns = [
-  { title: '序号', type: 'seq', width: 50 },
-  { title: '字典编号', field: 'id', align: 'center' },
-  { title: '状态', field: 'status', align: 'center', slots: { default: 'status' } },
-  { title: '操作', slots: { default: 'action' } },
-]
+import { formColumns, gridColumns } from './data'
 
-const [GridTable] = useGridTable({
+const [GridTable, GridApi, SearchForm, formValues] = useGridTable({
   title: '字典列表',
-  gridConfig: { columns },
-  fetchDataApi: DictApi.getDictTypePage,
+  formConfig: {
+    columns: formColumns,
+    onSubmit: () => {
+      GridApi.reload(formValues.value)
+    },
+  },
+  gridConfig: { columns: gridColumns },
+  fetchDataApi: SystemDictTypeApi.getDictTypePage,
 })
 </script>
 
 <template>
   <PageLayout>
+    <template #header>
+      <SearchForm />
+    </template>
     <GridTable>
       <template #status="{ row }">
         <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="row.status" />

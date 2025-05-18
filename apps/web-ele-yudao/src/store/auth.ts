@@ -1,5 +1,7 @@
 import type { Recordable, UserInfo } from '@vben/types'
 
+import type { AuthApi } from '#/api'
+
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 
@@ -10,7 +12,7 @@ import { resetAllStores, useAccessStore, useUserStore } from '@vben/stores'
 import { ElNotification } from 'element-plus'
 import { defineStore } from 'pinia'
 
-import { getUserInfoApi, loginApi, logoutApi } from '#/api'
+import { getAuthPermissionInfoApi, loginApi, logoutApi, register, smsLogin, socialLogin } from '#/api'
 import { $t } from '#/locales'
 
 export const useAuthStore = defineStore('auth', () => {
@@ -23,14 +25,27 @@ export const useAuthStore = defineStore('auth', () => {
   /**
    * 异步处理登录操作
    * Asynchronously handle the login process
+   * @param type 登录类型
    * @param params 登录表单数据
+   * @param onSuccess 登录成功后的回调函数
    */
-  async function authLogin(params: Recordable<any>, onSuccess?: () => Promise<void> | void) {
+  async function authLogin(
+    type: 'mobile' | 'register' | 'social' | 'username',
+    params: Recordable<any>,
+    onSuccess?: () => Promise<void> | void,
+  ) {
     // 异步处理用户登录操作并获取 accessToken
     let userInfo: null | UserInfo = null
     try {
       loginLoading.value = true
-      const { accessToken, refreshToken } = await loginApi(params)
+      const { accessToken, refreshToken } =
+        type === 'mobile'
+          ? await smsLogin(params as AuthApi.SmsLoginParams)
+          : type === 'register'
+            ? await register(params as AuthApi.RegisterParams)
+            : type === 'social'
+              ? await socialLogin(params as AuthApi.SocialLoginParams)
+              : await loginApi(params)
 
       // 如果成功获取到 accessToken
       if (accessToken) {
@@ -39,10 +54,9 @@ export const useAuthStore = defineStore('auth', () => {
         accessStore.setRefreshToken(refreshToken)
 
         // 获取用户信息并存储到 accessStore 中
-        userInfo = await fetchUserInfo()
+        const fetchUserInfoResult = await fetchUserInfo()
 
-        userStore.setUserInfo(userInfo)
-        accessStore.setAccessCodes(userInfo.accessCodes)
+        userInfo = fetchUserInfoResult.user
 
         if (accessStore.loginExpired) {
           accessStore.setLoginExpired(false)
@@ -69,7 +83,10 @@ export const useAuthStore = defineStore('auth', () => {
 
   async function logout(redirect: boolean = true) {
     try {
-      await logoutApi()
+      const accessToken = accessStore.accessToken
+      if (accessToken) {
+        await logoutApi(accessToken)
+      }
     } catch {
       // 不做任何处理
     }
@@ -88,10 +105,15 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   async function fetchUserInfo() {
-    let userInfo: null | UserInfo = null
-    userInfo = await getUserInfoApi()
-    userStore.setUserInfo(userInfo)
-    return userInfo
+    // 加载
+    const authPermissionInfo = await getAuthPermissionInfoApi()
+    // userStore
+    userStore.setUserInfo(authPermissionInfo.user)
+    userStore.setUserRoles(authPermissionInfo.roles)
+    // @ts-ignore accessStore
+    accessStore.setAccessMenus(authPermissionInfo.menus)
+    accessStore.setAccessCodes(authPermissionInfo.permissions)
+    return authPermissionInfo
   }
 
   function $reset() {

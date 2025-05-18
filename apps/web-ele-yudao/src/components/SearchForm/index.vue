@@ -25,12 +25,20 @@ watchEffect(() => {
   }
 })
 
+const extendEnabled = computed(() => {
+  return extendLine.length > 0
+})
+
 const itemsClass = computed(() => {
   return `grid-cols-${cols + 1}`
 })
 
+const actionsClass = computed(() => {
+  return `col-span-${cols + 1 - baseLine.length}`
+})
+
 const formStyle = computed(() => {
-  return { height: expanded.value ? `${containerHeight.value}px` : '64px' }
+  return { height: expanded.value && extendEnabled.value ? `${containerHeight.value}px` : '64px' }
 })
 
 const onReset = () => {
@@ -39,7 +47,7 @@ const onReset = () => {
 }
 
 onMounted(() => {
-  emits('ready', formValues.value)
+  emits('ready', formValues.value, formRef.value)
 })
 </script>
 <template>
@@ -51,12 +59,12 @@ onMounted(() => {
             <SearchFormColumn v-model="formValues[column.field]" :column="column" />
           </el-form-item>
         </template>
-        <div class="search-form--actions flex items-center justify-end gap-4">
+        <div class="search-form--actions flex items-center justify-end gap-4" :class="actionsClass">
           <slot name="before-button"></slot>
           <el-button type="default" @click="onReset()"> 重置 </el-button>
           <el-button type="primary" @click="onSubmit(formValues)">搜索</el-button>
           <slot name="after-button"></slot>
-          <el-button class="!p-2" @click="expanded = !expanded">
+          <el-button class="!p-2" v-if="extendEnabled" @click="expanded = !expanded">
             <Icon
               icon="solar:double-alt-arrow-right-line-duotone"
               width="20"

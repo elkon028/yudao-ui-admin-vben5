@@ -1,49 +1,63 @@
 import { requestClient } from '#/api/request'
 
-export interface NotifyTemplateVO {
-  id?: number
-  name: string
-  nickname: string
-  code: string
-  content: string
-  type?: number
-  params: string
-  status: number
-  remark: string
+export namespace SystemNotifyTemplateApi {
+  /** 站内信模板信息 */
+  export interface NotifyTemplate {
+    id?: number
+    name: string
+    nickname: string
+    code: string
+    content: string
+    type?: number
+    params: string[]
+    status: number
+    remark: string
+  }
+
+  /** 发送站内信请求 */
+  export interface NotifySendReqVO {
+    userId: number
+    userType: number
+    templateCode: string
+    templateParams: Record<string, any>
+  }
 }
 
-export interface NotifySendReqVO {
-  userId: null | number
-  templateCode: string
-  templateParams: Map<string, object>
+/** 查询站内信模板列表 */
+export function getNotifyTemplatePage(params: PageParam) {
+  return requestClient.get<PageResult<SystemNotifyTemplateApi.NotifyTemplate>>('/system/notify-template/page', {
+    params,
+  })
 }
 
-// 查询站内信模板列表
-export const getNotifyTemplatePage = async (params: PageParam) => {
-  return await requestClient.get('/system/notify-template/page', { params })
+/** 查询站内信模板详情 */
+export function getNotifyTemplate(id: number) {
+  return requestClient.get<SystemNotifyTemplateApi.NotifyTemplate>(`/system/notify-template/get?id=${id}`)
 }
 
-// 查询站内信模板详情
-export const getNotifyTemplate = async (id: number) => {
-  return await requestClient.get(`/system/notify-template/get?id=${id}`)
+/** 新增站内信模板 */
+export function createNotifyTemplate(data: SystemNotifyTemplateApi.NotifyTemplate) {
+  return requestClient.post('/system/notify-template/create', data)
 }
 
-// 新增站内信模板
-export const createNotifyTemplate = async (data: NotifyTemplateVO) => {
-  return await requestClient.post('/system/notify-template/create', data)
+/** 修改站内信模板 */
+export function updateNotifyTemplate(data: SystemNotifyTemplateApi.NotifyTemplate) {
+  return requestClient.put('/system/notify-template/update', data)
 }
 
-// 修改站内信模板
-export const updateNotifyTemplate = async (data: NotifyTemplateVO) => {
-  return await requestClient.put('/system/notify-template/update', data)
+/** 删除站内信模板 */
+export function deleteNotifyTemplate(id: number) {
+  return requestClient.delete(`/system/notify-template/delete?id=${id}`)
 }
 
-// 删除站内信模板
-export const deleteNotifyTemplate = async (id: number) => {
-  return await requestClient.delete(`/system/notify-template/delete?id=${id}`)
+/** 导出站内信模板 */
+export function exportNotifyTemplate(params: any) {
+  return requestClient.download('/system/notify-template/export-excel', {
+    params,
+  })
 }
 
-// 发送站内信
-export const sendNotify = (data: NotifySendReqVO) => {
+/** 发送站内信 */
+export function sendNotify(data: SystemNotifyTemplateApi.NotifySendReqVO) {
   return requestClient.post('/system/notify-template/send-notify', data)
 }

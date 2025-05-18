@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { ElTree } from 'element-plus'
 
-import { DeptApi } from '#/api'
+import { SystemDeptApi } from '#/api'
 import { arrayToTree, treeDefaultProps } from '#/utils/array'
 
 defineOptions({ name: 'SystemUserDeptTree' })
@@ -17,7 +17,7 @@ const treeRef = ref<InstanceType<typeof ElTree>>()
 /** 初始化 */
 onMounted(async () => {
   loading.value = true
-  const data = await DeptApi.getSimpleDeptList()
+  const data = await SystemDeptApi.getSimpleDeptList()
   deptList.value = arrayToTree(data)
   loading.value = false
 })

@@ -1,30 +1,39 @@
 import { requestClient } from '#/api/request'
 
-export interface MailLogVO {
-  id: number
-  userId: number
-  userType: number
-  toMail: string
-  accountId: number
-  fromMail: string
-  templateId: number
-  templateCode: string
-  templateNickname: string
-  templateTitle: string
-  templateContent: string
-  templateParams: string
-  sendStatus: number
-  sendTime: Date
-  sendMessageId: string
-  sendException: string
+export namespace SystemMailLogApi {
+  /** 邮件日志 */
+  export interface MailLog {
+    id: number
+    userId: number
+    userType: number
+    toMail: string
+    accountId: number
+    fromMail: string
+    templateId: number
+    templateCode: string
+    templateNickname: string
+    templateTitle: string
+    templateContent: string
+    templateParams: string
+    sendStatus: number
+    sendTime: string
+    sendMessageId: string
+    sendException: string
+    createTime: string
+  }
 }
 
-// 查询邮件日志列表
-export const getMailLogPage = async (params: PageParam) => {
-  return await requestClient.get('/system/mail-log/page', { params })
+/** 查询邮件日志列表 */
+export function getMailLogPage(params: PageParam) {
+  return requestClient.get<PageResult<SystemMailLogApi.MailLog>>('/system/mail-log/page', { params })
 }
 
-// 查询邮件日志详情
-export const getMailLog = async (id: number) => {
-  return await requestClient.get(`/system/mail-log/get?id=${id}`)
+/** 查询邮件日志详情 */
+export function getMailLog(id: number) {
+  return requestClient.get<SystemMailLogApi.MailLog>(`/system/mail-log/get?id=${id}`)
+}
+
+/** 重新发送邮件 */
+export function resendMail(id: number) {
+  return requestClient.put(`/system/mail-log/resend?id=${id}`)
 }

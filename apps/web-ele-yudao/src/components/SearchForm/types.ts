@@ -8,9 +8,9 @@ export interface FormColumn {
 }
 
 export interface SearchFormProps {
-  cols: number
-  labelWidth?: number | string
+  cols?: number
   columns: FormColumn[]
+  labelWidth?: number | string
   onSubmit?: (values: Recordable) => void
   onReset?: (values: Recordable) => void
 }

@@ -1,62 +1,30 @@
 <script lang="ts" setup>
-import { PostApi } from '#/api'
-import { DICT_TYPE, getIntDictOptions } from '#/utils'
+import { SystemPostApi } from '#/api'
+import { DICT_TYPE } from '#/utils'
 
-const formSchema = [
-  {
-    label: '岗位名称',
-    component: 'Input',
-    fieldName: 'name',
-    componentProps: {
-      placeholder: '模糊查询岗位名称',
-    },
-  },
-  {
-    label: '岗位编码',
-    component: 'Input',
-    fieldName: 'code',
-    componentProps: {
-      placeholder: '模糊查询岗位编码',
-    },
-  },
-  {
-    label: '岗位状态',
-    component: 'Select',
-    fieldName: 'status',
-    componentProps: {
-      options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
-    },
-  },
-]
+import { formColumns, gridColumns } from './data'
 
-const columns = [
-  { title: '岗位编号', field: 'id', align: 'center' },
-  { title: '岗位名称', field: 'name' },
-  { title: '岗位编码', field: 'code', align: 'center' },
-  { title: '岗位顺序', field: 'sort', align: 'center' },
-  { title: '状态', field: 'status', align: 'center', slots: { default: 'status' } },
-  { title: '岗位备注', field: 'remark' },
-  { title: '创建时间', field: 'createTime', formatter: 'formatDateTime' },
-  { title: '操作', slots: { default: 'action' } },
-]
-
-const [GridTable, GridApi] = useGridTable({
+const [GridTable, GridApi, SearchForm, formValues] = useGridTable({
   title: '套餐列表',
-  formConfig: { schema: formSchema },
-  gridConfig: { columns },
-  fetchDataApi: PostApi.getPostPage,
+  formConfig: {
+    columns: formColumns,
+    onSubmit: () => {
+      GridApi.reload(formValues.value)
+    },
+  },
+  gridConfig: { columns: gridColumns },
+  fetchDataApi: SystemPostApi.getPostPage,
 })
 
 const handleCommand = async (command: string, row: Recordable) => {
-  if (command === 'deptSelect') {
-    await GridApi.formApi.resetForm()
-    await GridApi.formApi.setFieldValue('deptId', row.id, false)
-    await GridApi.formApi.submitForm()
-  }
+  console.log(command, row)
 }
 </script>
 <template>
   <PageLayout>
+    <template #header>
+      <SearchForm />
+    </template>
     <GridTable>
       <template #status="{ row }">
         <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="row.status" />

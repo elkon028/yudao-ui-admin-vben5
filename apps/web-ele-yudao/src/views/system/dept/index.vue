@@ -1,45 +1,16 @@
 <script lang="ts" setup>
 import { useAccess } from '@vben/access'
 
-import { DeptApi, UserApi } from '#/api'
-import { DICT_TYPE, getIntDictOptions } from '#/utils'
+import { SystemDeptApi, SystemUserApi } from '#/api'
+
+import { gridColumns } from './data'
 
 const { hasAccessByCodes } = useAccess()
 
-const formSchema = [
-  {
-    label: '部门名称',
-    component: 'Input',
-    fieldName: 'name',
-    componentProps: {
-      placeholder: '模糊查询部门名称',
-    },
-  },
-  {
-    label: '状态',
-    component: 'Select',
-    fieldName: 'status',
-    componentProps: {
-      options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
-    },
-  },
-]
-
-const columns = [
-  { title: '部门编号', field: 'id', align: 'center' },
-  { title: '部门名称', field: 'name', treeNode: true },
-  { title: '负责人', field: 'leaderUser' },
-  { title: '排序值', field: 'sort', align: 'center' },
-  { title: '状态', field: 'status', align: 'center', slots: { default: 'status' } },
-  { title: '创建时间', field: 'createTime', formatter: 'formatDateTime' },
-  { title: '操作', slots: { default: 'action' } },
-]
-
 const [GridTable, GridApi] = useGridTable({
   title: '部门列表',
-  formConfig: { schema: formSchema },
   gridConfig: {
-    columns,
+    columns: gridColumns,
     treeConfig: {
       transform: true,
       parentField: 'parentId',
@@ -49,16 +20,16 @@ const [GridTable, GridApi] = useGridTable({
       enabled: false,
     },
   },
-  fetchDataApi: DeptApi.getDeptPage,
+  fetchDataApi: SystemDeptApi.getDeptList,
   afterFetchData: async (data: Recordable[]) => {
     const ids = data.reduce((result, item) => {
       if (item.leaderUserId) {
-        result.push(item.leaderUserId)
+        result.push(item.leaderUserId as number)
       }
       return result
     }, [] as number[])
 
-    const userList = await UserApi.getSimpleUserList(ids.join(','))
+    const userList = await SystemUserApi.getSimpleUserList(ids as number[])
     data.forEach((item) => {
       item.leaderUser = userList.find((user) => user.id === item.leaderUserId)?.nickname
     })

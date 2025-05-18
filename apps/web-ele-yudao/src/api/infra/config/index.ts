@@ -1,48 +1,55 @@
 import { requestClient } from '#/api/request'
 
-export interface ConfigVO {
-  id: number | undefined
-  category: string
-  name: string
-  key: string
-  value: string
-  type: number
-  visible: boolean
-  remark: string
-  createTime: Date
+export namespace InfraConfigApi {
+  /** 参数配置信息 */
+  export interface Config {
+    id?: number
+    category: string
+    name: string
+    key: string
+    value: string
+    type: number
+    visible: boolean
+    remark: string
+    createTime?: Date
+  }
 }
 
-// 查询参数列表
-export const getConfigPage = (params: PageParam) => {
-  return requestClient.get('/infra/config/page', { params })
+/** 查询参数列表 */
+export function getConfigPage(params: PageParam) {
+  return requestClient.get<PageResult<InfraConfigApi.Config>>('/infra/config/page', {
+    params,
+  })
 }
 
-// 查询参数详情
-export const getConfig = (id: number) => {
-  return requestClient.get(`/infra/config/get?id=${id}`)
+/** 查询参数详情 */
+export function getConfig(id: number) {
+  return requestClient.get<InfraConfigApi.Config>(`/infra/config/get?id=${id}`)
 }
 
-// 根据参数键名查询参数值
-export const getConfigKey = (configKey: string) => {
-  return requestClient.get(`/infra/config/get-value-by-key?key=${configKey}`)
+/** 根据参数键名查询参数值 */
+export function getConfigKey(configKey: string) {
+  return requestClient.get<string>(`/infra/config/get-value-by-key?key=${configKey}`)
 }
 
-// 新增参数
-export const createConfig = (data: ConfigVO) => {
+/** 新增参数 */
+export function createConfig(data: InfraConfigApi.Config) {
   return requestClient.post('/infra/config/create', data)
 }
 
-// 修改参数
-export const updateConfig = (data: ConfigVO) => {
+/** 修改参数 */
+export function updateConfig(data: InfraConfigApi.Config) {
   return requestClient.put('/infra/config/update', data)
 }
 
-// 删除参数
-export const deleteConfig = (id: number) => {
+/** 删除参数 */
+export function deleteConfig(id: number) {
   return requestClient.delete(`/infra/config/delete?id=${id}`)
 }
 
-// 导出参数
-export const exportConfig = (params: any) => {
-  return requestClient.download('/infra/config/export', { params })
+/** 导出参数 */
+export function exportConfig(params: any) {
+  return requestClient.download('/infra/config/export', {
+    params,
+  })
 }

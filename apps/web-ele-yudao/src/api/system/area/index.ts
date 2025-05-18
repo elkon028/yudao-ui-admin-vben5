@@ -1,10 +1,24 @@
 import { requestClient } from '#/api/request'
-// 获得地区树
-export const getAreaTree = async () => {
-  return await requestClient.get('/system/area/tree')
+
+export namespace SystemAreaApi {
+  /** 地区信息 */
+  export interface Area {
+    id?: number
+    name: string
+    code: string
+    parentId?: number
+    sort?: number
+    status?: number
+    createTime?: Date
+  }
 }
 
-// 获得 IP 对应的地区名
-export const getAreaByIp = async (ip: string) => {
-  return await requestClient.get(`/system/area/get-by-ip?ip=${ip}`)
+/** 获得地区树 */
+export function getAreaTree() {
+  return requestClient.get<SystemAreaApi.Area[]>('/system/area/tree')
+}
+
+/** 获得 IP 对应的地区名 */
+export function getAreaByIp(ip: string) {
+  return requestClient.get<string>(`/system/area/get-by-ip?ip=${ip}`)
 }

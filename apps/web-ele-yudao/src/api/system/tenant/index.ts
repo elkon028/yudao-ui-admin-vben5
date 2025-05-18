@@ -1,62 +1,58 @@
 import { requestClient } from '#/api/request'
 
-export interface TenantVO {
-  id: number
-  name: string
-  contactName: string
-  contactMobile: string
-  status: number
-  domain: string
-  packageId: number
-  username: string
-  password: string
-  expireTime: Date
-  accountCount: number
-  createTime: Date
+export namespace SystemTenantApi {
+  /** 租户信息 */
+  export interface Tenant {
+    id?: number
+    name: string
+    packageId: number
+    contactName: string
+    contactMobile: string
+    accountCount: number
+    expireTime: Date
+    website: string
+    status: number
+  }
 }
 
-export interface TenantPageReqVO extends PageParam {
-  name?: string
-  contactName?: string
-  contactMobile?: string
-  status?: number
-  createTime?: Date[]
+/** 租户列表 */
+export function getTenantPage(params: PageParam) {
+  return requestClient.get<PageResult<SystemTenantApi.Tenant>>('/system/tenant/page', { params })
 }
 
-export interface TenantExportReqVO {
-  name?: string
-  contactName?: string
-  contactMobile?: string
-  status?: number
-  createTime?: Date[]
+/** 获取租户精简信息列表 */
+export function getSimpleTenantList() {
+  return requestClient.get<SystemTenantApi.Tenant[]>('/system/tenant/simple-list')
 }
 
-// 查询租户列表
-export const getTenantPage = (params: TenantPageReqVO) => {
-  return requestClient.get('/system/tenant/page', { params })
+/** 查询租户详情 */
+export function getTenant(id: number) {
+  return requestClient.get<SystemTenantApi.Tenant>(`/system/tenant/get?id=${id}`)
 }
 
-// 查询租户详情
-export const getTenant = (id: number) => {
-  return requestClient.get(`/system/tenant/get?id=${id}`)
+/** 获取租户精简信息列表 */
+export function getTenantList() {
+  return requestClient.get<SystemTenantApi.Tenant[]>('/system/tenant/simple-list')
 }
 
-// 新增租户
-export const createTenant = (data: TenantVO) => {
+/** 新增租户 */
+export function createTenant(data: SystemTenantApi.Tenant) {
   return requestClient.post('/system/tenant/create', data)
 }
 
-// 修改租户
-export const updateTenant = (data: TenantVO) => {
+/** 修改租户 */
+export function updateTenant(data: SystemTenantApi.Tenant) {
   return requestClient.put('/system/tenant/update', data)
 }
 
-// 删除租户
-export const deleteTenant = (id: number) => {
+/** 删除租户 */
+export function deleteTenant(id: number) {
   return requestClient.delete(`/system/tenant/delete?id=${id}`)
 }
 
-// 导出租户
-export const exportTenant = (params: TenantExportReqVO) => {
-  return requestClient.download('/system/tenant/export-excel', { params })
+/** 导出租户 */
+export function exportTenant(params: any) {
+  return requestClient.download('/system/tenant/export-excel', {
+    params,
+  })
 }

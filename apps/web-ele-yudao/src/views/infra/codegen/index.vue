@@ -1,68 +1,29 @@
 <script lang="ts" setup>
 import { useAccess } from '@vben/access'
 
-import { CodegenApi, DataSourceConfigApi } from '#/api'
+import { InfraCodegenApi, InfraDataSourceConfigApi } from '#/api'
 import { useGridTable } from '#/hooks/useGridTable'
+
+import { formColumns, gridColumns } from './data'
 
 const { hasAccessByCodes } = useAccess()
 
-const formSchema = [
-  {
-    label: '表名称',
-    component: 'Input',
-    fieldName: 'tableName',
-    componentProps: {
-      placeholder: '模糊查询表名称',
-    },
-  },
-  {
-    label: '表描述',
-    component: 'Input',
-    fieldName: 'tableComment',
-    componentProps: {
-      placeholder: '模糊查询表描述',
-    },
-  },
-  {
-    label: '创建时间',
-    component: 'DatePicker',
-    fieldName: 'createTime',
-    componentProps: {
-      type: 'daterange',
-    },
-  },
-]
-
-const columns = [
-  { title: '序号', type: 'seq', width: 50 },
-  { title: '数据源', field: 'dataSource', align: 'left', slots: { default: 'dataSource' } },
-  { title: '表名称', field: 'tableName' },
-  { title: '表描述', field: 'tableComment' },
-  { title: '实体', field: 'className' },
-  { title: '创建时间', field: 'createTime', formatter: 'formatDateTime' },
-  { title: '更新时间', field: 'updateTime', formatter: 'formatDateTime' },
-  {
-    title: '操作',
-    field: 'action',
-    fixed: 'right',
-    align: 'center',
-    slots: { default: 'action' },
-  },
-]
-
-const [GridTable, GridApi] = useGridTable({
+const [GridTable, GridApi, SearchForm, formValues] = useGridTable({
   title: '表列表',
   formConfig: {
-    schema: formSchema,
+    columns: formColumns,
+    onSubmit: () => {
+      GridApi.reload(formValues.value)
+    },
   },
-  gridConfig: { columns },
-  fetchDataApi: CodegenApi.getCodegenTablePage,
+  gridConfig: { columns: gridColumns },
+  fetchDataApi: InfraCodegenApi.getCodegenTablePage,
 })
 
 // 数据源列表
-const dataSource = ref<DataSourceConfigApi.DataSourceConfigVO[]>([])
+const dataSource = ref<InfraDataSourceConfigApi.InfraDataSourceConfigApi.DataSourceConfig[]>([])
 onMounted(async () => {
-  dataSource.value = await DataSourceConfigApi.getDataSourceConfigList()
+  dataSource.value = await InfraDataSourceConfigApi.getDataSourceConfigList()
 })
 
 const handleCommand = async (command: string, row: Recordable) => {
@@ -74,6 +35,9 @@ const handleCommand = async (command: string, row: Recordable) => {
 
 <template>
   <PageLayout>
+    <template #header>
+      <SearchForm />
+    </template>
     <GridTable>
       <template #dataSource="{ row }">
         {{ dataSource.find((config) => config.id === row.dataSourceConfigId)?.name }}

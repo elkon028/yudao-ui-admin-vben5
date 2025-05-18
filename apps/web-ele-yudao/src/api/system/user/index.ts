@@ -1,73 +1,78 @@
 import { requestClient } from '#/api/request'
 
-export interface UserVO {
-  id: number
-  username: string
-  nickname: string
-  deptId: number
-  postIds: string[]
-  email: string
-  mobile: string
-  sex: number
-  avatar: string
-  loginIp: string
-  status: number
-  remark: string
-  loginDate: Date
-  createTime: Date
+export namespace SystemUserApi {
+  /** 用户信息 */
+  export interface User {
+    id?: number
+    username: string
+    nickname: string
+    deptId: number
+    postIds: string[]
+    email: string
+    mobile: string
+    sex: number
+    avatar: string
+    loginIp: string
+    status: number
+    remark: string
+    createTime?: Date
+  }
 }
 
-// 查询用户管理列表
-export const getUserPage = (params: PageParam) => {
-  return requestClient.get('/system/user/page', { params })
+/** 查询用户管理列表 */
+export function getUserPage(params: PageParam) {
+  return requestClient.get<PageResult<SystemUserApi.User>>('/system/user/page', { params })
 }
 
-// 查询所有用户列表
-export const getAllUser = () => {
-  return requestClient.get('/system/user/all')
+/** 查询用户详情 */
+export function getUser(id: number) {
+  return requestClient.get<SystemUserApi.User>(`/system/user/get?id=${id}`)
 }
 
-// 查询用户详情
-export const getUser = (id: number) => {
-  return requestClient.get(`/system/user/get?id=${id}`)
-}
-
-// 新增用户
-export const createUser = (data: UserVO) => {
+/** 新增用户 */
+export function createUser(data: SystemUserApi.User) {
   return requestClient.post('/system/user/create', data)
 }
 
-// 修改用户
-export const updateUser = (data: UserVO) => {
+/** 修改用户 */
+export function updateUser(data: SystemUserApi.User) {
   return requestClient.put('/system/user/update', data)
 }
 
-// 删除用户
-export const deleteUser = (id: number) => {
+/** 删除用户 */
+export function deleteUser(id: number) {
   return requestClient.delete(`/system/user/delete?id=${id}`)
 }
 
-// 导出用户
-export const exportUser = (params: Recordable) => {
-  return requestClient.download('/system/user/export', { params })
+/** 导出用户 */
+export function exportUser(params: any) {
+  return requestClient.download('/system/user/export', params)
 }
 
-// 下载用户导入模板
-export const importUserTemplate = () => {
+/** 下载用户导入模板 */
+export function importUserTemplate() {
   return requestClient.download('/system/user/get-import-template')
 }
 
-// 用户密码重置
-export const resetUserPwd = (id: number, password: string) => {
+/** 导入用户 */
+export function importUser(file: File, updateSupport: boolean) {
+  return requestClient.upload('/system/user/import', {
+    file,
+    updateSupport,
+  })
+}
+
+/** 用户密码重置 */
+export function resetUserPassword(id: number, password: string) {
   return requestClient.put('/system/user/update-password', { id, password })
 }
 
-// 用户状态修改
-export const updateUserStatus = (id: number, status: number) => {
+/** 用户状态修改 */
+export function updateUserStatus(id: number, status: number) {
   return requestClient.put('/system/user/update-status', { id, status })
 }
 
-// 获取用户精简信息列表
-export const getSimpleUserList = (ids?: string): Promise<UserVO[]> => {
-  return requestClient.get('/system/user/simple-list', { params: { ids } })
+/** 获取用户精简信息列表 */
+export function getSimpleUserList(ids: number[]) {
+  return requestClient.get<SystemUserApi.User[]>('/system/user/simple-list', { params: { ids } })
 }

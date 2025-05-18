@@ -1,2 +1,2 @@
-export * from './dict.data'
-export * from './dict.type'
+export * as SystemDictDataApi from './data'
+export * as SystemDictTypeApi from './type'

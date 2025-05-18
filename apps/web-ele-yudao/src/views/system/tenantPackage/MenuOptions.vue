@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ElTreeV2 } from 'element-plus'
 
-import { MenuApi } from '#/api'
+import { SystemMenuApi } from '#/api'
 import { arrayToTree } from '#/utils'
 
 const modelValue = defineModel<number[]>({ default: [] })
@@ -19,7 +19,7 @@ const checkedKeys = ref<number[]>([]) // 选中的菜单项
 
 onMounted(async () => {
   loading.value = true
-  menuData.value = arrayToTree(await MenuApi.getSimpleMenusList(), 'parentId', (current) => {
+  menuData.value = arrayToTree(await SystemMenuApi.getSimpleMenusList(), 'parentId', (current) => {
     menuItems.value.push(current)
   })
   loading.value = false

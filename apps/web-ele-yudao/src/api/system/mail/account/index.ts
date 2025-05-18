@@ -1,42 +1,48 @@
 import { requestClient } from '#/api/request'
 
-export interface MailAccountVO {
-  id: number
-  mail: string
-  username: string
-  password: string
-  host: string
-  port: number
-  sslEnable: boolean
-  starttlsEnable: boolean
+export namespace SystemMailAccountApi {
+  /** 邮箱账号 */
+  export interface MailAccount {
+    id: number
+    mail: string
+    username: string
+    password: string
+    host: string
+    port: number
+    sslEnable: boolean
+    starttlsEnable: boolean
+    status: number
+    createTime: Date
+    remark: string
+  }
 }
 
-// 查询邮箱账号列表
-export const getMailAccountPage = async (params: PageParam) => {
-  return await requestClient.get('/system/mail-account/page', { params })
+/** 查询邮箱账号列表 */
+export function getMailAccountPage(params: PageParam) {
+  return requestClient.get<PageResult<SystemMailAccountApi.MailAccount>>('/system/mail-account/page', { params })
 }
 
-// 查询邮箱账号详情
-export const getMailAccount = async (id: number) => {
-  return await requestClient.get(`/system/mail-account/get?id=${id}`)
+/** 查询邮箱账号详情 */
+export function getMailAccount(id: number) {
+  return requestClient.get<SystemMailAccountApi.MailAccount>(`/system/mail-account/get?id=${id}`)
 }
 
-// 新增邮箱账号
-export const createMailAccount = async (data: MailAccountVO) => {
-  return await requestClient.post('/system/mail-account/create', data)
+/** 新增邮箱账号 */
+export function createMailAccount(data: SystemMailAccountApi.MailAccount) {
+  return requestClient.post('/system/mail-account/create', data)
 }
 
-// 修改邮箱账号
-export const updateMailAccount = async (data: MailAccountVO) => {
-  return await requestClient.put('/system/mail-account/update', data)
+/** 修改邮箱账号 */
+export function updateMailAccount(data: SystemMailAccountApi.MailAccount) {
+  return requestClient.put('/system/mail-account/update', data)
 }
 
-// 删除邮箱账号
-export const deleteMailAccount = async (id: number) => {
-  return await requestClient.delete(`/system/mail-account/delete?id=${id}`)
+/** 删除邮箱账号 */
+export function deleteMailAccount(id: number) {
+  return requestClient.delete(`/system/mail-account/delete?id=${id}`)
 }
 
-// 获得邮箱账号精简列表
-export const getSimpleMailAccountList = async () => {
-  return requestClient.get('/system/mail-account/simple-list')
+/** 获得邮箱账号精简列表 */
+export function getSimpleMailAccountList() {
+  return requestClient.get<SystemMailAccountApi.MailAccount[]>('/system/mail-account/simple-list')
 }

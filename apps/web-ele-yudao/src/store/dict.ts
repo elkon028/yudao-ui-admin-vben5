@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 
-import { DictApi } from '#/api'
+import { SystemDictDataApi } from '#/api'
 import { CACHE_KEY, useCache } from '#/hooks/useCache'
 
 const { wsCache } = useCache('sessionStorage')
@@ -24,10 +24,10 @@ export const useDictStore = defineStore('dict', {
   },
   actions: {
     async fetchDictMap() {
-      const res = await DictApi.getSimpleDictDataList()
+      const res = await SystemDictDataApi.getSimpleDictDataList()
       // 设置数据
       const dictDataMap: Recordable = {}
-      res.forEach((dictData: DictVO.Data) => {
+      res.forEach((dictData: SystemDictDataApi.SystemDictDataApi.DictData) => {
         // 获得 dictType 层级
         const enumValueObj = dictDataMap[dictData.dictType]
         if (!enumValueObj) {

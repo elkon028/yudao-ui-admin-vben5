@@ -1,19 +1,17 @@
-import type { ComponentRecordType, GenerateMenuAndRoutesOptions } from '@vben/types'
+import type { AppRouteRecordRaw, ComponentRecordType, GenerateMenuAndRoutesOptions } from '@vben/types'
 
 import { generateAccessible } from '@vben/access'
 import { preferences } from '@vben/preferences'
+import { useAccessStore } from '@vben/stores'
 
-import { ElMessage } from 'element-plus'
-
-import { getAllMenusApi } from '#/api'
 import { BasicLayout, IFrameView } from '#/layouts'
-import { $t } from '#/locales'
+import { convertServerMenuToRouteRecordStringComponent } from '#/utils'
 
 const forbiddenComponent = () => import('#/views/_core/fallback/forbidden.vue')
 
 async function generateAccess(options: GenerateMenuAndRoutesOptions) {
   const pageMap: ComponentRecordType = import.meta.glob('../views/**/*.vue')
-
+  const accessStore = useAccessStore()
   const layoutMap: ComponentRecordType = {
     BasicLayout,
     IFrameView,
@@ -22,11 +20,10 @@ async function generateAccess(options: GenerateMenuAndRoutesOptions) {
   return await generateAccessible(preferences.app.accessMode, {
     ...options,
     fetchMenuListAsync: async () => {
-      ElMessage({
-        duration: 1500,
-        message: `${$t('common.loadingMenu')}...`,
-      })
-      return await getAllMenusApi()
+      // 由于 yudao 通过 accessStore 读取，所以不在进行 message.loading 提示
+      // @ts-ignore 补充说明：accessStore.accessMenus 一开始是 AppRouteRecordRaw 类型（后端加载），后面被赋值成 MenuRecordRaw 类型（前端转换）
+      const accessMenus = accessStore.accessMenus as AppRouteRecordRaw[]
+      return convertServerMenuToRouteRecordStringComponent(accessMenus)
     },
     // 可以指定没有权限跳转403页面
     forbiddenComponent,

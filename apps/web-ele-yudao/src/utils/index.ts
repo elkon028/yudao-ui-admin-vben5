@@ -1,4 +1,88 @@
+import type { AppRouteRecordRaw, RouteRecordStringComponent } from '@vben/types'
+
+import { isHttpUrl } from '@vben/utils'
+
 export * from './array'
 export * from './dict'
 export * from './enums'
 export * from '@vben/utils'
+
+export function isTenantEnable(): boolean {
+  return import.meta.env.VITE_APP_TENANT_ENABLE === 'true'
+}
+
+export function isCaptchaEnable(): boolean {
+  return import.meta.env.VITE_APP_CAPTCHA_ENABLE === 'true'
+}
+
+/**
+ * 转换后端菜单数据为路由数据
+ * @param menuList 后端菜单数据
+ * @param parent 父级菜单
+ * @returns 路由数据
+ */
+export function convertServerMenuToRouteRecordStringComponent(
+  menuList: AppRouteRecordRaw[],
+  parent = '',
+): RouteRecordStringComponent[] {
+  const menus: RouteRecordStringComponent[] = []
+  menuList.forEach((menu) => {
+    // 处理顶级链接菜单
+    if (isHttpUrl(menu.path) && menu.parentId === 0) {
+      const urlMenu: RouteRecordStringComponent = {
+        component: 'IFrameView',
+        meta: {
+          hideInMenu: !menu.visible,
+          icon: menu.icon,
+          link: menu.path,
+          orderNo: menu.sort,
+          title: menu.name,
+        },
+        name: menu.name,
+        path: `/${menu.path}/index`,
+      }
+      menus.push(urlMenu)
+      return
+    } else if (menu.children && menu.parentId === 0) {
+      menu.component = 'BasicLayout'
+    } else if (!menu.children) {
+      menu.component = menu.component as string
+    }
+    if (menu.component === 'Layout') {
+      menu.component = 'BasicLayout'
+    }
+
+    if (menu.children && menu.parentId !== 0) {
+      menu.component = ''
+    }
+
+    // path
+    if (parent) {
+      menu.path = `${parent}/${menu.path}`
+    }
+
+    if (!menu.path.startsWith('/')) {
+      menu.path = `/${menu.path}`
+    }
+
+    const buildMenu: RouteRecordStringComponent = {
+      component: menu.component,
+      meta: {
+        hideInMenu: !menu.visible,
+        icon: menu.icon,
+        keepAlive: menu.keepAlive,
+        orderNo: menu.sort,
+        title: menu.name,
+      },
+      name: menu.name + menu.id, // add by 芋艿：防止 name 重复，加上 id
+      path: menu.path,
+    }
+
+    if (menu.children && menu.children.length > 0) {
+      buildMenu.children = convertServerMenuToRouteRecordStringComponent(menu.children, menu.path)
+    }
+
+    menus.push(buildMenu)
+  })
+  return menus
+}

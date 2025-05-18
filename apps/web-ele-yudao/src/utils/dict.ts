@@ -1,4 +1,4 @@
-import { DictApi } from '#/api'
+import { SystemDictDataApi } from '#/api'
 /**
  * 数据字典工具类
  */
@@ -22,13 +22,13 @@ export const getDictOptions = (dictType: string) => {
   return dictStore.getDictByType(dictType) || []
 }
 
-export const getIntDictOptions = (dictType: string): DictApi.DictDataVO[] => {
-  // 获得通用的 DictApi.DictDataVO 列表
-  const dictOptions: DictApi.DictDataVO[] = getDictOptions(dictType)
-  // 转换成 number 类型的 NumberDictApi.DictDataVO 类型
+export const getIntDictOptions = (dictType: string): SystemDictDataApi.SystemDictDataApi.DictData[] => {
+  // 获得通用的 SystemDictDataApi.SystemDictDataApi.DictData 列表
+  const dictOptions: SystemDictDataApi.SystemDictDataApi.DictData[] = getDictOptions(dictType)
+  // 转换成 number 类型的 NumberSystemDictDataApi.SystemDictDataApi.DictData 类型
   // why 需要特殊转换：避免 IDEA 在 v-for="dict in getIntDictOptions(...)" 时，el-option 的 key 会告警
-  const dictOption: DictApi.DictDataVO[] = []
-  dictOptions.forEach((dict: DictApi.DictDataVO) => {
+  const dictOption: SystemDictDataApi.SystemDictDataApi.DictData[] = []
+  dictOptions.forEach((dict: SystemDictDataApi.SystemDictDataApi.DictData) => {
     dictOption.push({
       ...dict,
       value: Number.parseInt(`${dict.value}`),
@@ -38,9 +38,9 @@ export const getIntDictOptions = (dictType: string): DictApi.DictDataVO[] => {
 }
 
 export const getStrDictOptions = (dictType: string) => {
-  const dictOptions: DictApi.DictDataVO[] = getDictOptions(dictType)
-  const dictOption: DictApi.DictDataVO[] = []
-  dictOptions.forEach((dict: DictApi.DictDataVO) => {
+  const dictOptions: SystemDictDataApi.SystemDictDataApi.DictData[] = getDictOptions(dictType)
+  const dictOption: SystemDictDataApi.SystemDictDataApi.DictData[] = []
+  dictOptions.forEach((dict: SystemDictDataApi.SystemDictDataApi.DictData) => {
     dictOption.push({
       ...dict,
       value: `${dict.value}`,
@@ -50,9 +50,9 @@ export const getStrDictOptions = (dictType: string) => {
 }
 
 export const getBoolDictOptions = (dictType: string) => {
-  const dictOption: DictApi.DictDataVO[] = []
-  const dictOptions: DictApi.DictDataVO[] = getDictOptions(dictType)
-  dictOptions.forEach((dict: DictApi.DictDataVO) => {
+  const dictOption: SystemDictDataApi.SystemDictDataApi.DictData[] = []
+  const dictOptions: SystemDictDataApi.SystemDictDataApi.DictData[] = getDictOptions(dictType)
+  dictOptions.forEach((dict: SystemDictDataApi.SystemDictDataApi.DictData) => {
     dictOption.push({
       ...dict,
       value: `${dict.value}` === 'true',
@@ -65,10 +65,10 @@ export const getBoolDictOptions = (dictType: string) => {
  * 获取指定字典类型的指定值对应的字典对象
  * @param dictType 字典类型
  * @param value 字典值
- * @return DictApi.DictDataVO 字典对象
+ * @return SystemDictDataApi.SystemDictDataApi.DictData 字典对象
  */
-export const getDictObj = (dictType: string, value: any): DictApi.DictDataVO | undefined => {
-  const dictOptions: DictApi.DictDataVO[] = getDictOptions(dictType)
+export const getDictObj = (dictType: string, value: any): SystemDictDataApi.SystemDictDataApi.DictData | undefined => {
+  const dictOptions: SystemDictDataApi.SystemDictDataApi.DictData[] = getDictOptions(dictType)
   for (const dict of dictOptions) {
     if (dict.value === `${value}`) {
       return dict
@@ -84,9 +84,9 @@ export const getDictObj = (dictType: string, value: any): DictApi.DictDataVO | u
  * @return 字典名称
  */
 export const getDictLabel = (dictType: string, value: any): string => {
-  const dictOptions: DictApi.DictDataVO[] = getDictOptions(dictType)
+  const dictOptions: SystemDictDataApi.SystemDictDataApi.DictData[] = getDictOptions(dictType)
   const dictLabel = ref('')
-  dictOptions.forEach((dict: DictApi.DictDataVO) => {
+  dictOptions.forEach((dict: SystemDictDataApi.SystemDictDataApi.DictData) => {
     if (dict.value === `${value}`) {
       dictLabel.value = dict.label
     }

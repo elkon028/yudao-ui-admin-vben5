@@ -1,75 +1,34 @@
 <script lang="ts" setup>
 import { useAccess } from '@vben/access'
 
-import { RoleApi } from '#/api'
-import { DICT_TYPE, getIntDictOptions } from '#/utils'
+import { SystemRoleApi } from '#/api'
+import { DICT_TYPE } from '#/utils'
+
+import { formColumns, gridColumns } from './data'
 
 const { hasAccessByCodes } = useAccess()
 
-const formSchema = [
-  {
-    label: '角色名称',
-    component: 'Input',
-    fieldName: 'name',
-    componentProps: {
-      placeholder: '模糊查询角色名称',
-    },
-  },
-  {
-    label: '角色标识',
-    component: 'Input',
-    fieldName: 'code',
-    componentProps: {
-      placeholder: '模糊查询角色标识',
-    },
-  },
-  {
-    label: '状态',
-    component: 'Select',
-    fieldName: 'status',
-    componentProps: {
-      options: getIntDictOptions(DICT_TYPE.COMMON_STATUS),
-    },
-  },
-  {
-    label: '创建时间',
-    component: 'DatePicker',
-    fieldName: 'createTime',
-    componentProps: {
-      type: 'daterange',
-    },
-  },
-]
-
-const columns = [
-  { title: '角色编号', field: 'id', align: 'center' },
-  { title: '角色名称', field: 'name' },
-  { title: '角色类型', field: 'type', align: 'center', slots: { default: 'type' } },
-  { title: '角色标识', field: 'code', align: 'center' },
-  { title: '显示顺序', field: 'sort', align: 'center' },
-  { title: '状态', field: 'status', align: 'center', slots: { default: 'status' } },
-  { title: '备注', field: 'remark' },
-  { title: '创建时间', field: 'createTime', formatter: 'formatDateTime' },
-  { title: '操作', slots: { default: 'action' } },
-]
-
-const [GridTable, GridApi] = useGridTable({
+const [GridTable, GridApi, SearchForm, formValues] = useGridTable({
   title: '角色列表',
-  formConfig: { schema: formSchema },
-  gridConfig: { columns },
-  fetchDataApi: RoleApi.getRolePage,
+  formConfig: {
+    columns: formColumns,
+    onSubmit: () => {
+      GridApi.reload(formValues.value)
+    },
+  },
+  gridConfig: { columns: gridColumns },
+  fetchDataApi: SystemRoleApi.getRolePage,
 })
 
 const handleCommand = async (command: string, row: Recordable) => {
-  if (command === 'deptSelect') {
-    await GridApi.formApi.resetForm()
-    await GridApi.formApi.setFieldValue('deptId', row.id, false)
-    await GridApi.formApi.submitForm()
-  }
+  console.log(command, row)
 }
 </script>
 <template>
   <PageLayout>
+    <template #header>
+      <SearchForm />
+    </template>
     <GridTable>
       <template #type="{ row }">
         <DictTag :type="DICT_TYPE.SYSTEM_ROLE_TYPE" :value="row.type" />

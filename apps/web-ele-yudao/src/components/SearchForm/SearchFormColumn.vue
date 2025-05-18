@@ -6,7 +6,7 @@ const modelValue = defineModel<any>()
 </script>
 <template>
   <template v-if="column.type === 'Input'">
-    <el-input v-model="modelValue" clearable :placeholder="column.placeholder" />
+    <el-input v-model="modelValue" clearable :placeholder="column.placeholder || `模糊搜索${column.label}`" />
   </template>
   <template v-if="column.type === 'Select'">
     <el-select v-model="modelValue" clearable :placeholder="column.placeholder">

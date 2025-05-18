@@ -17,7 +17,7 @@ import { ElMessage } from 'element-plus'
 import qs from 'qs'
 
 import { useAuthStore } from '#/store'
-import { isObject } from '#/utils'
+import { isObject, isTenantEnable } from '#/utils'
 
 import { refreshTokenApi } from './core'
 
@@ -46,7 +46,17 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
    */
   async function doRefreshToken() {
     const accessStore = useAccessStore()
-    const { refreshToken, accessToken } = await refreshTokenApi(accessStore.refreshToken)
+    if (!accessStore.refreshToken) {
+      throw new Error('Refresh token is null!')
+    }
+
+    const resp = await refreshTokenApi(accessStore.refreshToken)
+    const { refreshToken = null, accessToken = null } = resp?.data?.data ?? {}
+    // 这里一定要抛出 resp.data，从而触发 authenticateResponseInterceptor 中，刷新令牌失败！！！
+    if (!accessToken) {
+      throw resp.data
+    }
+
     accessStore.setAccessToken(accessToken)
     accessStore.setRefreshToken(refreshToken)
     return accessToken
@@ -63,7 +73,10 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
 
       config.headers.Authorization = formatToken(accessStore.accessToken)
       config.headers['Accept-Language'] = preferences.app.locale
-      config.headers['tenant-id'] = import.meta.env.VITE_TENANT_ID
+      // 添加租户编号
+      config.headers['tenant-id'] = isTenantEnable() ? accessStore.tenantId : undefined
+      // 只有登录时，才设置 visit-tenant-id 访问租户
+      config.headers['visit-tenant-id'] = isTenantEnable() ? accessStore.visitTenantId : undefined
 
       return config
     },
@@ -109,9 +122,15 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
       // 这里可以根据业务进行定制,你可以拿到 error 内的信息进行定制化处理，根据不同的 code 做不同的提示，而不是直接使用 message.error 提示 msg
       // 当前mock接口返回的错误字段是 error 或者 message
       const responseData = error?.response?.data ?? {}
-      const errorMessage = responseData?.error ?? responseData?.message ?? ''
+      const errorMessage = responseData?.error ?? responseData?.message ?? responseData.msg ?? ''
+
+      // 特殊：避免 401 “账号未登录”，重复提示。因为，此时会跳转到登录界面，只需提示一次！！！
+      if (error?.data?.code === 401) {
+        return
+      }
+
       // 如果没有错误信息，则会根据状态码进行提示
-      ElMessage.error(errorMessage || responseData.msg || msg)
+      ElMessage.error(errorMessage || msg)
     }),
   )
 
@@ -129,3 +148,13 @@ export const requestClient = createRequestClient(apiURL, {
 })
 
 export const baseRequestClient = new RequestClient({ baseURL: apiURL })
+baseRequestClient.addRequestInterceptor({
+  fulfilled: (config) => {
+    const accessStore = useAccessStore()
+    // 添加租户编号
+    config.headers['tenant-id'] = isTenantEnable() ? accessStore.tenantId : undefined
+    // 只有登录时，才设置 visit-tenant-id 访问租户
+    config.headers['visit-tenant-id'] = isTenantEnable() ? accessStore.visitTenantId : undefined
+    return config
+  },
+})
