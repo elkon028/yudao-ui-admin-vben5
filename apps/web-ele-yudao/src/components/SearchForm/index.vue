@@ -64,7 +64,7 @@ onMounted(() => {
           <el-button type="default" @click="onReset()"> 重置 </el-button>
           <el-button type="primary" @click="onSubmit(formValues)">搜索</el-button>
           <slot name="after-button"></slot>
-          <el-button class="!p-2" v-if="extendEnabled" @click="expanded = !expanded">
+          <el-button class="!p-2" v-if="extendEnabled" title="展开更多条件" @click="expanded = !expanded">
             <Icon
               icon="solar:double-alt-arrow-right-line-duotone"
               width="20"

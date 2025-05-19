@@ -1,9 +1,14 @@
 <script lang="ts" setup>
 import { useAccess } from '@vben/access'
+import { useVbenModal } from '@vben/common-ui'
+import { $t } from '@vben/locales'
 
 import { SystemUserApi } from '#/api'
 
 import { formColumns, gridColumns } from './data'
+import AssignRoleForm from './modules/assign-role-form.vue'
+import ResetPasswordForm from './modules/reset-password-form.vue'
+import UserForm from './modules/user-form.vue'
 
 const { hasAccessByCodes } = useAccess()
 
@@ -15,19 +20,50 @@ const [GridTable, GridApi, SearchForm, formValues] = useGridTable({
       GridApi.reload(formValues.value)
     },
   },
-  gridConfig: { columns: gridColumns },
+  gridConfig: {
+    columns: gridColumns,
+    toolbarConfig: {
+      import: true,
+    },
+  },
   fetchDataApi: SystemUserApi.getUserPage,
 })
 
-const handleCommand = async (command: string, row: Recordable) => {
-  if (command === 'deptSelect') {
-    formValues.value.deptId = row.id
+const [UserFormModal, UserFormModalApi] = useVbenModal({
+  connectedComponent: UserForm,
+  destroyOnClose: true,
+})
+
+const [AssignRoleModal, assignRoleModalApi] = useVbenModal({
+  connectedComponent: AssignRoleForm,
+  destroyOnClose: true,
+})
+
+const [ResetPasswordModal, resetPasswordModalApi] = useVbenModal({
+  connectedComponent: ResetPasswordForm,
+  destroyOnClose: true,
+})
+
+const handleCommand = async (command: string, row?: Recordable) => {
+  if (command === 'assignRole') {
+    assignRoleModalApi.setData(row).open()
+  } else if (command === 'resetPassword') {
+    resetPasswordModalApi.setData(row).open()
+  } else if (command === 'update') {
+    UserFormModalApi.setData(row).open()
+  } else if (command === 'create') {
+    UserFormModalApi.setData({}).open()
+  } else if (command === 'deptSelect') {
+    formValues.value.deptId = row?.id
     GridApi.reload(formValues.value)
   }
 }
 </script>
 <template>
   <PageLayout>
+    <UserFormModal @success="GridApi.query()" />
+    <AssignRoleModal @success="GridApi.query()" />
+    <ResetPasswordModal @success="GridApi.query()" />
     <el-container class="gap-4">
       <el-aside width="240px">
         <SystemUserDeptTree v-model="formValues.deptId" @node-click="handleCommand('deptSelect', $event)" />
@@ -39,6 +75,28 @@ const handleCommand = async (command: string, row: Recordable) => {
           </el-header>
           <el-main>
             <GridTable>
+              <template #toolbar-tools>
+                <ElButton type="primary" @click="handleCommand('create')" v-access:code="['system:user:create']">
+                  <Icon icon="ep:plus" />
+                  {{ $t('ui.actionTitle.create', ['用户']) }}
+                </ElButton>
+                <ElButton
+                  type="primary"
+                  class="ml-2"
+                  @click="handleCommand('export')"
+                  v-access:code="['system:user:export']">
+                  <Icon icon="ep:download" />
+                  {{ $t('ui.actionTitle.export') }}
+                </ElButton>
+                <ElButton
+                  type="primary"
+                  class="ml-2"
+                  @click="handleCommand('import')"
+                  v-access:code="['system:user:import']">
+                  <Icon icon="ep:upload" />
+                  {{ $t('ui.actionTitle.import', ['用户']) }}
+                </ElButton>
+              </template>
               <template #status="{ row }">
                 <el-switch
                   v-model="row.status"
@@ -48,7 +106,11 @@ const handleCommand = async (command: string, row: Recordable) => {
                   @change="handleCommand('switchStatus', row)" />
               </template>
               <template #action="{ row }">
-                <el-button type="primary" link v-access:code="['system:user:update']">
+                <el-button
+                  type="primary"
+                  link
+                  v-access:code="['system:user:update']"
+                  @click="handleCommand('update', row)">
                   <Icon icon="ep:edit" />
                   <span>修改</span>
                 </el-button>

@@ -3,7 +3,7 @@ import { requestClient } from '#/api/request'
 export namespace SystemDictDataApi {
   /** 字典数据 */
   export type DictData = {
-    colorType: string
+    colorType: '' | 'danger' | 'info' | 'success' | 'warning'
     createTime: Date
     cssClass: string
     dictType: string

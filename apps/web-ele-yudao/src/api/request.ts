@@ -124,8 +124,10 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
       const responseData = error?.response?.data ?? {}
       const errorMessage = responseData?.error ?? responseData?.message ?? responseData.msg ?? ''
 
+      /** 添加错误码判断 */
+      const errorCode = error?.data?.code
       // 特殊：避免 401 “账号未登录”，重复提示。因为，此时会跳转到登录界面，只需提示一次！！！
-      if (error?.data?.code === 401) {
+      if (errorCode === 401) {
         return
       }
 

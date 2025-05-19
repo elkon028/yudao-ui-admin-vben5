@@ -11,7 +11,7 @@ export interface PageProps {
   contentClass?: string
   autoContentHeight?: boolean
   scroll?: boolean
-  headerClass?: string
+  titleClass?: string
   footerClass?: string
 }
 
@@ -37,7 +37,7 @@ const rootStyle = computed<StyleValue>(() => {
   <div class="page-layout" :style="rootStyle">
     <div
       v-if="description || $slots.description || title || $slots.title || $slots.extra"
-      :class="cn('bg-card border-border relative flex items-end border-b px-6 py-4', headerClass)">
+      :class="cn('bg-card border-border relative flex items-end border-b px-6 py-4', titleClass)">
       <div class="flex-auto">
         <slot name="title">
           <div v-if="title" class="mb-2 flex text-lg font-semibold">
@@ -59,8 +59,13 @@ const rootStyle = computed<StyleValue>(() => {
     <div v-if="$slots.header" class="page-layout--header">
       <slot name="header"></slot>
     </div>
-    <div :class="cn('page-layout--content', contentClass, scroll ? 'overflow-y-auto' : '')">
-      <slot></slot>
+    <div :class="cn('page-layout--content', contentClass)">
+      <el-scrollbar v-if="scroll" class="page-layout--content-scroll">
+        <slot></slot>
+      </el-scrollbar>
+      <template v-else>
+        <slot></slot>
+      </template>
     </div>
 
     <div v-if="$slots.footer" :class="cn('page-layout--footer bg-card align-center flex px-6 py-4', footerClass)">

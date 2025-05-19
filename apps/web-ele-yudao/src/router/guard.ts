@@ -90,7 +90,7 @@ function setupAccessGuard(router: Router) {
     }
 
     // 加载字典数据（不阻塞加载）
-    dictStore.setDictMap()
+    dictStore.fetchDictCacheData()
 
     // 生成路由表
     // 当前登录用户拥有的角色标识列表

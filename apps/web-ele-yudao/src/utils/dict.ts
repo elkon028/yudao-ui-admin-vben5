@@ -1,74 +1,63 @@
-import { SystemDictDataApi } from '#/api'
 /**
  * 数据字典工具类
  */
+import type { DictCacheItem } from '#/store'
+
 import { useDictStore } from '#/store'
-/**
- * 获取 dictType 对应的数据字典数组
- *
- * @param dictType 数据类型
- * @returns {*|Array} 数据字典数组
- */
-export interface DictDataType {
-  dictType: string
+
+export interface DefaultOptionType {
   label: string
   value: boolean | number | string
-  colorType: '' | 'danger' | 'info' | 'success' | 'warning'
-  cssClass: string
 }
 
-export const getDictOptions = (dictType: string) => {
+/**
+ * 获取字典数组 用于 select radio 等
+ *
+ * @param dictType 字典类型
+ * @param valueType 字典值类型，默认 string 类型
+ * @returns 字典数组
+ */
+export const getDictOptions = (
+  dictType: string,
+  valueType: 'boolean' | 'number' | 'string' = 'string',
+): DefaultOptionType[] => {
   const dictStore = useDictStore()
-  return dictStore.getDictByType(dictType) || []
+  const dictOptions = dictStore.getDictOptions(dictType) || []
+  return dictOptions.map((dict: DictCacheItem) => {
+    if (valueType === 'boolean') {
+      dict.value = `${dict.value}` === 'true'
+    } else if (valueType === 'number') {
+      dict.value = Number.parseInt(`${dict.value}`)
+    } else {
+      dict.value = `${dict.value}`
+    }
+    return {
+      label: dict.label,
+      value: dict.value,
+    }
+  })
 }
 
-export const getIntDictOptions = (dictType: string): SystemDictDataApi.SystemDictDataApi.DictData[] => {
-  // 获得通用的 SystemDictDataApi.SystemDictDataApi.DictData 列表
-  const dictOptions: SystemDictDataApi.SystemDictDataApi.DictData[] = getDictOptions(dictType)
-  // 转换成 number 类型的 NumberSystemDictDataApi.SystemDictDataApi.DictData 类型
-  // why 需要特殊转换：避免 IDEA 在 v-for="dict in getIntDictOptions(...)" 时，el-option 的 key 会告警
-  const dictOption: SystemDictDataApi.SystemDictDataApi.DictData[] = []
-  dictOptions.forEach((dict: SystemDictDataApi.SystemDictDataApi.DictData) => {
-    dictOption.push({
-      ...dict,
-      value: Number.parseInt(`${dict.value}`),
-    })
-  })
-  return dictOption
+export const getIntDictOptions = (dictType: string) => {
+  return getDictOptions(dictType, 'number')
 }
 
 export const getStrDictOptions = (dictType: string) => {
-  const dictOptions: SystemDictDataApi.SystemDictDataApi.DictData[] = getDictOptions(dictType)
-  const dictOption: SystemDictDataApi.SystemDictDataApi.DictData[] = []
-  dictOptions.forEach((dict: SystemDictDataApi.SystemDictDataApi.DictData) => {
-    dictOption.push({
-      ...dict,
-      value: `${dict.value}`,
-    })
-  })
-  return dictOption
+  return getDictOptions(dictType, 'string')
 }
 
 export const getBoolDictOptions = (dictType: string) => {
-  const dictOption: SystemDictDataApi.SystemDictDataApi.DictData[] = []
-  const dictOptions: SystemDictDataApi.SystemDictDataApi.DictData[] = getDictOptions(dictType)
-  dictOptions.forEach((dict: SystemDictDataApi.SystemDictDataApi.DictData) => {
-    dictOption.push({
-      ...dict,
-      value: `${dict.value}` === 'true',
-    })
-  })
-  return dictOption
+  return getDictOptions(dictType, 'boolean')
 }
 
 /**
  * 获取指定字典类型的指定值对应的字典对象
  * @param dictType 字典类型
  * @param value 字典值
- * @return SystemDictDataApi.SystemDictDataApi.DictData 字典对象
+ * @return DictCacheItem 字典对象
  */
-export const getDictObj = (dictType: string, value: any): SystemDictDataApi.SystemDictDataApi.DictData | undefined => {
-  const dictOptions: SystemDictDataApi.SystemDictDataApi.DictData[] = getDictOptions(dictType)
+export const getDictObj = (dictType: string, value: any): DictCacheItem | undefined => {
+  const dictOptions: DictCacheItem[] = getDictOptions(dictType)
   for (const dict of dictOptions) {
     if (dict.value === `${value}`) {
       return dict
@@ -84,9 +73,9 @@ export const getDictObj = (dictType: string, value: any): SystemDictDataApi.Syst
  * @return 字典名称
  */
 export const getDictLabel = (dictType: string, value: any): string => {
-  const dictOptions: SystemDictDataApi.SystemDictDataApi.DictData[] = getDictOptions(dictType)
+  const dictOptions: DictCacheItem[] = getDictOptions(dictType)
   const dictLabel = ref('')
-  dictOptions.forEach((dict: SystemDictDataApi.SystemDictDataApi.DictData) => {
+  dictOptions.forEach((dict: DictCacheItem) => {
     if (dict.value === `${value}`) {
       dictLabel.value = dict.label
     }

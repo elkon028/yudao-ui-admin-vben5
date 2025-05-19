@@ -2,6 +2,11 @@
 @use './dark.css';
 @use './element';
 
+input:-webkit-autofill {
+  background-clip: text;
+  -webkit-text-fill-color: rgb(0 0 0) !important;
+}
+
 #app {
   /** fix: vben flex layout css bug **/
   > div:first-child {

@@ -7,6 +7,12 @@ export * from './dict'
 export * from './enums'
 export * from '@vben/utils'
 
+export function noop() {}
+
+export function addUnit(num: number | string, unit: string = 'px') {
+  return Number.isNaN(Number(num)) ? `${num}` : `${num}${unit}`
+}
+
 export function isTenantEnable(): boolean {
   return import.meta.env.VITE_APP_TENANT_ENABLE === 'true'
 }

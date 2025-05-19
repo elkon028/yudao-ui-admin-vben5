@@ -55,7 +55,7 @@ const chartTabs: TabOption[] = [
 </script>
 
 <template>
-  <div class="p-5">
+  <PageLayout scroll>
     <AnalysisOverview :items="overviewItems" />
     <AnalysisChartsTabs :tabs="chartTabs" class="mt-5">
       <template #trends>
@@ -77,5 +77,5 @@ const chartTabs: TabOption[] = [
         <AnalyticsVisitsSales />
       </AnalysisChartCard>
     </div>
-  </div>
+  </PageLayout>
 </template>
