@@ -1,18 +1,25 @@
 <script lang="ts" setup>
+import type { FormInstance } from 'element-plus'
+
 import { useVbenModal } from '@vben/common-ui'
 
 import { SystemTenantPackageApi } from '#/api'
+import { $t } from '#/locales'
 import { DICT_TYPE, getIntDictOptions } from '#/utils'
 
-import MemuOptions from './MenuOptions.vue'
+import MemuOptions from './menu-options.vue'
 
-const emits = defineEmits(['submit'])
+const emits = defineEmits(['success'])
 const message = useMessage()
 const modalData = ref<any>({})
-const modalTitle = computed(() => (modalData.value.id ? '编辑租户套餐' : '新增租户套餐'))
+const getTitle = computed(() => {
+  return formData.value?.id ? $t('ui.actionTitle.edit', ['租户套餐']) : $t('ui.actionTitle.create', ['租户套餐'])
+})
 
-const formRef = ref<any>()
-const formData = ref<any>({})
+const formRef = ref<FormInstance>()
+const formData = ref<SystemTenantPackageApi.SystemTenantPackageApi.TenantPackage>(
+  {} as SystemTenantPackageApi.SystemTenantPackageApi.TenantPackage,
+)
 const formRules = reactive({
   name: [{ required: true, message: '套餐名不能为空', trigger: 'blur' }],
   status: [{ required: true, message: '状态不能为空', trigger: 'blur' }],
@@ -21,33 +28,36 @@ const formRules = reactive({
 
 const [Modal, modalApi] = useVbenModal({
   draggable: true,
-  onOpened: async () => {
-    formData.value = { status: 0 }
-    modalData.value = await modalApi.lock().getData()
-    modalApi.setState({ title: modalTitle.value })
-    if (modalData.value.id) {
-      formData.value = await SystemTenantPackageApi.getTenantPackage(modalData.value.id)
+  onOpenChange: async (isOpen: boolean) => {
+    formData.value = { status: 0 } as SystemTenantPackageApi.SystemTenantPackageApi.TenantPackage
+    if (isOpen) {
+      modalData.value = await modalApi.lock().getData()
+      if (modalData.value.id) {
+        formData.value = await SystemTenantPackageApi.getTenantPackage(modalData.value.id)
+      }
+      modalApi.unlock()
     }
-    modalApi.unlock()
   },
   onConfirm: async () => {
     try {
       modalApi.lock()
-      await formRef.value.validate()
-      await (formData.value.id
+      await formRef.value?.validate()
+      await (formData.value?.id
         ? SystemTenantPackageApi.updateTenantPackage(formData.value)
-        : SystemTenantPackageApi.createTenantPackage(formData.value))
+        : SystemTenantPackageApi.createTenantPackage(formData.value!))
       modalApi.close()
       message.success('操作成功')
-      emits('submit', formData.value)
+      emits('success', formData.value)
     } finally {
       modalApi.unlock()
     }
   },
 })
+
+const dictOptions = getIntDictOptions(DICT_TYPE.COMMON_STATUS)
 </script>
 <template>
-  <Modal content-class="pr-4" class="w-[800px]">
+  <Modal :title="getTitle" content-class="pr-4" class="w-[800px]">
     <el-form ref="formRef" :model="formData" :rules="formRules" label-width="100px">
       <el-form-item label="套餐名" prop="name" required>
         <el-input v-model="formData.name" placeholder="请输入套餐名" clearable maxlength="20" show-word-limit />
@@ -57,7 +67,7 @@ const [Modal, modalApi] = useVbenModal({
       </el-form-item>
       <el-form-item label="状态" prop="status" required>
         <el-radio-group v-model="formData.status">
-          <template v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)" :key="dict.value">
+          <template v-for="dict in dictOptions" :key="dict.value">
             <el-radio :value="dict.value">
               {{ dict.label }}
             </el-radio>

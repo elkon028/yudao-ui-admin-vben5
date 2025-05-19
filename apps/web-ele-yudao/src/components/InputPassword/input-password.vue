@@ -32,7 +32,7 @@ const show = ref(false)
   <div class="relative w-full">
     <el-input v-bind="$attrs" v-model="modelValue" :class="cn(props.class)" :type="show ? 'text' : 'password'">
       <template #suffix>
-        <el-link @click.stop="show = !show" :underline="false">
+        <el-link @click.stop="show = !show" underline="never">
           <Eye v-if="show" class="size-4" />
           <EyeOff v-else class="size-4" />
         </el-link>

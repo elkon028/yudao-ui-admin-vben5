@@ -29,17 +29,21 @@ export const gridColumns = [
 export function useFormSchema(): VbenFormSchema[] {
   return [
     {
-      component: 'Input',
       fieldName: 'id',
+      component: 'Input',
       dependencies: {
         triggerFields: [''],
         show: () => false,
       },
     },
     {
-      fieldName: 'username',
       label: '用户名称',
+      fieldName: 'username',
       component: 'Input',
+      componentProps: {
+        maxlength: 20,
+        showWordLimit: true,
+      },
       rules: 'required',
     },
     {
@@ -48,6 +52,8 @@ export function useFormSchema(): VbenFormSchema[] {
       component: 'InputPassword',
       rules: 'required',
       componentProps: {
+        maxlength: 20,
+        showWordLimit: true,
         passwordStrength: true,
         autocomplete: 'new-password',
       },
@@ -57,9 +63,13 @@ export function useFormSchema(): VbenFormSchema[] {
       },
     },
     {
-      fieldName: 'nickname',
       label: '用户昵称',
+      fieldName: 'nickname',
       component: 'Input',
+      componentProps: {
+        maxlength: 16,
+        showWordLimit: true,
+      },
       rules: 'required',
     },
     {

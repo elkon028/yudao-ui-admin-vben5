@@ -5,7 +5,7 @@ import { SystemTenantPackageApi } from '#/api'
 import { DICT_TYPE } from '#/utils'
 
 import { formColumns, gridColumns } from './data'
-import TenantPackageForm from './TenantPackageForm.vue'
+import TenantPackageForm from './modules/tenant-package-form.vue'
 
 const message = useMessage()
 
@@ -46,7 +46,7 @@ const handleCommand = async (command: string, row?: Recordable) => {
       <SearchForm />
     </template>
 
-    <FormModal @submit="GridApi.query()" />
+    <FormModal @success="GridApi.query()" />
 
     <GridTable>
       <template #toolbar-tools>
