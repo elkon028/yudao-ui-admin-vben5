@@ -49,3 +49,7 @@ vite.config.ts.*
 *.sln
 *.sw?
 .history
+
+
+**/src/types/auto-imports.d.ts
+**/src/types/components.d.ts
