@@ -1,9 +1,12 @@
 <script lang="ts" setup>
 import { SystemDictTypeApi } from '#/api'
 import { useGridTable } from '#/hooks/useGridTable'
-import { DICT_TYPE } from '#/utils/dict'
 
 import { formColumns, gridColumns } from './data'
+
+const onActionClick = async (command: string, row?: Recordable) => {
+  console.log(command, row)
+}
 
 const [GridTable, GridApi, SearchForm, formValues] = useGridTable({
   title: '字典列表',
@@ -13,7 +16,7 @@ const [GridTable, GridApi, SearchForm, formValues] = useGridTable({
       GridApi.reload(formValues.value)
     },
   },
-  gridConfig: { columns: gridColumns },
+  gridConfig: { columns: gridColumns(onActionClick) },
   fetchDataApi: SystemDictTypeApi.getDictTypePage,
 })
 </script>
@@ -23,13 +26,6 @@ const [GridTable, GridApi, SearchForm, formValues] = useGridTable({
     <template #header>
       <SearchForm />
     </template>
-    <GridTable>
-      <template #status="{ row }">
-        <DictTag :type="DICT_TYPE.COMMON_STATUS" :value="row.status" />
-      </template>
-      <template #action>
-        <el-button type="primary" link>编辑</el-button>
-      </template>
-    </GridTable>
+    <GridTable />
   </PageLayout>
 </template>

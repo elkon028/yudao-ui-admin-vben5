@@ -7,7 +7,7 @@ import { SystemTenantPackageApi } from '#/api'
 import { $t } from '#/locales'
 import { DICT_TYPE, getIntDictOptions } from '#/utils'
 
-import MemuOptions from './menu-options.vue'
+import MemuPermission from './menu-permission.vue'
 
 const emits = defineEmits(['success'])
 const message = useMessage()
@@ -28,15 +28,13 @@ const formRules = reactive({
 
 const [Modal, modalApi] = useVbenModal({
   draggable: true,
-  onOpenChange: async (isOpen: boolean) => {
+  onOpened: async () => {
     formData.value = { status: 0 } as SystemTenantPackageApi.SystemTenantPackageApi.TenantPackage
-    if (isOpen) {
-      modalData.value = await modalApi.lock().getData()
-      if (modalData.value.id) {
-        formData.value = await SystemTenantPackageApi.getTenantPackage(modalData.value.id)
-      }
-      modalApi.unlock()
+    modalData.value = await modalApi.lock().getData()
+    if (modalData.value.id) {
+      formData.value = await SystemTenantPackageApi.getTenantPackage(modalData.value.id)
     }
+    modalApi.unlock()
   },
   onConfirm: async () => {
     try {
@@ -63,7 +61,7 @@ const dictOptions = getIntDictOptions(DICT_TYPE.COMMON_STATUS)
         <el-input v-model="formData.name" placeholder="请输入套餐名" clearable maxlength="20" show-word-limit />
       </el-form-item>
       <el-form-item label="菜单权限" prop="menuIds" required>
-        <MemuOptions v-model="formData.menuIds" />
+        <MemuPermission v-model="formData.menuIds" />
       </el-form-item>
       <el-form-item label="状态" prop="status" required>
         <el-radio-group v-model="formData.status">

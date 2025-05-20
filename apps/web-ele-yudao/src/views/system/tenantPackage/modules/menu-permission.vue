@@ -18,8 +18,9 @@ const keyword = ref<string>('')
 const checkedKeys = ref<number[]>([]) // 选中的菜单项
 
 onMounted(async () => {
+  await nextTick()
   loading.value = true
-  menuData.value = arrayToTree(await SystemMenuApi.getSimpleMenusList(), 'parentId', (current) => {
+  menuData.value = arrayToTree(await SystemMenuApi.getSimpleMenusList(), (current) => {
     menuItems.value.push(current)
   })
   loading.value = false
@@ -59,6 +60,8 @@ watch(
       }
       return result
     }, [] as number[])
+
+    // console.log(checkedKeys.value)
   },
   { immediate: true },
 )

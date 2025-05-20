@@ -1,4 +1,5 @@
 import type { VbenFormSchema } from '#/adapter/form'
+import type { ActionClickEvent, VxeTableGridOptions } from '#/adapter/vxe-table'
 
 import { $t } from '@vben/locales'
 
@@ -13,17 +14,55 @@ export const formColumns = [
   { label: '创建时间', field: 'createTime', type: 'DatePicker', props: { type: 'daterange' } },
 ]
 
-export const gridColumns = [
-  { field: 'id', title: '用户编号', align: 'center' },
-  { title: '用户名称', field: 'username' },
-  { title: '用户昵称', field: 'nickname' },
-  { title: '部门', field: 'deptName' },
-  { title: '邮箱', field: 'email' },
-  { title: '手机号', field: 'mobile' },
-  { title: '状态', field: 'status', align: 'center', slots: { default: 'status' } },
-  { title: '创建时间', field: 'createTime', formatter: 'formatDateTime' },
-  { title: '操作', slots: { default: 'action' } },
-]
+export const gridColumns = (
+  onActionClick: ActionClickEvent,
+  onStatusChange: (status: number, row: Recordable) => PromiseLike<boolean | number | undefined>,
+): VxeTableGridOptions['columns'] => {
+  return [
+    { field: 'id', title: '用户编号', align: 'center' },
+    { title: '用户名称', field: 'username' },
+    { title: '用户昵称', field: 'nickname' },
+    { title: '部门', field: 'deptName' },
+    { title: '邮箱', field: 'email' },
+    { title: '手机号', field: 'mobile' },
+    {
+      title: '状态',
+      field: 'status',
+      align: 'center',
+      cellRender: {
+        name: 'CellSwitch',
+        attrs: {
+          code: ['system:user:update'],
+          beforeChange: onStatusChange,
+        },
+      },
+    },
+    { title: '创建时间', field: 'createTime', formatter: 'formatDateTime' },
+    {
+      title: '操作',
+      cellRender: {
+        name: 'CellAction',
+        attrs: { click: onActionClick },
+        options: [
+          { text: '编辑', name: 'edit', code: ['system:user:update'] },
+          { text: '删除', name: 'delete', code: ['system:user:delete'] },
+          {
+            text: '重置密码',
+            name: 'resetPassword',
+            icon: 'ep:key',
+            code: ['system:user:update-password'],
+          },
+          {
+            text: '分配角色',
+            name: 'assignRole',
+            icon: 'ep:circle-check',
+            code: ['system:permission:assign-user-role'],
+          },
+        ],
+      },
+    },
+  ]
+}
 
 /** 新增/修改的表单 */
 export function useFormSchema(): VbenFormSchema[] {

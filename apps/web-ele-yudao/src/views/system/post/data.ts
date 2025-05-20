@@ -1,3 +1,5 @@
+import type { ActionClickEvent, VxeTableGridOptions } from '#/adapter/vxe-table'
+
 import { DICT_TYPE, getIntDictOptions } from '#/utils'
 
 export const formColumns = [
@@ -7,13 +9,28 @@ export const formColumns = [
   { label: '创建时间', field: 'createTime', type: 'DatePicker', props: { type: 'daterange' } },
 ]
 
-export const gridColumns = [
+export const gridColumns = (onActionClick: ActionClickEvent): VxeTableGridOptions['columns'] => [
   { title: '岗位编号', field: 'id', align: 'center' },
   { title: '岗位名称', field: 'name' },
   { title: '岗位编码', field: 'code', align: 'center' },
   { title: '岗位顺序', field: 'sort', align: 'center' },
-  { title: '状态', field: 'status', align: 'center', slots: { default: 'status' } },
+  {
+    title: '状态',
+    field: 'status',
+    align: 'center',
+    cellRender: { name: 'CellDict', props: { type: DICT_TYPE.COMMON_STATUS } },
+  },
   { title: '岗位备注', field: 'remark' },
   { title: '创建时间', field: 'createTime', formatter: 'formatDateTime' },
-  { title: '操作', slots: { default: 'action' } },
+  {
+    title: '操作',
+    cellRender: {
+      name: 'CellAction',
+      attrs: { click: onActionClick },
+      options: [
+        { text: '编辑', name: 'edit', code: ['system:post:update'] },
+        { text: '删除', name: 'delete', code: ['system:post:delete'] },
+      ],
+    },
+  },
 ]

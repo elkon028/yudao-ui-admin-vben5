@@ -1,4 +1,5 @@
 import type { VbenFormSchema } from '#/adapter/form'
+import type { ActionClickEvent, VxeTableGridOptions } from '#/adapter/vxe-table'
 
 import { z } from '#/adapter/form'
 import { SystemTenantPackageApi } from '#/api'
@@ -10,7 +11,7 @@ export const formColumns = [
   { label: '创建时间', field: 'createTime', type: 'DatePicker', props: { type: 'daterange' } },
 ]
 
-export const gridColumns = [
+export const gridColumns = (onActionClick: ActionClickEvent): VxeTableGridOptions['columns'] => [
   { title: '租户编号', field: 'id', align: 'center' },
   { title: '租户名称', field: 'name' },
   { title: '租户套餐', field: 'packageId', align: 'center', slots: { default: 'package' } },
@@ -26,10 +27,25 @@ export const gridColumns = [
     },
   },
   { title: '绑定域名', field: 'website' },
-  { title: '租户状态', field: 'status', align: 'center', slots: { default: 'status' } },
+  {
+    title: '租户状态',
+    field: 'status',
+    align: 'center',
+    cellRender: { name: 'CellDict', props: { type: DICT_TYPE.COMMON_STATUS } },
+  },
   { title: '过期时间', field: 'expireTime', formatter: 'formatDateTime' },
   { title: '创建时间', field: 'createTime', formatter: 'formatDateTime' },
-  { title: '操作', slots: { default: 'action' } },
+  {
+    title: '操作',
+    cellRender: {
+      name: 'CellAction',
+      attrs: { click: onActionClick },
+      options: [
+        { text: '编辑', name: 'edit', code: ['system:tenant:update'] },
+        { text: '删除', name: 'delete', code: ['system:tenant:delete'] },
+      ],
+    },
+  },
 ]
 
 /** 新增/修改的表单 */

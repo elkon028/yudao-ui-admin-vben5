@@ -32,7 +32,22 @@ const [Form, formApi] = useVbenForm({
 
 const [Modal, modalApi] = useVbenModal({
   draggable: true,
-  async onConfirm() {
+  onOpened: async () => {
+    formData.value = undefined
+    // 加载数据
+    const data = modalApi.getData<SystemTenantApi.SystemTenantApi.Tenant>()
+    if (!data?.id) return
+    try {
+      modalApi.lock()
+      formData.value = await SystemTenantApi.getTenant(data.id)
+      modalApi.setState({ confirmDisabled: formData.value?.packageId === 0 })
+      // 设置到 values
+      await formApi.setValues(formData.value)
+    } finally {
+      modalApi.unlock()
+    }
+  },
+  onConfirm: async () => {
     const { valid } = await formApi.validate()
     if (!valid) return
     modalApi.lock()
@@ -46,24 +61,6 @@ const [Modal, modalApi] = useVbenModal({
       message.success($t('ui.actionMessage.operationSuccess'))
     } finally {
       modalApi.unlock()
-    }
-  },
-  async onOpenChange(isOpen: boolean) {
-    formData.value = undefined
-
-    if (isOpen) {
-      // 加载数据
-      const data = modalApi.getData<SystemTenantApi.SystemTenantApi.Tenant>()
-      if (!data?.id) return
-      modalApi.lock()
-      try {
-        formData.value = await SystemTenantApi.getTenant(data.id)
-        modalApi.setState({ confirmDisabled: formData.value?.packageId === 0 })
-        // 设置到 values
-        await formApi.setValues(formData.value)
-      } finally {
-        modalApi.unlock()
-      }
     }
   },
 })

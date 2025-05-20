@@ -1,4 +1,4 @@
-import type { ExtendedVxeGridApi, VxeGridProps, VxeTableGridOptions } from '#/adapter/vxe-table'
+import type { ExtendedVxeGridApi, VxeGridListeners, VxeGridProps, VxeTableGridOptions } from '#/adapter/vxe-table'
 import type { SearchFormProps } from '#/components/SearchForm/types'
 
 import { defineComponent, h } from 'vue'
@@ -23,12 +23,14 @@ const defaultGridConfig: VxeTableGridOptions = {
   height: '100%',
   stripe: true,
   toolbarConfig: {
-    custom: true,
-    export: true,
-    refresh: true,
+    zoom: true, // 是否缩放
     resizable: true,
-    search: false,
-    zoom: true,
+    refresh: true, // 是否刷新
+    search: false, // 是否显示搜索
+    custom: true, // 是否自定义配置
+    import: false, // 是否导入
+    export: false, // 是否导出
+    print: false, // 是否打印
   },
   rowConfig: {
     useKey: true,
@@ -74,11 +76,13 @@ function getTableColumns(
   columns = columns || []
   const tableColumns = tableConfig?.tableColumns || []
   const seqColumn = columns.find((column) => column.type === 'seq')
-  const actionColumn = columns.find((column) => column.slots?.default === 'action')
+  const actionColumn = columns.find(
+    (column) => column.slots?.default === 'action' || column.cellRender?.name === 'CellAction',
+  )
 
   for (const item of columns) {
     // 填充本地设置
-    if (item.type === 'seq' || item.slots?.default === 'action') continue
+    if (item.type === 'seq' || item.slots?.default === 'action' || item.cellRender?.name === 'CellAction') continue
     if (!tableColumns.some((column: Recordable) => column.field === item.field)) {
       tableColumns.push(item)
     }
@@ -102,8 +106,9 @@ function getTableColumns(
       item.minWidth = 60
     }
 
-    if (item.slots?.default === 'action') {
+    if (item.slots?.default === 'action' || item.cellRender?.name === 'CellAction') {
       item.field = '_action'
+      item.showOverflow = 'ellipsis'
       item.align = item.align || 'center'
       item.fixed = item.fixed || 'right'
     }
@@ -116,6 +121,7 @@ function getTableColumns(
       treeNode: local?.treeNode || item.treeNode,
       className: local?.className || item.className,
       cellRender: local?.cellRender || item.cellRender,
+      showOverflow: local?.showOverflow || item.showOverflow,
       // 优先远程设置
       title: item.title || local?.title,
       field: item.field || local?.field,
@@ -172,10 +178,13 @@ export const useGridTable = (
     ...mergeWithArrayOverride(defaultGridConfig, gridConfig),
   }
 
+  const gridEvents: VxeGridListeners = {}
+
   const [Grid, GridApi] = useVbenVxeGrid({
     tableTitle: title,
     tableTitleHelp: titleHelp,
     gridOptions,
+    gridEvents,
   })
 
   const [SearchForm, formValues] = useSearchForm(formConfig)

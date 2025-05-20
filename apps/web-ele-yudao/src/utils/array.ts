@@ -7,8 +7,10 @@ export const treeDefaultProps = {
 /**
  * 数组转树型结构-高性能
  * - 附加的返回属性
- *  - depth 层级
- *  - count 子节点数
+ *  - _depth 层级
+ *  - _count 子节点数
+ *  - isLeaf 是否为叶子节点
+ * TODO:
  *  - root 根节点
  *  - parent 父节点
  *  - path 路径[]
@@ -20,8 +22,8 @@ export const treeDefaultProps = {
  */
 export function arrayToTree(
   items: Recordable[],
-  parentField: string = 'parentId',
   callback?: (current: Recordable, parent: null | Recordable | undefined) => void,
+  parentField: string = 'parentId',
 ): Recordable[] {
   // 创建一个映射来存储节点(比使用 Map 更快)
   const idNodeMap: { [key: string]: Recordable } = {}
