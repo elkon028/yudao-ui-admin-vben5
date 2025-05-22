@@ -4,54 +4,74 @@ import type { SearchFormProps } from '#/components/SearchForm/types'
 import { defineComponent, h } from 'vue'
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table'
-import { formatDate, isDate, isDayjsObject, mergeWithArrayOverride } from '#/utils'
+import { formatDate, isDate, isDayjsObject, isFunction, merge } from '#/utils'
 
 interface GridTableProps {
   title?: string
   titleHelp?: string
   formConfig?: SearchFormProps
   gridConfig?: Recordable
+  gridEvents?: VxeGridListeners
+  params?: Recordable
   fetchDataApi: (params: Recordable) => Promise<any>
   afterFetchData?: (data: any) => any
-  afterDataSuccess?: (response?: any) => any
+  afterDataSuccess?: (data: any) => any
 }
 
 const defaultGridConfig: VxeTableGridOptions = {
-  id: undefined,
-  columns: [],
+  size: 'small',
   align: 'left',
   height: '100%',
   stripe: true,
-  toolbarConfig: {
-    zoom: true, // 是否缩放
+  round: true,
+  showOverflow: true,
+  keepSource: true,
+  columnConfig: {
     resizable: true,
-    refresh: true, // 是否刷新
-    search: false, // 是否显示搜索
-    custom: true, // 是否自定义配置
-    import: false, // 是否导入
-    export: false, // 是否导出
-    print: false, // 是否打印
+  },
+  minHeight: 180,
+  formConfig: {
+    // 全局禁用vxe-table的表单配置，使用formOptions
+    enabled: false,
   },
   rowConfig: {
     useKey: true,
     isHover: true,
   },
-  columnConfig: {
-    useKey: true,
-  },
   customConfig: {
-    storage: true,
+    storage: false,
     mode: 'drawer',
   },
-  exportConfig: {
-    types: ['csv'],
+  toolbarConfig: {
+    search: false, // 是否显示搜索框
+    import: false, // 是否导入
+    export: false, // 是否导出
+    refresh: true, // 是否刷新
+    print: true, // 是否打印
+    zoom: true, // 是否缩放
+    custom: true, // 是否自定义配置
+  },
+  proxyConfig: {
+    seq: true,
+    enabled: true,
+    autoLoad: true,
+    showActiveMsg: true,
+    showResponseMsg: false,
+    response: {
+      result: 'list',
+      total: 'total',
+      list: '', // 不分页场景下，数据在data中
+    },
+  },
+  printConfig: {
+    columnFilterMethod: ({ column }) => {
+      return (
+        !['checkbox', 'expand', 'radio', 'seq'].includes(column.type || '') && !['_action'].includes(column.field || '')
+      )
+    },
   },
   resizableConfig: {
     isDblclickAutoWidth: true,
-  },
-  checkboxConfig: {
-    highlight: true,
-    labelField: 'name',
   },
 }
 
@@ -69,38 +89,10 @@ function formatFormValues(formValues: Recordable) {
   return formValues
 }
 
-function getTableColumns(
-  columns: VxeTableGridOptions['columns'],
-  tableConfig: Recordable,
-): VxeTableGridOptions['columns'] {
+function formatTableColumns(columns: VxeTableGridOptions['columns']): VxeTableGridOptions['columns'] {
   columns = columns || []
-  const tableColumns = tableConfig?.tableColumns || []
-  const seqColumn = columns.find((column) => column.type === 'seq')
-  const actionColumn = columns.find(
-    (column) => column.slots?.default === 'action' || column.cellRender?.name === 'CellAction',
-  )
 
-  for (const item of columns) {
-    // 填充本地设置
-    if (item.type === 'seq' || item.slots?.default === 'action' || item.cellRender?.name === 'CellAction') continue
-    if (!tableColumns.some((column: Recordable) => column.field === item.field)) {
-      tableColumns.push(item)
-    }
-  }
-
-  if (seqColumn) tableColumns.unshift(seqColumn)
-  if (actionColumn) tableColumns.push(actionColumn)
-
-  return tableColumns.map((item: Recordable) => {
-    item.field = item.field?.replaceAll('$', '.')
-    // 优先本地设置
-    const local = columns.find((column) => column.field === item.field && item.field)
-    if (item.dataType === 'LocalDateTime') {
-      item.formatter = 'formatDateTime'
-    } else if (item.dataType === 'LocalDate') {
-      item.formatter = 'formatDate'
-    }
-
+  return columns.map((item: Recordable) => {
     if (item.type === 'seq') {
       item.align = 'center'
       item.minWidth = 60
@@ -113,23 +105,7 @@ function getTableColumns(
       item.fixed = item.fixed || 'right'
     }
 
-    return {
-      // 优先本地设置
-      type: local?.type || item.type,
-      slots: local?.slots || item.slots,
-      formatter: local?.formatter || item.formatter,
-      treeNode: local?.treeNode || item.treeNode,
-      className: local?.className || item.className,
-      cellRender: local?.cellRender || item.cellRender,
-      showOverflow: local?.showOverflow || item.showOverflow,
-      // 优先远程设置
-      title: item.title || local?.title,
-      field: item.field || local?.field,
-      width: item.width || local?.width,
-      align: item.align || local?.align,
-      fixed: item.fixed || local?.fixed,
-      visible: item.visible || local?.visible,
-    }
+    return item
   })
 }
 
@@ -141,44 +117,48 @@ export const useGridTable = (
     titleHelp,
     formConfig,
     gridConfig = {},
+    gridEvents = {},
+    params = {},
     fetchDataApi,
     afterFetchData = (data) => data,
-    afterDataSuccess = (response) => response,
+    afterDataSuccess = (data) => data,
   } = options
 
-  defaultGridConfig.id = fetchDataApi.name
-
-  const gridOptions: VxeTableGridOptions = {
-    proxyConfig: {
-      seq: true,
-      ajax: {
-        query: async ({ page }, formValues) => {
-          // 查询前格式化查询条件
-          formValues = formatFormValues(formValues)
-
-          const data = await fetchDataApi({
-            pageNo: page.currentPage,
-            pageSize: page.pageSize,
-            ...formValues,
-          })
-
-          return afterFetchData(data)
-        },
-        querySuccess: (data) => {
-          const { tableConfig } = data.response
-
-          const gridColumns = getTableColumns(gridConfig.columns, tableConfig)
-
-          GridApi.setGridOptions({ columns: gridColumns })
-
-          afterDataSuccess(data)
-        },
-      },
-    },
-    ...mergeWithArrayOverride(defaultGridConfig, gridConfig),
+  if (isFunction(fetchDataApi)) {
+    defaultGridConfig.id = fetchDataApi.name
+    defaultGridConfig.customConfig!.storage = true
   }
 
-  const gridEvents: VxeGridListeners = {}
+  gridConfig.columns = formatTableColumns(gridConfig.columns)
+
+  const gridOptions: VxeTableGridOptions = {
+    ...merge(
+      {
+        proxyConfig: {
+          ajax: {
+            query: async ({ page }, formValues) => {
+              // 查询前格式化查询条件
+              formValues = formatFormValues(formValues)
+
+              const data = await fetchDataApi({
+                pageNo: page.currentPage,
+                pageSize: page.pageSize,
+                ...params,
+                ...formValues,
+              })
+
+              return afterFetchData(data)
+            },
+            querySuccess: (data) => {
+              afterDataSuccess(data)
+            },
+          },
+        },
+      },
+      gridConfig,
+      defaultGridConfig,
+    ),
+  }
 
   const [Grid, GridApi] = useVbenVxeGrid({
     tableTitle: title,

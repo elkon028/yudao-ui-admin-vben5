@@ -1,16 +1,10 @@
+import type { SystemDictData } from '#/api'
+
 import { acceptHMRUpdate, defineStore } from 'pinia'
 
 import { SystemDictDataApi } from '#/api'
 
-export interface DictCacheItem {
-  // dictType: string
-  colorType?: '' | 'danger' | 'info' | 'success' | 'warning'
-  cssClass?: string
-  label: string
-  value: boolean | number | string
-}
-
-export type DictCacheGroup = Record<string, DictCacheItem[]>
+export type DictCacheGroup = Record<string, SystemDictData.DictData[]>
 
 interface DictState {
   dictCache: DictCacheGroup
@@ -36,17 +30,15 @@ export const useDictStore = defineStore('dict', {
       this.dictCache = dicts
     },
     fetchDictCacheData() {
-      SystemDictDataApi.getSimpleDictDataList().then((dicts: SystemDictDataApi.SystemDictDataApi.DictData[]) => {
+      SystemDictDataApi.getSimpleDictDataList().then((dicts: SystemDictData.DictData[]) => {
         const dictCacheData: DictCacheGroup = {}
         dicts.forEach((dict) => {
           dictCacheData[dict.dictType] = dicts
             .filter((d) => d.dictType === dict.dictType)
-            .map((d) => ({
-              colorType: d.colorType,
-              cssClass: d.cssClass,
-              label: d.label,
-              value: d.value,
-            }))
+            .map((d) => {
+              const { colorType, cssClass, label, value } = d
+              return { colorType, cssClass, label, value } as SystemDictData.DictData
+            })
         })
         this.setDictCache(dictCacheData)
       })

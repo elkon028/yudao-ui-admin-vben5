@@ -1,2 +1,2 @@
-export * as SystemDictDataApi from './data'
-export * as SystemDictTypeApi from './type'
+export * from './data'
+export * from './type'

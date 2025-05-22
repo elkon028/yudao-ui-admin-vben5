@@ -15,7 +15,7 @@ const onActionClick = async (command: string, row?: Recordable) => {
 }
 
 const [GridTable, GridApi, SearchForm, formValues] = useGridTable({
-  title: '表列表',
+  title: '代码生成列表',
   formConfig: {
     columns: formColumns,
     onSubmit: () => {
@@ -33,6 +33,12 @@ const [GridTable, GridApi, SearchForm, formValues] = useGridTable({
       <SearchForm />
     </template>
     <GridTable>
+      <template #toolbar-tools>
+        <el-button round type="primary" v-access:code="['infra:codegen:create']" @click="onActionClick('create')">
+          <Icon icon="ep:plus" />
+          <span>新增</span>
+        </el-button>
+      </template>
       <template #dataSource="{ row }">
         {{ dataSource.find((config) => config.id === row.dataSourceConfigId)?.name }}
       </template>

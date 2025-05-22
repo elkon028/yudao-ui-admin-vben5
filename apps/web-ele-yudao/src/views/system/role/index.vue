@@ -24,6 +24,18 @@ const [GridTable, GridApi, SearchForm, formValues] = useGridTable({
     <template #header>
       <SearchForm />
     </template>
-    <GridTable />
+    <GridTable>
+      <template #toolbar-tools>
+        <el-button round type="primary" v-access:code="['system:role:create']" @click="onActionClick('create')">
+          <Icon icon="ep:plus" />
+          <span>新增角色</span>
+        </el-button>
+        <GridExportButton
+          file-name="角色列表.xls"
+          code="system:role:export"
+          :api="SystemRoleApi.exportRole"
+          :params="formValues" />
+      </template>
+    </GridTable>
   </PageLayout>
 </template>

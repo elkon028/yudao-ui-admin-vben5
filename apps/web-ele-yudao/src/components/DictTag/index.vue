@@ -1,13 +1,14 @@
 <script lang="tsx">
 import type { PropType } from 'vue'
 
-import type { DictDataType } from '#/utils'
+import type { SystemDictData } from '#/api'
 
 import { defineComponent } from 'vue'
 
 import { ElTag } from 'element-plus'
 
-import { getDictOptions, isBoolean, isNumber, isString, isValidColor } from '#/utils'
+import { useDictStore } from '#/store'
+import { isBoolean, isNumber, isString, isValidColor } from '#/utils'
 
 export default defineComponent({
   name: 'DictTag',
@@ -32,6 +33,7 @@ export default defineComponent({
     },
   },
   setup: (props) => {
+    const dictStore = useDictStore()
     const valueArr: any = computed(() => {
       // 1. 是 Number 类型和 Boolean 类型的情况
       if (isNumber(props.value) || isBoolean(props.value)) {
@@ -57,7 +59,7 @@ export default defineComponent({
         return null
       }
 
-      const dictOptions = getDictOptions(props.type)
+      const dictOptions = dictStore.getDictOptions(props.type)
 
       return (
         <div
@@ -68,8 +70,8 @@ export default defineComponent({
             justifyContent: 'center',
             alignItems: 'center',
           }}>
-          {dictOptions.map((dict: DictDataType) => {
-            if (valueArr.value.includes(dict.value)) {
+          {dictOptions.map((dict: SystemDictData.DictData) => {
+            if (valueArr.value.includes(`${dict.value}`)) {
               if (['default', 'primary'].includes(`${dict.colorType}`)) {
                 dict.colorType = ''
               }
@@ -77,7 +79,7 @@ export default defineComponent({
                 // 添加标签的文字颜色为白色，解决自定义背景颜色时标签文字看不清的问题
                 <ElTag
                   color={dict?.cssClass && isValidColor(dict?.cssClass) ? dict?.cssClass : ''}
-                  disableTransitions={true}
+                  disableTransitions={false}
                   style={dict?.cssClass ? 'color: #fff' : ''}
                   type={dict?.colorType || undefined}>
                   {dict?.label}

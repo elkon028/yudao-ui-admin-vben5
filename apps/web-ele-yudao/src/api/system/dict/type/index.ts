@@ -1,6 +1,6 @@
 import { requestClient } from '#/api/request'
 
-export namespace SystemDictTypeApi {
+export namespace SystemDictType {
   /** 字典类型 */
   export type DictType = {
     createTime: Date
@@ -12,37 +12,39 @@ export namespace SystemDictTypeApi {
   }
 }
 
-// 查询字典（精简)列表
-export function getSimpleDictTypeList() {
-  return requestClient.get('/system/dict-type/list-all-simple')
-}
+export const SystemDictTypeApi = {
+  // 查询字典（精简)列表
+  getSimpleDictTypeList() {
+    return requestClient.get('/system/dict-type/list-all-simple')
+  },
 
-// 查询字典列表
-export function getDictTypePage(params: any) {
-  return requestClient.get('/system/dict-type/page', { params })
-}
+  // 查询字典列表
+  getDictTypePage(params: any) {
+    return requestClient.get('/system/dict-type/page', { params })
+  },
 
-// 查询字典详情
-export function getDictType(id: number) {
-  return requestClient.get(`/system/dict-type/get?id=${id}`)
-}
+  // 查询字典详情
+  getDictType(id: number) {
+    return requestClient.get(`/system/dict-type/get?id=${id}`)
+  },
 
-// 新增字典
-export function createDictType(data: SystemDictTypeApi.DictType) {
-  return requestClient.post('/system/dict-type/create', data)
-}
+  // 新增字典
+  createDictType(data: SystemDictType.DictType) {
+    return requestClient.post('/system/dict-type/create', data)
+  },
 
-// 修改字典
-export function updateDictType(data: SystemDictTypeApi.DictType) {
-  return requestClient.put('/system/dict-type/update', data)
-}
+  // 修改字典
+  updateDictType(data: SystemDictType.DictType) {
+    return requestClient.put('/system/dict-type/update', data)
+  },
 
-// 删除字典
-export function deleteDictType(id: number) {
-  return requestClient.delete(`/system/dict-type/delete?id=${id}`)
-}
+  // 删除字典
+  deleteDictType(id: number) {
+    return requestClient.delete(`/system/dict-type/delete?id=${id}`)
+  },
 
-// 导出字典类型
-export function exportDictType(params: any) {
-  return requestClient.download('/system/dict-type/export', { params })
+  // 导出字典类型
+  exportDictType(params: any) {
+    return requestClient.download('/system/dict-type/export', { params })
+  },
 }

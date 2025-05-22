@@ -14,7 +14,6 @@ const message = useMessage()
 const [Form, formApi] = useVbenForm({
   commonConfig: {
     componentProps: {
-      class: 'w-full',
       clearable: true,
     },
     formItemClass: 'col-span-2',

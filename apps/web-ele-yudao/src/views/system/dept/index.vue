@@ -3,8 +3,15 @@ import { SystemDeptApi, SystemUserApi } from '#/api'
 
 import { gridColumns } from './data'
 
+/** 切换树形展开/收缩状态 */
+const isExpanded = ref(true)
+
 const onActionClick = async (command: string, row?: Recordable) => {
   console.log(command, row)
+  if (command === 'toggleExpand') {
+    isExpanded.value = !isExpanded.value
+    GridApi.grid.setAllTreeExpand(isExpanded.value)
+  }
 }
 
 const [GridTable, GridApi] = useGridTable({
@@ -42,6 +49,20 @@ const [GridTable, GridApi] = useGridTable({
 </script>
 <template>
   <PageLayout>
-    <GridTable />
+    <GridTable>
+      <template #toolbar-tools>
+        <el-button round type="primary" v-access:code="['system:dept:create']" @click="onActionClick('create')">
+          <Icon icon="ep:plus" />
+          <span>新增部门</span>
+        </el-button>
+        <ElButton round @click="onActionClick('toggleExpand')">
+          <Icon
+            icon="carbon:row-expand"
+            class="rotate-0 transition-all duration-500"
+            :class="{ '!rotate-180': isExpanded }" />
+          <span>{{ isExpanded ? '收起' : '展开' }}</span>
+        </ElButton>
+      </template>
+    </GridTable>
   </PageLayout>
 </template>

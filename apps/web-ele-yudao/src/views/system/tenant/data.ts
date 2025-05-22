@@ -7,6 +7,8 @@ import { CommonStatusEnum, DICT_TYPE, getDictOptions, getIntDictOptions } from '
 
 export const formColumns = [
   { label: '租户名称', field: 'name', type: 'Input' },
+  { label: '联系人名', field: 'contactName', type: 'Input' },
+  { label: '联系手机', field: 'contactMobile', type: 'Input' },
   { label: '租户状态', field: 'status', type: 'Select', options: getIntDictOptions(DICT_TYPE.COMMON_STATUS) },
   { label: '创建时间', field: 'createTime', type: 'DatePicker', props: { type: 'daterange' } },
 ]

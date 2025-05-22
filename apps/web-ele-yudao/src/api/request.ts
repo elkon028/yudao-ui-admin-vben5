@@ -17,7 +17,7 @@ import { ElMessage } from 'element-plus'
 import qs from 'qs'
 
 import { useAuthStore } from '#/store'
-import { isObject, isTenantEnable } from '#/utils'
+import { isTenantEnable } from '#/utils'
 
 import { refreshTokenApi } from './core'
 
@@ -87,21 +87,7 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
     defaultResponseInterceptor({
       successCode: 0,
       codeField: 'code',
-      dataField: (responseData) => {
-        if (
-          isObject(responseData.data) &&
-          'tableConfig' in responseData &&
-          'list' in responseData.data &&
-          'total' in responseData.data
-        ) {
-          return {
-            list: responseData.data.list,
-            total: responseData.data.total,
-            tableConfig: responseData.tableConfig,
-          }
-        }
-        return responseData.data
-      },
+      dataField: 'data',
     }),
   )
 
@@ -111,8 +97,8 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
       client,
       doReAuthenticate,
       doRefreshToken,
-      enableRefreshToken: preferences.app.enableRefreshToken,
       formatToken,
+      enableRefreshToken: preferences.app.enableRefreshToken,
     }),
   )
 

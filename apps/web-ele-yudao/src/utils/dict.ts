@@ -1,7 +1,7 @@
 /**
  * 数据字典工具类
  */
-import type { DictCacheItem } from '#/store'
+import type { SystemDictData } from '#/api'
 
 import { useDictStore } from '#/store'
 
@@ -23,7 +23,7 @@ export const getDictOptions = (
 ): DefaultOptionType[] => {
   const dictStore = useDictStore()
   const dictOptions = dictStore.getDictOptions(dictType) || []
-  return dictOptions.map((dict: DictCacheItem) => {
+  return dictOptions.map((dict: SystemDictData.DictData) => {
     if (valueType === 'boolean') {
       dict.value = `${dict.value}` === 'true'
     } else if (valueType === 'number') {
@@ -51,36 +51,29 @@ export const getBoolDictOptions = (dictType: string) => {
 }
 
 /**
- * 获取指定字典类型的指定值对应的字典对象
+ * 获取字典对象
+ *
  * @param dictType 字典类型
  * @param value 字典值
- * @return DictCacheItem 字典对象
+ * @returns 字典对象
  */
-export const getDictObj = (dictType: string, value: any): DictCacheItem | undefined => {
-  const dictOptions: DictCacheItem[] = getDictOptions(dictType)
-  for (const dict of dictOptions) {
-    if (dict.value === `${value}`) {
-      return dict
-    }
-  }
+export function getDictObj(dictType: string, value: any) {
+  const dictStore = useDictStore()
+  const dictObj = dictStore.getDictData(dictType, value)
+  return dictObj
 }
 
 /**
- * 获得字典数据的文本展示
+ * 获取字典标签
  *
  * @param dictType 字典类型
- * @param value 字典数据的值
- * @return 字典名称
+ * @param value 字典值
+ * @returns 字典标签
  */
-export const getDictLabel = (dictType: string, value: any): string => {
-  const dictOptions: DictCacheItem[] = getDictOptions(dictType)
-  const dictLabel = ref('')
-  dictOptions.forEach((dict: DictCacheItem) => {
-    if (dict.value === `${value}`) {
-      dictLabel.value = dict.label
-    }
-  })
-  return dictLabel.value
+export function getDictLabel(dictType: string, value: any) {
+  const dictStore = useDictStore()
+  const dictObj = dictStore.getDictData(dictType, value)
+  return dictObj?.label
 }
 
 export enum DICT_TYPE {

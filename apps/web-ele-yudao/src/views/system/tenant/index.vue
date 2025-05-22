@@ -56,10 +56,15 @@ const [GridTable, GridApi, SearchForm, formValues] = useGridTable({
 
     <GridTable>
       <template #toolbar-tools>
-        <el-button type="primary" v-access:code="['system:tenant:create']" @click="onActionClick('create')">
+        <el-button round type="primary" v-access:code="['system:tenant:create']" @click="onActionClick('create')">
           <Icon icon="ep:plus" />
           <span>新增租户</span>
         </el-button>
+        <GridExportButton
+          file-name="租户列表.xls"
+          code="system:tenant:export"
+          :api="SystemTenantApi.exportTenant"
+          :params="formValues" />
       </template>
       <template #package="{ row }">
         <el-tag v-if="row.packageId === 0" type="danger">系统租户</el-tag>

@@ -4,7 +4,7 @@ import { ElTree } from 'element-plus'
 import { SystemDeptApi } from '#/api'
 import { arrayToTree, treeDefaultProps } from '#/utils/array'
 
-defineOptions({ name: 'SystemUserDeptTree' })
+defineOptions({ name: 'SystemDeptTree' })
 const emits = defineEmits(['nodeClick'])
 
 const modelValue = defineModel({ type: Number })

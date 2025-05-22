@@ -48,7 +48,11 @@ const [GridTable, GridApi, SearchForm, formValues] = useGridTable({
 
     <GridTable>
       <template #toolbar-tools>
-        <el-button type="primary" v-access:code="['system:tenant-package:create']" @click="onActionClick('create')">
+        <el-button
+          round
+          type="primary"
+          v-access:code="['system:tenant-package:create']"
+          @click="onActionClick('create')">
           <Icon icon="ep:plus" />
           <span>新增套餐</span>
         </el-button>

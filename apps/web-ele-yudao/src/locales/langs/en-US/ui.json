@@ -136,5 +136,8 @@
     "btn_zoom_in": "Zoom in",
     "btn_zoom_out": "Zoom out",
     "preview": "Preview"
+  },
+  "title": {
+    "list": "{0} List"
   }
 }

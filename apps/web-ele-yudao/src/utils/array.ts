@@ -36,6 +36,8 @@ export function arrayToTree(
 
     item._depth = 1
     item._count = 0
+    item._parent = null
+    item._path = [item]
     item.isLeaf = true
     item.children = []
 
@@ -55,6 +57,8 @@ export function arrayToTree(
 
     if (parent) {
       item._depth = parent._depth + 1
+      item._parent = parent
+      item._path = [...parent._path, item]
       parent._count += 1
       parent.isLeaf = false
       parent.children.push(item)

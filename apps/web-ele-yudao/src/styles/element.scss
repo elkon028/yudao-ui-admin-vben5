@@ -3,6 +3,18 @@
   --vxe-ui-table-header-font-weight: 500 !important;
 }
 
+.el-button {
+  > span > svg.iconify + span {
+    margin-left: 3px;
+  }
+}
+.el-button.is-link,
+.el-button.is-circle {
+  .el-icon.is-loading {
+    position: absolute;
+  }
+}
+
 .el-container {
   height: 100%;
 
@@ -32,5 +44,12 @@
     .el-dropdown-menu__item {
       gap: 5px;
     }
+  }
+}
+
+.el-upload-list {
+  margin: 0;
+  .el-upload-list__item:first-child {
+    margin-top: 10px;
   }
 }

@@ -42,7 +42,7 @@ export interface SpuExtension extends Spu {
 
 // 查询秒杀活动列表
 export const getSeckillActivityPage = async (params: any) => {
-  return await requestClient.get('/promotion/seckill-activity/page', params)
+  return await requestClient.get('/promotion/seckill-activity/page', { params })
 }
 
 // 查询秒杀活动列表，基于活动编号数组

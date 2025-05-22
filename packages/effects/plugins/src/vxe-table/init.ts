@@ -19,7 +19,7 @@ import {
   VxeModal,
   VxeNumberInput,
   VxePager,
-  // VxeList,
+  VxePrint,
   // VxeModal,
   // VxeOptgroup,
   // VxeOption,
@@ -88,6 +88,7 @@ export function initVxeTable() {
   // VxeUI.component(VxeOptgroup);
   // VxeUI.component(VxeOption);
   VxeUI.component(VxePager);
+  VxeUI.component(VxePrint);
   // VxeUI.component(VxePulldown);
   VxeUI.component(VxeRadio);
   // VxeUI.component(VxeRadioButton);

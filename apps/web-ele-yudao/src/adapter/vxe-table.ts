@@ -15,9 +15,13 @@ setupVbenVxeTable({
   configVxeTable: (vxeUI) => {
     vxeUI.setConfig({
       grid: {
+        size: 'small',
         align: 'left',
         height: '100%',
         stripe: true,
+        round: true,
+        showOverflow: true,
+        keepSource: true,
         columnConfig: {
           resizable: true,
         },
@@ -26,31 +30,45 @@ setupVbenVxeTable({
           // 全局禁用vxe-table的表单配置，使用formOptions
           enabled: false,
         },
+        rowConfig: {
+          useKey: true,
+          isHover: true,
+        },
         customConfig: {
-          storage: true,
+          storage: false,
           mode: 'drawer',
         },
         toolbarConfig: {
           import: false, // 是否导入
           export: true, // 是否导出
           refresh: true, // 是否刷新
-          print: false, // 是否打印
+          print: true, // 是否打印
           zoom: true, // 是否缩放
           custom: true, // 是否自定义配置
         },
         proxyConfig: {
+          seq: true,
+          enabled: true,
           autoLoad: true,
+          showActiveMsg: true,
+          showResponseMsg: false,
           response: {
             result: 'list',
             total: 'total',
-            list: '',
+            list: '', // 不分页场景下，数据在data中
           },
-          showActiveMsg: true,
-          showResponseMsg: false,
         },
-        round: true,
-        showOverflow: true,
-        size: 'small',
+        printConfig: {
+          columnFilterMethod: ({ column }) => {
+            return (
+              !['checkbox', 'expand', 'radio', 'seq'].includes(column.type || '') &&
+              !['_action'].includes(column.field || '')
+            )
+          },
+        },
+        resizableConfig: {
+          isDblclickAutoWidth: true,
+        },
       },
     })
 
@@ -96,8 +114,8 @@ setupVbenVxeTable({
 
     // 表格配置项可以用 cellRender: { name: 'CellAction', ... },
     vxeUI.renderer.add('CellAction', {
-      renderTableDefault({ attrs, options }, { column, row }) {
-        return h(CellAction, { attrs, options, row, column })
+      renderTableDefault({ attrs, options }, params) {
+        return h(CellAction, { attrs, options, params })
       },
     })
 
@@ -125,4 +143,4 @@ export { useVbenVxeGrid }
 
 export type * from '@vben/plugins/vxe-table'
 
-export type ActionClickEvent = (command: string, row?: Recordable) => void
+export type ActionClickEvent<T = any> = (command: string, row?: T) => void

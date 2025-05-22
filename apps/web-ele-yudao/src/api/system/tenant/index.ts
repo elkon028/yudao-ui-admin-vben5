@@ -52,7 +52,5 @@ export function deleteTenant(id: number) {
 
 /** 导出租户 */
 export function exportTenant(params: any) {
-  return requestClient.download('/system/tenant/export-excel', {
-    params,
-  })
+  return requestClient.download('/system/tenant/export-excel', { params })
 }
