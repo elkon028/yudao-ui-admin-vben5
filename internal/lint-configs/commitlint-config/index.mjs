@@ -151,6 +151,7 @@ const userConfig = {
         'revert',
         'types',
         'release',
+        'wip',
       ],
     ],
   },
