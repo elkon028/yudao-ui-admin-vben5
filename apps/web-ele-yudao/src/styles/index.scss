@@ -1,7 +1,8 @@
 @use './default.css';
 @use './dark.css';
-@use './element.scss';
-@use './vxe.scss';
+@use './transition.css';
+@use './element';
+@use './vxe';
 
 input:-webkit-autofill {
   background-clip: text;

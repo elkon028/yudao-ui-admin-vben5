@@ -3,9 +3,10 @@
     display: flex;
     flex-direction: column;
     align-items: center;
+
     .vxe-color-picker--readonly {
-      height: 28px;
       width: 28px;
+      height: 28px;
       line-height: 28px;
     }
   }

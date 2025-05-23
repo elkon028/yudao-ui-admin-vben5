@@ -120,28 +120,30 @@ onUnmounted(() => {
 })
 </script>
 <template>
-  <div class="sticky-row-container">
-    <el-button link type="primary" class="contract-button" @click="emits('contract')">
-      <Icon
-        icon="ep:circle-close"
-        width="32"
-        height="32"
-        class="rotate-0 scale-100 transition-all duration-300 hover:rotate-180 hover:scale-110" />
-    </el-button>
-    <GridTable class="bg-overlay pt-2">
-      <template #toolbar-actions>
-        <div>
-          <el-input v-model="filterText" clearable placeholder="过滤字典标签" @input="onActionClick('filter')" />
-        </div>
-      </template>
-      <template #toolbar-tools>
-        <el-button round type="primary" v-access:code="['system:dict:create']" @click="onActionClick('create')">
-          <Icon icon="ep:plus" />
-          <span>新增</span>
-        </el-button>
-      </template>
-    </GridTable>
-  </div>
+  <Transition name="slide-scale" :duration="550">
+    <div v-if="rowElement" class="sticky-row-container">
+      <el-button link type="primary" class="contract-button" @click="emits('contract')">
+        <Icon
+          icon="ep:circle-close"
+          width="32"
+          height="32"
+          class="rotate-0 scale-100 transition-all duration-300 hover:rotate-180 hover:scale-110" />
+      </el-button>
+      <GridTable class="bg-overlay pt-2">
+        <template #toolbar-actions>
+          <div>
+            <el-input v-model="filterText" clearable placeholder="过滤字典标签" @input="onActionClick('filter')" />
+          </div>
+        </template>
+        <template #toolbar-tools>
+          <el-button round type="primary" v-access:code="['system:dict:create']" @click="onActionClick('create')">
+            <Icon icon="ep:plus" />
+            <span>新增</span>
+          </el-button>
+        </template>
+      </GridTable>
+    </div>
+  </Transition>
 </template>
 <style lang="scss" scoped>
 .sticky-row-container {

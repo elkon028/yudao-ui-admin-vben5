@@ -1,0 +1,14 @@
+.slide-scale-enter-active,
+.slide-scale-leave-active {
+  transition: all 0.5s cubic-bezier(0.25, 0.8, 0.5, 1);
+}
+
+.slide-scale-move {
+  transition: all 0.5s;
+}
+
+.slide-scale-enter-from,
+.slide-scale-leave-to {
+  opacity: 0;
+  transform: scale(0.6);
+}

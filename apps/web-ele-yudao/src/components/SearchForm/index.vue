@@ -5,15 +5,21 @@ import type { SearchFormProps } from './types'
 
 import { cn } from '#/utils'
 
-const { cols = 3, labelWidth = 80, columns = [], onSubmit = (data) => data } = defineProps<SearchFormProps>()
+const {
+  totalCols = 3,
+  baseCount = 3,
+  labelWidth = 80,
+  columns = [],
+  onSubmit = (data) => data,
+} = defineProps<SearchFormProps>()
 
 const emits = defineEmits(['ready', 'reset'])
 
 const formRef = ref<FormInstance>()
 const formValues = ref<Recordable>({})
 
-const baseLine = columns.slice(0, cols)
-const extendLine = columns.slice(cols)
+const baseLine = columns.slice(0, baseCount)
+const extendLine = columns.slice(baseCount)
 
 const expanded = ref(false)
 const containerRef = ref<HTMLDivElement>()
@@ -30,11 +36,11 @@ const extendEnabled = computed(() => {
 })
 
 const itemsClass = computed(() => {
-  return `grid-cols-${cols + 1}`
+  return `grid-cols-${totalCols + 1}`
 })
 
 const actionsClass = computed(() => {
-  return `col-span-${cols + 1 - baseLine.length}`
+  return `col-span-${totalCols + 1 - baseLine.length}`
 })
 
 const formStyle = computed(() => {

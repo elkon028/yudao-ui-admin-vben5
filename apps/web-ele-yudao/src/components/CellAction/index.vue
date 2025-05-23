@@ -30,6 +30,7 @@ interface CellActionsType {
 const { options, params, attrs } = defineProps<CellActionProps>()
 const { hasAccessByCodes } = useAccess()
 const { $grid } = params
+const { showCount = 1 } = attrs
 
 const hasVisible = ref(false)
 
@@ -62,7 +63,7 @@ options?.forEach((item, index) => {
     item.text = item.text || '取消'
   }
 
-  if (isBoolean(item.hasUpdate) || index < 2) {
+  if (isBoolean(item.hasUpdate) || index < showCount) {
     buttons.base.push(item)
   } else {
     buttons.expanded.push(item)

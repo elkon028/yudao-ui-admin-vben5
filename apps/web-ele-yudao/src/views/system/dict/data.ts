@@ -53,11 +53,9 @@ export function dataGridColumns(onActionClick: ActionClickEvent): VxeTableGridOp
     {
       title: '字典标签',
       field: 'label',
-      align: 'center',
       editRender: {
         name: 'VxeInput',
         props: {
-          align: 'center',
           className: 'px-2',
           clearable: true,
           maxlength: 15,
@@ -68,12 +66,10 @@ export function dataGridColumns(onActionClick: ActionClickEvent): VxeTableGridOp
     {
       title: '字典键值',
       field: 'value',
-      align: 'center',
       editRender: {
         name: 'VxeInput',
         showNegativeStatus: true, // 显示负数状态(标红)
         props: {
-          align: 'center',
           className: 'px-2',
           clearable: true,
           maxlength: 20,
