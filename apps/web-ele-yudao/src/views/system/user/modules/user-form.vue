@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type { SystemUser } from '#/api'
+
 import { computed, ref } from 'vue'
 
 import { useVbenModal } from '@vben/common-ui'
@@ -11,7 +13,7 @@ import { useFormSchema } from '../data'
 
 const emits = defineEmits(['success'])
 const message = useMessage()
-const formData = ref<SystemUserApi.SystemUserApi.User>()
+const formData = ref<SystemUser.User>()
 const getTitle = computed(() => {
   return formData.value?.id ? $t('ui.actionTitle.edit', ['用户']) : $t('ui.actionTitle.create', ['用户'])
 })
@@ -36,7 +38,7 @@ const [Modal, modalApi] = useVbenModal({
     if (!valid) return
     modalApi.lock()
     // 提交表单
-    const data = (await formApi.getValues()) as SystemUserApi.SystemUserApi.User
+    const data = (await formApi.getValues()) as SystemUser.User
     try {
       await (formData.value?.id ? SystemUserApi.updateUser(data) : SystemUserApi.createUser(data))
       // 关闭并提示
@@ -52,7 +54,7 @@ const [Modal, modalApi] = useVbenModal({
 
     if (isOpen) {
       // 加载数据
-      const data = modalApi.getData<SystemUserApi.SystemUserApi.User>()
+      const data = modalApi.getData<SystemUser.User>()
       if (!data?.id) return
       modalApi.lock()
       try {

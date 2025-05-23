@@ -1,6 +1,6 @@
 import { requestClient } from '#/api/request'
 
-export namespace SystemOAuth2ClientApi {
+export namespace SystemOAuth2Client {
   /** OAuth2.0 客户端信息 */
   export interface OAuth2Client {
     id?: number
@@ -24,27 +24,29 @@ export namespace SystemOAuth2ClientApi {
   }
 }
 
-/** 查询 OAuth2.0 客户端列表 */
-export function getOAuth2ClientPage(params: PageParam) {
-  return requestClient.get<PageResult<SystemOAuth2ClientApi.OAuth2Client>>('/system/oauth2-client/page', { params })
-}
+export const SystemOAuth2ClientApi = {
+  /** 查询 OAuth2.0 客户端列表 */
+  getOAuth2ClientPage(params: PageParam) {
+    return requestClient.get<PageResult<SystemOAuth2Client.OAuth2Client>>('/system/oauth2-client/page', { params })
+  },
 
-/** 查询 OAuth2.0 客户端详情 */
-export function getOAuth2Client(id: number) {
-  return requestClient.get<SystemOAuth2ClientApi.OAuth2Client>(`/system/oauth2-client/get?id=${id}`)
-}
+  /** 查询 OAuth2.0 客户端详情 */
+  getOAuth2Client(id: number) {
+    return requestClient.get<SystemOAuth2Client.OAuth2Client>(`/system/oauth2-client/get?id=${id}`)
+  },
 
-/** 新增 OAuth2.0 客户端 */
-export function createOAuth2Client(data: SystemOAuth2ClientApi.OAuth2Client) {
-  return requestClient.post('/system/oauth2-client/create', data)
-}
+  /** 新增 OAuth2.0 客户端 */
+  createOAuth2Client(data: SystemOAuth2Client.OAuth2Client) {
+    return requestClient.post('/system/oauth2-client/create', data)
+  },
 
-/** 修改 OAuth2.0 客户端 */
-export function updateOAuth2Client(data: SystemOAuth2ClientApi.OAuth2Client) {
-  return requestClient.put('/system/oauth2-client/update', data)
-}
+  /** 修改 OAuth2.0 客户端 */
+  updateOAuth2Client(data: SystemOAuth2Client.OAuth2Client) {
+    return requestClient.put('/system/oauth2-client/update', data)
+  },
 
-/** 删除 OAuth2.0 客户端 */
-export function deleteOAuth2Client(id: number) {
-  return requestClient.delete(`/system/oauth2-client/delete?id=${id}`)
+  /** 删除 OAuth2.0 客户端 */
+  deleteOAuth2Client(id: number) {
+    return requestClient.delete(`/system/oauth2-client/delete?id=${id}`)
+  },
 }

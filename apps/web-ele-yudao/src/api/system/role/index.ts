@@ -1,6 +1,6 @@
 import { requestClient } from '#/api/request'
 
-export namespace SystemRoleApi {
+export namespace SystemRole {
   /** 角色信息 */
   export interface Role {
     id?: number
@@ -15,39 +15,41 @@ export namespace SystemRoleApi {
   }
 }
 
-/** 查询角色列表 */
-export function getRolePage(params: PageParam) {
-  return requestClient.get<PageResult<SystemRoleApi.Role>>('/system/role/page', { params })
-}
+export const SystemRoleApi = {
+  /** 查询角色列表 */
+  getRolePage(params: PageParam) {
+    return requestClient.get<PageResult<SystemRole.Role>>('/system/role/page', { params })
+  },
 
-/** 查询角色（精简)列表 */
-export function getSimpleRoleList() {
-  return requestClient.get<SystemRoleApi.Role[]>('/system/role/simple-list')
-}
+  /** 查询角色（精简)列表 */
+  getSimpleRoleList() {
+    return requestClient.get<SystemRole.Role[]>('/system/role/simple-list')
+  },
 
-/** 查询角色详情 */
-export function getRole(id: number) {
-  return requestClient.get<SystemRoleApi.Role>(`/system/role/get?id=${id}`)
-}
+  /** 查询角色详情 */
+  getRole(id: number) {
+    return requestClient.get<SystemRole.Role>(`/system/role/get?id=${id}`)
+  },
 
-/** 新增角色 */
-export function createRole(data: SystemRoleApi.Role) {
-  return requestClient.post('/system/role/create', data)
-}
+  /** 新增角色 */
+  createRole(data: SystemRole.Role) {
+    return requestClient.post('/system/role/create', data)
+  },
 
-/** 修改角色 */
-export function updateRole(data: SystemRoleApi.Role) {
-  return requestClient.put('/system/role/update', data)
-}
+  /** 修改角色 */
+  updateRole(data: SystemRole.Role) {
+    return requestClient.put('/system/role/update', data)
+  },
 
-/** 删除角色 */
-export function deleteRole(id: number) {
-  return requestClient.delete(`/system/role/delete?id=${id}`)
-}
+  /** 删除角色 */
+  deleteRole(id: number) {
+    return requestClient.delete(`/system/role/delete?id=${id}`)
+  },
 
-/** 导出角色 */
-export function exportRole(params: any) {
-  return requestClient.download('/system/role/export-excel', {
-    params,
-  })
+  /** 导出角色 */
+  exportRole(params: any) {
+    return requestClient.download('/system/role/export-excel', {
+      params,
+    })
+  },
 }

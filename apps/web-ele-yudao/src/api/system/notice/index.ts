@@ -1,6 +1,6 @@
 import { requestClient } from '#/api/request'
 
-export namespace SystemNoticeApi {
+export namespace SystemNotice {
   /** 公告信息 */
   export interface Notice {
     id?: number
@@ -14,32 +14,34 @@ export namespace SystemNoticeApi {
   }
 }
 
-/** 查询公告列表 */
-export function getNoticePage(params: PageParam) {
-  return requestClient.get<PageResult<SystemNoticeApi.Notice>>('/system/notice/page', { params })
-}
+export const SystemNoticeApi = {
+  /** 查询公告列表 */
+  getNoticePage(params: PageParam) {
+    return requestClient.get<PageResult<SystemNotice.Notice>>('/system/notice/page', { params })
+  },
 
-/** 查询公告详情 */
-export function getNotice(id: number) {
-  return requestClient.get<SystemNoticeApi.Notice>(`/system/notice/get?id=${id}`)
-}
+  /** 查询公告详情 */
+  getNotice(id: number) {
+    return requestClient.get<SystemNotice.Notice>(`/system/notice/get?id=${id}`)
+  },
 
-/** 新增公告 */
-export function createNotice(data: SystemNoticeApi.Notice) {
-  return requestClient.post('/system/notice/create', data)
-}
+  /** 新增公告 */
+  createNotice(data: SystemNotice.Notice) {
+    return requestClient.post('/system/notice/create', data)
+  },
 
-/** 修改公告 */
-export function updateNotice(data: SystemNoticeApi.Notice) {
-  return requestClient.put('/system/notice/update', data)
-}
+  /** 修改公告 */
+  updateNotice(data: SystemNotice.Notice) {
+    return requestClient.put('/system/notice/update', data)
+  },
 
-/** 删除公告 */
-export function deleteNotice(id: number) {
-  return requestClient.delete(`/system/notice/delete?id=${id}`)
-}
+  /** 删除公告 */
+  deleteNotice(id: number) {
+    return requestClient.delete(`/system/notice/delete?id=${id}`)
+  },
 
-/** 推送公告 */
-export function pushNotice(id: number) {
-  return requestClient.post(`/system/notice/push?id=${id}`)
+  /** 推送公告 */
+  pushNotice(id: number) {
+    return requestClient.post(`/system/notice/push?id=${id}`)
+  },
 }

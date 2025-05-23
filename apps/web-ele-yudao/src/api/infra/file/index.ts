@@ -5,7 +5,7 @@ import { requestClient } from '#/api/request'
 /** Axios 上传进度事件 */
 export type AxiosProgressEvent = AxiosRequestConfig['onUploadProgress']
 
-export namespace InfraFileApi {
+export namespace InfraFile {
   /** 文件信息 */
   export interface File {
     id?: number
@@ -33,35 +33,37 @@ export namespace InfraFileApi {
   }
 }
 
-/** 查询文件列表 */
-export function getFilePage(params: PageParam) {
-  return requestClient.get<PageResult<InfraFileApi.File>>('/infra/file/page', {
-    params,
-  })
-}
+export const InfraFileApi = {
+  /** 查询文件列表 */
+  getFilePage(params: PageParam) {
+    return requestClient.get<PageResult<InfraFile.File>>('/infra/file/page', {
+      params,
+    })
+  },
 
-/** 删除文件 */
-export function deleteFile(id: number) {
-  return requestClient.delete(`/infra/file/delete?id=${id}`)
-}
+  /** 删除文件 */
+  deleteFile(id: number) {
+    return requestClient.delete(`/infra/file/delete?id=${id}`)
+  },
 
-/** 获取文件预签名地址 */
-export function getFilePresignedUrl(name: string, directory?: string) {
-  return requestClient.get<InfraFileApi.FilePresignedUrlRespVO>('/infra/file/presigned-url', {
-    params: { name, directory },
-  })
-}
+  /** 获取文件预签名地址 */
+  getFilePresignedUrl(name: string, directory?: string) {
+    return requestClient.get<InfraFile.FilePresignedUrlRespVO>('/infra/file/presigned-url', {
+      params: { name, directory },
+    })
+  },
 
-/** 创建文件 */
-export function createFile(data: InfraFileApi.File) {
-  return requestClient.post('/infra/file/create', data)
-}
+  /** 创建文件 */
+  createFile(data: InfraFile.File) {
+    return requestClient.post('/infra/file/create', data)
+  },
 
-/** 上传文件 */
-export function uploadFile(data: InfraFileApi.FileUploadReqVO, onUploadProgress?: AxiosProgressEvent) {
-  // 特殊：由于 upload 内部封装，即使 directory 为 undefined，也会传递给后端
-  if (!data.directory) {
-    delete data.directory
-  }
-  return requestClient.upload('/infra/file/upload', data, { onUploadProgress })
+  /** 上传文件 */
+  uploadFile(data: InfraFile.FileUploadReqVO, onUploadProgress?: AxiosProgressEvent) {
+    // 特殊：由于 upload 内部封装，即使 directory 为 undefined，也会传递给后端
+    if (!data.directory) {
+      delete data.directory
+    }
+    return requestClient.upload('/infra/file/upload', data, { onUploadProgress })
+  },
 }

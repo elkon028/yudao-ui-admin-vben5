@@ -5,7 +5,7 @@ import type { AxiosResponse } from '@vben/request'
 
 import type { UploadListType } from './typing'
 
-import type { AxiosProgressEvent } from '#/api/infra/file'
+import type { AxiosProgressEvent } from '#/api'
 
 import { ref, toRefs, watch } from 'vue'
 

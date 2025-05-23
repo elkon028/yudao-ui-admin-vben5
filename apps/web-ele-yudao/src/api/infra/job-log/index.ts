@@ -1,6 +1,6 @@
 import { requestClient } from '#/api/request'
 
-export namespace InfraJobLogApi {
+export namespace InfraJobLog {
   /** 任务日志信息 */
   export interface JobLog {
     id?: number
@@ -18,17 +18,19 @@ export namespace InfraJobLogApi {
   }
 }
 
-/** 查询任务日志列表 */
-export function getJobLogPage(params: PageParam) {
-  return requestClient.get<PageResult<InfraJobLogApi.JobLog>>('/infra/job-log/page', { params })
-}
+export const InfraJobLogApi = {
+  /** 查询任务日志列表 */
+  getJobLogPage(params: PageParam) {
+    return requestClient.get<PageResult<InfraJobLog.JobLog>>('/infra/job-log/page', { params })
+  },
 
-/** 查询任务日志详情 */
-export function getJobLog(id: number) {
-  return requestClient.get<InfraJobLogApi.JobLog>(`/infra/job-log/get?id=${id}`)
-}
+  /** 查询任务日志详情 */
+  getJobLog(id: number) {
+    return requestClient.get<InfraJobLog.JobLog>(`/infra/job-log/get?id=${id}`)
+  },
 
-/** 导出定时任务日志 */
-export function exportJobLog(params: any) {
-  return requestClient.download('/infra/job-log/export-excel', { params })
+  /** 导出定时任务日志 */
+  exportJobLog(params: any) {
+    return requestClient.download('/infra/job-log/export-excel', { params })
+  },
 }

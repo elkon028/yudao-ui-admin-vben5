@@ -1,6 +1,6 @@
 import { requestClient } from '#/api/request'
 
-export namespace SystemSmsLogApi {
+export namespace SystemSmsLog {
   /** 短信日志信息 */
   export interface SmsLog {
     id?: number
@@ -29,12 +29,14 @@ export namespace SystemSmsLogApi {
   }
 }
 
-/** 查询短信日志列表 */
-export function getSmsLogPage(params: PageParam) {
-  return requestClient.get<PageResult<SystemSmsLogApi.SmsLog>>('/system/sms-log/page', { params })
-}
+export const SystemSmsLogApi = {
+  /** 查询短信日志列表 */
+  getSmsLogPage(params: PageParam) {
+    return requestClient.get<PageResult<SystemSmsLog.SmsLog>>('/system/sms-log/page', { params })
+  },
 
-/** 导出短信日志 */
-export function exportSmsLog(params: any) {
-  return requestClient.download('/system/sms-log/export-excel', { params })
+  /** 导出短信日志 */
+  exportSmsLog(params: any) {
+    return requestClient.download('/system/sms-log/export-excel', { params })
+  },
 }

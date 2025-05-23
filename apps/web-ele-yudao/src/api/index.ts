@@ -1,3 +1,3 @@
-export * from './core'
+export * from './auth'
 export * from './infra'
 export * from './system'

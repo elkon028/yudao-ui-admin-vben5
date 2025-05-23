@@ -1,6 +1,6 @@
 import { requestClient } from '#/api/request'
 
-export namespace SystemDeptApi {
+export namespace SystemDept {
   /** 部门信息 */
   export interface Dept {
     id?: number
@@ -15,33 +15,34 @@ export namespace SystemDeptApi {
     children?: Dept[]
   }
 }
+export const SystemDeptApi = {
+  /** 查询部门（精简)列表 */
+  getSimpleDeptList() {
+    return requestClient.get<SystemDept.Dept[]>('/system/dept/simple-list')
+  },
 
-/** 查询部门（精简)列表 */
-export async function getSimpleDeptList() {
-  return requestClient.get<SystemDeptApi.Dept[]>('/system/dept/simple-list')
-}
+  /** 查询部门列表 */
+  getDeptList() {
+    return requestClient.get('/system/dept/list')
+  },
 
-/** 查询部门列表 */
-export async function getDeptList() {
-  return requestClient.get('/system/dept/list')
-}
+  /** 查询部门详情 */
+  getDept(id: number) {
+    return requestClient.get<SystemDept.Dept>(`/system/dept/get?id=${id}`)
+  },
 
-/** 查询部门详情 */
-export async function getDept(id: number) {
-  return requestClient.get<SystemDeptApi.Dept>(`/system/dept/get?id=${id}`)
-}
+  /** 新增部门 */
+  createDept(data: SystemDept.Dept) {
+    return requestClient.post('/system/dept/create', data)
+  },
 
-/** 新增部门 */
-export async function createDept(data: SystemDeptApi.Dept) {
-  return requestClient.post('/system/dept/create', data)
-}
+  /** 修改部门 */
+  updateDept(data: SystemDept.Dept) {
+    return requestClient.put('/system/dept/update', data)
+  },
 
-/** 修改部门 */
-export async function updateDept(data: SystemDeptApi.Dept) {
-  return requestClient.put('/system/dept/update', data)
-}
-
-/** 删除部门 */
-export async function deleteDept(id: number) {
-  return requestClient.delete(`/system/dept/delete?id=${id}`)
+  /** 删除部门 */
+  deleteDept(id: number) {
+    return requestClient.delete(`/system/dept/delete?id=${id}`)
+  },
 }

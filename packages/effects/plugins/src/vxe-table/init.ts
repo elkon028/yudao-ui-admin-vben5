@@ -9,6 +9,7 @@ import { useVbenForm } from '@vben-core/form-ui';
 import {
   VxeButton,
   VxeCheckbox,
+  VxeColorPicker,
   VxeDrawer,
   // VxeFormGather,
   // VxeForm,
@@ -68,6 +69,7 @@ export function initVxeTable() {
   VxeUI.component(VxeTable);
   VxeUI.component(VxeColumn);
   VxeUI.component(VxeColgroup);
+  VxeUI.component(VxeColorPicker);
   VxeUI.component(VxeGrid);
   VxeUI.component(VxeToolbar);
 

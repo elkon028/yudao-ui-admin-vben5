@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type { SystemUser } from '#/api'
+
 import { useVbenModal } from '@vben/common-ui'
 
 import { useVbenForm } from '#/adapter/form'
@@ -46,7 +48,7 @@ const [Modal, modalApi] = useVbenModal({
   async onOpenChange(isOpen: boolean) {
     if (!isOpen) return
     // 加载数据
-    const data = modalApi.getData<SystemUserApi.SystemUserApi.User>()
+    const data = modalApi.getData<SystemUser.User>()
     if (!data?.id) return
     // 设置到 values
     await formApi.setValues(data)

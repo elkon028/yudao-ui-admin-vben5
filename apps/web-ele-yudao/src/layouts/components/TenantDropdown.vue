@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { SystemTenantApi } from '#/api/system/tenant'
+import type { SystemTenant } from '#/api'
 
 import { onMounted, ref } from 'vue'
 
@@ -9,7 +9,7 @@ import { useAccessStore } from '@vben/stores'
 
 import { ElMessage, ElOption, ElSelect } from 'element-plus'
 
-import { getSimpleTenantList } from '#/api/system/tenant'
+import { SystemTenantApi } from '#/api'
 import { $t } from '#/locales'
 import { isTenantEnable } from '#/utils'
 
@@ -21,7 +21,7 @@ const accessStore = useAccessStore()
 const tenantEnable = isTenantEnable()
 
 const value = ref<number>(accessStore.visitTenantId ?? 0) // 当前访问的租户 ID
-const tenants = ref<SystemTenantApi.Tenant[]>([]) // 租户列表
+const tenants = ref<SystemTenant.Tenant[]>([]) // 租户列表
 
 // TODO @xingyu：这个有可能 3 端复用么？
 async function handleChange(id: number) {
@@ -44,7 +44,7 @@ onMounted(async () => {
   if (!tenantEnable) {
     return
   }
-  tenants.value = await getSimpleTenantList()
+  tenants.value = await SystemTenantApi.getSimpleTenantList()
 })
 </script>
 <template>

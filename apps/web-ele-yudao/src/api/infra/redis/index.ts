@@ -1,6 +1,6 @@
 import { requestClient } from '#/api/request'
 
-export namespace InfraRedisApi {
+export namespace InfraRedis {
   /** Redis 信息 */
   export interface RedisInfo {
     io_threaded_reads_processed: string
@@ -182,7 +182,9 @@ export namespace InfraRedisApi {
   }
 }
 
-/** 获取 Redis 监控信息 */
-export function getRedisMonitorInfo() {
-  return requestClient.get<InfraRedisApi.RedisMonitorInfo>('/infra/redis/get-monitor-info')
+export const InfraRedisApi = {
+  /** 获取 Redis 监控信息 */
+  getRedisMonitorInfo() {
+    return requestClient.get<InfraRedis.RedisMonitorInfo>('/infra/redis/get-monitor-info')
+  },
 }

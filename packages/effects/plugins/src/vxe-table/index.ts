@@ -7,4 +7,5 @@ export type {
   VxeGlobalRendererHandles,
   VxeGridListeners,
   VxeGridProps,
+  VxeGridPropTypes,
 } from 'vxe-table';

@@ -3,7 +3,7 @@ import type { VxeGlobalRendererHandles } from '#/adapter/vxe-table'
 
 import { useAccess } from '@vben/access'
 
-import { isFunction, isString } from '#/utils'
+import { isBoolean, isFunction, isString } from '#/utils'
 
 interface CellButtonType {
   name: string
@@ -11,14 +11,14 @@ interface CellButtonType {
   icon?: string
   type?: '' | 'danger' | 'default' | 'info' | 'primary' | 'success' | 'text' | 'warning'
   code?: string[]
+  hasUpdate?: boolean
   disabled?: ((params: VxeGlobalRendererHandles.RenderTableDefaultParams) => boolean) | boolean
-  hidden?: ((params: VxeGlobalRendererHandles.RenderTableDefaultParams) => boolean) | boolean
 }
 
 interface CellActionProps {
   attrs: any
   params: VxeGlobalRendererHandles.RenderTableDefaultParams
-  options?: ((params: VxeGlobalRendererHandles.RenderTableDefaultParams) => CellButtonType[]) | CellButtonType[]
+  options?: CellButtonType[]
 }
 
 interface CellActionsType {
@@ -27,17 +27,13 @@ interface CellActionsType {
   code: string[]
   disabled: boolean
 }
-
 const { options, params, attrs } = defineProps<CellActionProps>()
 const { hasAccessByCodes } = useAccess()
+const { $grid } = params
 
 const hasVisible = ref(false)
 
-const isHidden = (button: CellButtonType) => {
-  return isFunction(button.hidden) ? button.hidden(params) : button.hidden || false
-}
-
-const isDisabled = (button: CellButtonType) => {
+function isDisabled(button: CellButtonType) {
   return isFunction(button.disabled) ? button.disabled(params) : button.disabled || false
 }
 
@@ -45,50 +41,80 @@ function visibleChange(visible: boolean) {
   hasVisible.value = visible
 }
 
-function onClick(button: CellButtonType) {
-  attrs?.click?.(button.name, params.row)
-}
-
 const buttons = reactive<CellActionsType>({ base: [], expanded: [], code: [], disabled: false })
-const items = isFunction(options) ? options(params) : options
-const length = items?.length || 0
-items?.forEach((item, index) => {
-  if (item.name === 'edit') {
+options?.forEach((item, index) => {
+  // 处理默认值 只是为了方便
+  if (['change', 'edit'].includes(item.name)) {
     item.type = item.type || 'primary'
     item.icon = item.icon || 'ep:edit'
     item.text = item.text || '编辑'
-  } else if (item.name === 'delete') {
+  } else if (['save', 'update'].includes(item.name)) {
+    item.type = item.type || 'primary'
+    item.icon = item.icon || 'carbon:save'
+    item.text = item.text || '保存'
+  } else if (['delete', 'remove'].includes(item.name)) {
     item.type = item.type || 'danger'
     item.icon = item.icon || 'ep:delete'
     item.text = item.text || '删除'
+  } else if (['cancel'].includes(item.name)) {
+    item.type = item.type || 'default'
+    item.icon = item.icon || 'carbon:rotate-counterclockwise-alt'
+    item.text = item.text || '取消'
   }
 
-  if (!isHidden(item)) {
-    if (length > 2 && index > 0) {
-      buttons.expanded.push(item)
-      if (item.code) {
-        if (isString(item.code)) {
-          buttons.code.push(item.code)
-        } else if (Array.isArray(item.code)) {
-          buttons.code.push(...item.code)
-        }
+  if (isBoolean(item.hasUpdate) || index < 2) {
+    buttons.base.push(item)
+  } else {
+    buttons.expanded.push(item)
+    if (item.code) {
+      if (isString(item.code)) {
+        buttons.code.push(item.code)
+      } else if (Array.isArray(item.code)) {
+        buttons.code.push(...item.code)
       }
-    } else {
-      buttons.base.push(item)
     }
   }
 })
+
 buttons.disabled = buttons.expanded.every((item) => isDisabled(item))
+
+// 是否有更新
+function hasUpdate(button: CellButtonType) {
+  return (
+    !isBoolean(button.hasUpdate) ||
+    (!params.row.id && ['cancel', 'update'].includes(button.name)) || // 新增行
+    (button.hasUpdate === $grid?.isEditByRow(params.row) && params.row.id > 0) // 编辑行
+  )
+}
+
+async function onActionClick(button: CellButtonType) {
+  // hasUpdate 参数控制行编辑逻辑
+  if (isBoolean(button.hasUpdate)) {
+    if (button.name === 'edit') {
+      return await $grid?.setEditRow(params.row)
+    } else if (button.name === 'cancel') {
+      if (params.row.id) {
+        await $grid?.clearEdit() // 撤销更新
+        return await $grid?.revertData(params.row) // 还原行数据
+      } else {
+        return await $grid?.remove(params.row)
+      }
+    }
+    $grid?.getRecordset() // vxe bug: 点击按钮后，数据不更新，需要调用一下 getRecordset 方法
+  }
+  attrs?.click?.(button.name, params.row)
+}
 </script>
 <template>
   <div class="cell-action">
     <template v-for="button in buttons.base" :key="button.name">
       <el-button
+        v-if="hasUpdate(button)"
         link
         :type="button.type || 'default'"
         :disabled="isDisabled(button)"
         v-access:code="button.code"
-        @click="onClick(button)">
+        @click="onActionClick(button)">
         <Icon v-if="button.icon" :icon="button.icon" />
         <span>{{ button.text }}</span>
       </el-button>
@@ -97,7 +123,7 @@ buttons.disabled = buttons.expanded.every((item) => isDisabled(item))
       <el-dropdown
         v-access:code="buttons.code"
         :disabled="buttons.disabled"
-        @command="(button) => onClick(button)"
+        @command="(button) => onActionClick(button)"
         @visible-change="visibleChange">
         <el-button type="default" link>
           <Icon
@@ -112,7 +138,7 @@ buttons.disabled = buttons.expanded.every((item) => isDisabled(item))
               <el-dropdown-item
                 :command="button"
                 :disabled="isDisabled(button)"
-                v-if="hasAccessByCodes(button.code || []) && !isHidden(button)">
+                v-if="hasAccessByCodes(button.code || [])">
                 <Icon v-if="button.icon" :icon="button.icon" />
                 <span>{{ button.text }}</span>
               </el-dropdown-item>

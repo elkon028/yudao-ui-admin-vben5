@@ -1,6 +1,6 @@
 import { requestClient } from '#/api/request'
 
-export namespace SystemAreaApi {
+export namespace SystemArea {
   /** 地区信息 */
   export interface Area {
     id?: number
@@ -13,12 +13,14 @@ export namespace SystemAreaApi {
   }
 }
 
-/** 获得地区树 */
-export function getAreaTree() {
-  return requestClient.get<SystemAreaApi.Area[]>('/system/area/tree')
-}
+export const SystemAreaApi = {
+  /** 获得地区树 */
+  getAreaTree() {
+    return requestClient.get<SystemArea.Area[]>('/system/area/tree')
+  },
 
-/** 获得 IP 对应的地区名 */
-export function getAreaByIp(ip: string) {
-  return requestClient.get<string>(`/system/area/get-by-ip?ip=${ip}`)
+  /** 获得 IP 对应的地区名 */
+  getAreaByIp(ip: string) {
+    return requestClient.get<string>(`/system/area/get-by-ip?ip=${ip}`)
+  },
 }

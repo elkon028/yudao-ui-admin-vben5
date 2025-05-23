@@ -1,6 +1,6 @@
 import type { Recordable, UserInfo } from '@vben/types'
 
-import type { AuthApi } from '#/api'
+import type { Auth } from '#/api'
 
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
@@ -12,7 +12,7 @@ import { resetAllStores, useAccessStore, useUserStore } from '@vben/stores'
 import { ElNotification } from 'element-plus'
 import { defineStore } from 'pinia'
 
-import { getAuthPermissionInfoApi, loginApi, logoutApi, register, smsLogin, socialLogin } from '#/api'
+import { AuthApi } from '#/api'
 import { $t } from '#/locales'
 
 export const useAuthStore = defineStore('auth', () => {
@@ -40,12 +40,12 @@ export const useAuthStore = defineStore('auth', () => {
       loginLoading.value = true
       const { accessToken, refreshToken } =
         type === 'mobile'
-          ? await smsLogin(params as AuthApi.SmsLoginParams)
+          ? await AuthApi.smsLogin(params as Auth.SmsLoginParams)
           : type === 'register'
-            ? await register(params as AuthApi.RegisterParams)
+            ? await AuthApi.register(params as Auth.RegisterParams)
             : type === 'social'
-              ? await socialLogin(params as AuthApi.SocialLoginParams)
-              : await loginApi(params)
+              ? await AuthApi.socialLogin(params as Auth.SocialLoginParams)
+              : await AuthApi.loginApi(params)
 
       // 如果成功获取到 accessToken
       if (accessToken) {
@@ -85,7 +85,7 @@ export const useAuthStore = defineStore('auth', () => {
     try {
       const accessToken = accessStore.accessToken
       if (accessToken) {
-        await logoutApi(accessToken)
+        await AuthApi.logoutApi(accessToken)
       }
     } catch {
       // 不做任何处理
@@ -106,7 +106,7 @@ export const useAuthStore = defineStore('auth', () => {
 
   async function fetchUserInfo() {
     // 加载
-    const authPermissionInfo = await getAuthPermissionInfoApi()
+    const authPermissionInfo = await AuthApi.getAuthPermissionInfoApi()
     // userStore
     userStore.setUserInfo(authPermissionInfo.user)
     userStore.setUserRoles(authPermissionInfo.roles)

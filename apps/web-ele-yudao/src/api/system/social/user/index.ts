@@ -1,6 +1,6 @@
 import { requestClient } from '#/api/request'
 
-export namespace SystemSocialUserApi {
+export namespace SystemSocialUser {
   /** 社交用户信息 */
   export interface SocialUser {
     id?: number
@@ -31,27 +31,29 @@ export namespace SystemSocialUserApi {
   }
 }
 
-/** 查询社交用户列表 */
-export function getSocialUserPage(params: PageParam) {
-  return requestClient.get<PageResult<SystemSocialUserApi.SocialUser>>('/system/social-user/page', { params })
-}
+export const SystemSocialUserApi = {
+  /** 查询社交用户列表 */
+  getSocialUserPage(params: PageParam) {
+    return requestClient.get<PageResult<SystemSocialUser.SocialUser>>('/system/social-user/page', { params })
+  },
 
-/** 查询社交用户详情 */
-export function getSocialUser(id: number) {
-  return requestClient.get<SystemSocialUserApi.SocialUser>(`/system/social-user/get?id=${id}`)
-}
+  /** 查询社交用户详情 */
+  getSocialUser(id: number) {
+    return requestClient.get<SystemSocialUser.SocialUser>(`/system/social-user/get?id=${id}`)
+  },
 
-/** 社交绑定，使用 code 授权码 */
-export function socialBind(data: SystemSocialUserApi.SocialUserBindReqVO) {
-  return requestClient.post<boolean>('/system/social-user/bind', data)
-}
+  /** 社交绑定，使用 code 授权码 */
+  socialBind(data: SystemSocialUser.SocialUserBindReqVO) {
+    return requestClient.post<boolean>('/system/social-user/bind', data)
+  },
 
-/** 取消社交绑定 */
-export function socialUnbind(data: SystemSocialUserApi.SocialUserUnbindReqVO) {
-  return requestClient.delete<boolean>('/system/social-user/unbind', { data })
-}
+  /** 取消社交绑定 */
+  socialUnbind(data: SystemSocialUser.SocialUserUnbindReqVO) {
+    return requestClient.delete<boolean>('/system/social-user/unbind', { data })
+  },
 
-/** 获得绑定社交用户列表 */
-export function getBindSocialUserList() {
-  return requestClient.get<SystemSocialUserApi.SocialUser[]>('/system/social-user/get-bind-list')
+  /** 获得绑定社交用户列表 */
+  getBindSocialUserList() {
+    return requestClient.get<SystemSocialUser.SocialUser[]>('/system/social-user/get-bind-list')
+  },
 }

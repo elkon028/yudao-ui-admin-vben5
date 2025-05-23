@@ -1,6 +1,6 @@
 import { requestClient } from '#/api/request'
 
-export namespace SystemMenuApi {
+export namespace SystemMenu {
   /** 菜单信息 */
   export interface Menu {
     id: number
@@ -21,34 +21,36 @@ export namespace SystemMenuApi {
   }
 }
 
-/** 查询菜单（精简）列表 */
-export async function getSimpleMenusList() {
-  return requestClient.get<SystemMenuApi.Menu[]>('/system/menu/simple-list')
-}
+export const SystemMenuApi = {
+  /** 查询菜单（精简）列表 */
+  getSimpleMenusList() {
+    return requestClient.get<SystemMenu.Menu[]>('/system/menu/simple-list')
+  },
 
-/** 查询菜单列表 */
-export async function getMenuList(params?: Record<string, any>) {
-  return requestClient.get<SystemMenuApi.Menu[]>('/system/menu/list', {
-    params,
-  })
-}
+  /** 查询菜单列表 */
+  getMenuList(params?: Record<string, any>) {
+    return requestClient.get<SystemMenu.Menu[]>('/system/menu/list', {
+      params,
+    })
+  },
 
-/** 获取菜单详情 */
-export async function getMenu(id: number) {
-  return requestClient.get<SystemMenuApi.Menu>(`/system/menu/get?id=${id}`)
-}
+  /** 获取菜单详情 */
+  getMenu(id: number) {
+    return requestClient.get<SystemMenu.Menu>(`/system/menu/get?id=${id}`)
+  },
 
-/** 新增菜单 */
-export async function createMenu(data: SystemMenuApi.Menu) {
-  return requestClient.post('/system/menu/create', data)
-}
+  /** 新增菜单 */
+  createMenu(data: SystemMenu.Menu) {
+    return requestClient.post('/system/menu/create', data)
+  },
 
-/** 修改菜单 */
-export async function updateMenu(data: SystemMenuApi.Menu) {
-  return requestClient.put('/system/menu/update', data)
-}
+  /** 修改菜单 */
+  updateMenu(data: SystemMenu.Menu) {
+    return requestClient.put('/system/menu/update', data)
+  },
 
-/** 删除菜单 */
-export async function deleteMenu(id: number) {
-  return requestClient.delete(`/system/menu/delete?id=${id}`)
+  /** 删除菜单 */
+  deleteMenu(id: number) {
+    return requestClient.delete(`/system/menu/delete?id=${id}`)
+  },
 }

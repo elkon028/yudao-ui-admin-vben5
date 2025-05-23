@@ -3,7 +3,7 @@ import type { UploadFile, UploadProgressEvent, UploadRequestOptions, UploadUserF
 
 import type { AxiosResponse } from '@vben/request'
 
-import type { AxiosProgressEvent } from '#/api/infra/file'
+import type { AxiosProgressEvent } from '#/api'
 
 import { ref, toRefs, watch } from 'vue'
 
@@ -160,6 +160,7 @@ async function customRequest(options: UploadRequestOptions) {
     // 上传文件
     const progressEvent: AxiosProgressEvent = (e: any) => {
       const percent = Math.trunc((e.loaded / e.total!) * 100)
+      // @ts-ignore
       const progressEvent: UploadProgressEvent = {
         percent,
         total: e.total || 0,

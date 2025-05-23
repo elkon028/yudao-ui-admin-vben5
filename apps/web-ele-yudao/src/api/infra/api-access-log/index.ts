@@ -1,6 +1,6 @@
 import { requestClient } from '#/api/request'
 
-export namespace InfraApiAccessLogApi {
+export namespace InfraApiAccessLog {
   /** API 访问日志信息 */
   export interface ApiAccessLog {
     id: number
@@ -26,14 +26,16 @@ export namespace InfraApiAccessLogApi {
   }
 }
 
-/** 查询 API 访问日志列表 */
-export function getApiAccessLogPage(params: PageParam) {
-  return requestClient.get<PageResult<InfraApiAccessLogApi.ApiAccessLog>>('/infra/api-access-log/page', { params })
-}
+export const InfraApiAccessLogApi = {
+  /** 查询 API 访问日志列表 */
+  getApiAccessLogPage(params: PageParam) {
+    return requestClient.get<PageResult<InfraApiAccessLog.ApiAccessLog>>('/infra/api-access-log/page', { params })
+  },
 
-/** 导出 API 访问日志 */
-export function exportApiAccessLog(params: any) {
-  return requestClient.download('/infra/api-access-log/export-excel', {
-    params,
-  })
+  /** 导出 API 访问日志 */
+  exportApiAccessLog(params: any) {
+    return requestClient.download('/infra/api-access-log/export-excel', {
+      params,
+    })
+  },
 }

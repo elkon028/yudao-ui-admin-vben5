@@ -1,6 +1,6 @@
 import type { Ref } from 'vue'
 
-import type { AxiosProgressEvent, InfraFileApi } from '#/api/infra/file'
+import type { AxiosProgressEvent, InfraFile } from '#/api'
 
 import { computed, unref } from 'vue'
 
@@ -8,7 +8,7 @@ import { useAppConfig } from '@vben/hooks'
 import { $t } from '@vben/locales'
 
 // import CryptoJS from 'crypto-js';
-import { createFile, getFilePresignedUrl, uploadFile } from '#/api/infra/file'
+import { InfraFileApi } from '#/api'
 import { baseRequestClient } from '#/api/request'
 
 const { apiURL } = useAppConfig(import.meta.env, import.meta.env.PROD)
@@ -90,7 +90,7 @@ export const useUpload = (directory?: string) => {
       // 1.1 生成文件名称
       const fileName = await generateFileName(file)
       // 1.2 获取文件预签名地址
-      const presignedInfo = await getFilePresignedUrl(fileName, directory)
+      const presignedInfo = await InfraFileApi.getFilePresignedUrl(fileName, directory)
       // 1.3 上传文件
       return baseRequestClient
         .put(presignedInfo.uploadUrl, file, {
@@ -106,7 +106,7 @@ export const useUpload = (directory?: string) => {
         })
     } else {
       // 模式二：后端上传
-      return uploadFile({ file, directory }, onUploadProgress)
+      return InfraFileApi.uploadFile({ file, directory }, onUploadProgress)
     }
   }
 
@@ -129,7 +129,7 @@ export const getUploadUrl = (): string => {
  * @param vo 文件预签名信息
  * @param file 文件
  */
-function createFile0(vo: InfraFileApi.FilePresignedUrlRespVO, file: File) {
+function createFile0(vo: InfraFile.FilePresignedUrlRespVO, file: File) {
   const fileVO = {
     configId: vo.configId,
     url: vo.url,
@@ -138,7 +138,7 @@ function createFile0(vo: InfraFileApi.FilePresignedUrlRespVO, file: File) {
     type: file.type,
     size: file.size,
   }
-  createFile(fileVO)
+  InfraFileApi.createFile(fileVO)
   return fileVO
 }
 

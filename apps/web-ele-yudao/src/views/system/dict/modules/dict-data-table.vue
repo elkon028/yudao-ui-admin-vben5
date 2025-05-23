@@ -21,7 +21,7 @@ const onActionClick = async (command: string, row?: SystemDictData.DictData) => 
       const data = GridApi.grid.getData()
       GridApi.grid.reloadData(data.filter((item) => item.label.includes(filterText.value)))
     } else if (command === 'create') {
-      GridApi.grid.insert({
+      const { row } = await GridApi.grid.insert({
         dictType,
         label: '',
         value: '',
@@ -31,6 +31,7 @@ const onActionClick = async (command: string, row?: SystemDictData.DictData) => 
         remark: '',
         status: CommonStatusEnum.ENABLE,
       })
+      GridApi.grid.setEditRow(row)
     } else if (command === 'update') {
       row?.id ? await SystemDictDataApi.updateDictData(row!) : await SystemDictDataApi.createDictData(row!)
       GridApi.reload()
@@ -68,9 +69,10 @@ const [GridTable, GridApi] = useGridTable({
     },
     editConfig: {
       trigger: 'click',
-      mode: 'cell',
+      mode: 'row',
       showStatus: true,
       showAsterisk: true,
+      autoClear: false,
     },
     editRules: {
       label: [{ required: true, message: '必须填写' }],
@@ -119,6 +121,13 @@ onUnmounted(() => {
 </script>
 <template>
   <div class="sticky-row-container">
+    <el-button link type="primary" class="contract-button" @click="emits('contract')">
+      <Icon
+        icon="ep:circle-close"
+        width="32"
+        height="32"
+        class="rotate-0 scale-100 transition-all duration-300 hover:rotate-180 hover:scale-110" />
+    </el-button>
     <GridTable class="bg-overlay pt-2">
       <template #toolbar-actions>
         <div>
@@ -126,20 +135,25 @@ onUnmounted(() => {
         </div>
       </template>
       <template #toolbar-tools>
-        <div class="flex items-center gap-4">
-          <el-button round type="primary" v-access:code="['system:dict:create']" @click="onActionClick('create')">
-            <Icon icon="ep:plus" />
-            <span>新增</span>
-          </el-button>
-          <el-button link type="primary" @click="emits('contract')">
-            <Icon
-              icon="ep:circle-close"
-              width="24"
-              height="24"
-              class="rotate-0 scale-100 transition-all duration-300 hover:rotate-180 hover:scale-110" />
-          </el-button>
-        </div>
+        <el-button round type="primary" v-access:code="['system:dict:create']" @click="onActionClick('create')">
+          <Icon icon="ep:plus" />
+          <span>新增</span>
+        </el-button>
       </template>
     </GridTable>
   </div>
 </template>
+<style lang="scss" scoped>
+.sticky-row-container {
+  .contract-button {
+    position: absolute;
+    top: 13px;
+    right: 16px;
+    z-index: 1;
+  }
+
+  ::v-deep(.vxe-tools--operate) {
+    margin-right: 52px;
+  }
+}
+</style>

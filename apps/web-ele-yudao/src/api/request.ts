@@ -16,10 +16,9 @@ import { useAccessStore } from '@vben/stores'
 import { ElMessage } from 'element-plus'
 import qs from 'qs'
 
+import { AuthApi } from '#/api'
 import { useAuthStore } from '#/store'
 import { isTenantEnable } from '#/utils'
-
-import { refreshTokenApi } from './core'
 
 const { apiURL } = useAppConfig(import.meta.env, import.meta.env.PROD)
 
@@ -50,7 +49,7 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
       throw new Error('Refresh token is null!')
     }
 
-    const resp = await refreshTokenApi(accessStore.refreshToken)
+    const resp = await AuthApi.refreshTokenApi(accessStore.refreshToken)
     const { refreshToken = null, accessToken = null } = resp?.data?.data ?? {}
     // 这里一定要抛出 resp.data，从而触发 authenticateResponseInterceptor 中，刷新令牌失败！！！
     if (!accessToken) {

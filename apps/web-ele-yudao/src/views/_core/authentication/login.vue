@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { VbenFormSchema } from '@vben/common-ui'
 
-import type { AuthApi } from '#/api/core/auth'
+import type { Auth } from '#/api'
 
 import { computed } from 'vue'
 
@@ -9,7 +9,7 @@ import { AuthenticationLogin, Verification, z } from '@vben/common-ui'
 import { $t } from '@vben/locales'
 import { useAccessStore } from '@vben/stores'
 
-import { checkCaptcha, getCaptcha, getTenantByWebsite, getTenantSimpleList, socialAuthRedirect } from '#/api/core/auth'
+import { AuthApi } from '#/api'
 import { useAuthStore } from '#/store'
 import { isCaptchaEnable, isTenantEnable } from '#/utils'
 
@@ -27,15 +27,15 @@ const verifyRef = ref()
 const captchaType = 'blockPuzzle' // 验证码类型：'blockPuzzle' | 'clickWord'
 
 /** 获取租户列表，并默认选中 */
-const tenantList = ref<AuthApi.TenantResult[]>([]) // 租户列表
+const tenantList = ref<Auth.TenantResult[]>([]) // 租户列表
 async function fetchTenantList() {
   if (!tenantEnable) {
     return
   }
   try {
     // 获取租户列表、域名对应租户
-    const websiteTenantPromise = getTenantByWebsite(window.location.hostname)
-    tenantList.value = await getTenantSimpleList()
+    const websiteTenantPromise = AuthApi.getTenantByWebsite(window.location.hostname)
+    tenantList.value = await AuthApi.getTenantSimpleList()
 
     // 选中租户：域名 > store 中的租户 > 首个租户
     let tenantId: null | number = null
@@ -97,7 +97,7 @@ async function handleThirdLogin(type: number) {
     )}`
 
     // 进行跳转
-    window.location.href = await socialAuthRedirect(type, redirectUri)
+    window.location.href = await AuthApi.socialAuthRedirect(type, redirectUri)
   } catch (error) {
     console.error('第三方登录处理失败:', error)
   }
@@ -172,8 +172,8 @@ const formSchema = computed((): VbenFormSchema[] => {
       ref="verifyRef"
       v-if="captchaEnable"
       :captcha-type="captchaType"
-      :check-captcha-api="checkCaptcha"
-      :get-captcha-api="getCaptcha"
+      :check-captcha-api="AuthApi.checkCaptcha"
+      :get-captcha-api="AuthApi.getCaptcha"
       :img-size="{ width: '400px', height: '200px' }"
       mode="pop"
       @on-success="handleVerifySuccess" />

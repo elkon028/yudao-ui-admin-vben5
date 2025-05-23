@@ -1,6 +1,6 @@
 import { requestClient } from '#/api/request'
 
-export namespace SystemPostApi {
+export namespace SystemPost {
   /** 岗位信息 */
   export interface Post {
     id?: number
@@ -13,41 +13,43 @@ export namespace SystemPostApi {
   }
 }
 
-/** 查询岗位列表 */
-export function getPostPage(params: PageParam) {
-  return requestClient.get<PageResult<SystemPostApi.Post>>('/system/post/page', {
-    params,
-  })
-}
+export const SystemPostApi = {
+  /** 查询岗位列表 */
+  getPostPage(params: PageParam) {
+    return requestClient.get<PageResult<SystemPost.Post>>('/system/post/page', {
+      params,
+    })
+  },
 
-/** 获取岗位精简信息列表 */
-export function getSimplePostList() {
-  return requestClient.get<SystemPostApi.Post[]>('/system/post/simple-list')
-}
+  /** 获取岗位精简信息列表 */
+  getSimplePostList() {
+    return requestClient.get<SystemPost.Post[]>('/system/post/simple-list')
+  },
 
-/** 查询岗位详情 */
-export function getPost(id: number) {
-  return requestClient.get<SystemPostApi.Post>(`/system/post/get?id=${id}`)
-}
+  /** 查询岗位详情 */
+  getPost(id: number) {
+    return requestClient.get<SystemPost.Post>(`/system/post/get?id=${id}`)
+  },
 
-/** 新增岗位 */
-export function createPost(data: SystemPostApi.Post) {
-  return requestClient.post('/system/post/create', data)
-}
+  /** 新增岗位 */
+  createPost(data: SystemPost.Post) {
+    return requestClient.post('/system/post/create', data)
+  },
 
-/** 修改岗位 */
-export function updatePost(data: SystemPostApi.Post) {
-  return requestClient.put('/system/post/update', data)
-}
+  /** 修改岗位 */
+  updatePost(data: SystemPost.Post) {
+    return requestClient.put('/system/post/update', data)
+  },
 
-/** 删除岗位 */
-export function deletePost(id: number) {
-  return requestClient.delete(`/system/post/delete?id=${id}`)
-}
+  /** 删除岗位 */
+  deletePost(id: number) {
+    return requestClient.delete(`/system/post/delete?id=${id}`)
+  },
 
-/** 导出岗位 */
-export function exportPost(params: any) {
-  return requestClient.download('/system/post/export', {
-    params,
-  })
+  /** 导出岗位 */
+  exportPost(params: any) {
+    return requestClient.download('/system/post/export', {
+      params,
+    })
+  },
 }

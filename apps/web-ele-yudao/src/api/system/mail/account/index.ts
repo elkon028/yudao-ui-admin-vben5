@@ -1,6 +1,6 @@
 import { requestClient } from '#/api/request'
 
-export namespace SystemMailAccountApi {
+export namespace SystemMailAccount {
   /** 邮箱账号 */
   export interface MailAccount {
     id: number
@@ -17,32 +17,34 @@ export namespace SystemMailAccountApi {
   }
 }
 
-/** 查询邮箱账号列表 */
-export function getMailAccountPage(params: PageParam) {
-  return requestClient.get<PageResult<SystemMailAccountApi.MailAccount>>('/system/mail-account/page', { params })
-}
+export const SystemMailAccountApi = {
+  /** 查询邮箱账号列表 */
+  getMailAccountPage(params: PageParam) {
+    return requestClient.get<PageResult<SystemMailAccount.MailAccount>>('/system/mail-account/page', { params })
+  },
 
-/** 查询邮箱账号详情 */
-export function getMailAccount(id: number) {
-  return requestClient.get<SystemMailAccountApi.MailAccount>(`/system/mail-account/get?id=${id}`)
-}
+  /** 查询邮箱账号详情 */
+  getMailAccount(id: number) {
+    return requestClient.get<SystemMailAccount.MailAccount>(`/system/mail-account/get?id=${id}`)
+  },
 
-/** 新增邮箱账号 */
-export function createMailAccount(data: SystemMailAccountApi.MailAccount) {
-  return requestClient.post('/system/mail-account/create', data)
-}
+  /** 新增邮箱账号 */
+  createMailAccount(data: SystemMailAccount.MailAccount) {
+    return requestClient.post('/system/mail-account/create', data)
+  },
 
-/** 修改邮箱账号 */
-export function updateMailAccount(data: SystemMailAccountApi.MailAccount) {
-  return requestClient.put('/system/mail-account/update', data)
-}
+  /** 修改邮箱账号 */
+  updateMailAccount(data: SystemMailAccount.MailAccount) {
+    return requestClient.put('/system/mail-account/update', data)
+  },
 
-/** 删除邮箱账号 */
-export function deleteMailAccount(id: number) {
-  return requestClient.delete(`/system/mail-account/delete?id=${id}`)
-}
+  /** 删除邮箱账号 */
+  deleteMailAccount(id: number) {
+    return requestClient.delete(`/system/mail-account/delete?id=${id}`)
+  },
 
-/** 获得邮箱账号精简列表 */
-export function getSimpleMailAccountList() {
-  return requestClient.get<SystemMailAccountApi.MailAccount[]>('/system/mail-account/simple-list')
+  /** 获得邮箱账号精简列表 */
+  getSimpleMailAccountList() {
+    return requestClient.get<SystemMailAccount.MailAccount[]>('/system/mail-account/simple-list')
+  },
 }

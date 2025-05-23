@@ -1,6 +1,6 @@
 import { requestClient } from '#/api/request'
 
-export namespace SystemUserProfileApi {
+export namespace SystemUserProfile {
   /** 用户个人中心信息 */
   export interface UserProfileRespVO {
     id: number
@@ -34,17 +34,19 @@ export namespace SystemUserProfileApi {
   }
 }
 
-/** 获取登录用户信息 */
-export function getUserProfile() {
-  return requestClient.get<SystemUserProfileApi.UserProfileRespVO>('/system/user/profile/get')
-}
+export const SystemUserProfileApi = {
+  /** 获取登录用户信息 */
+  getUserProfile() {
+    return requestClient.get<SystemUserProfile.UserProfileRespVO>('/system/user/profile/get')
+  },
 
-/** 修改用户个人信息 */
-export function updateUserProfile(data: SystemUserProfileApi.UpdateProfileReqVO) {
-  return requestClient.put('/system/user/profile/update', data)
-}
+  /** 修改用户个人信息 */
+  updateUserProfile(data: SystemUserProfile.UpdateProfileReqVO) {
+    return requestClient.put('/system/user/profile/update', data)
+  },
 
-/** 修改用户个人密码 */
-export function updateUserPassword(data: SystemUserProfileApi.UpdatePasswordReqVO) {
-  return requestClient.put('/system/user/profile/update-password', data)
+  /** 修改用户个人密码 */
+  updateUserPassword(data: SystemUserProfile.UpdatePasswordReqVO) {
+    return requestClient.put('/system/user/profile/update-password', data)
+  },
 }

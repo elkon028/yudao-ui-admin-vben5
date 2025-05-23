@@ -1,6 +1,6 @@
 import { requestClient } from '#/api/request'
 
-export namespace SystemMailLogApi {
+export namespace SystemMailLog {
   /** 邮件日志 */
   export interface MailLog {
     id: number
@@ -23,17 +23,19 @@ export namespace SystemMailLogApi {
   }
 }
 
-/** 查询邮件日志列表 */
-export function getMailLogPage(params: PageParam) {
-  return requestClient.get<PageResult<SystemMailLogApi.MailLog>>('/system/mail-log/page', { params })
-}
+export const SystemMailLogApi = {
+  /** 查询邮件日志列表 */
+  getMailLogPage(params: PageParam) {
+    return requestClient.get<PageResult<SystemMailLog.MailLog>>('/system/mail-log/page', { params })
+  },
 
-/** 查询邮件日志详情 */
-export function getMailLog(id: number) {
-  return requestClient.get<SystemMailLogApi.MailLog>(`/system/mail-log/get?id=${id}`)
-}
+  /** 查询邮件日志详情 */
+  getMailLog(id: number) {
+    return requestClient.get<SystemMailLog.MailLog>(`/system/mail-log/get?id=${id}`)
+  },
 
-/** 重新发送邮件 */
-export function resendMail(id: number) {
-  return requestClient.put(`/system/mail-log/resend?id=${id}`)
+  /** 重新发送邮件 */
+  resendMail(id: number) {
+    return requestClient.put(`/system/mail-log/resend?id=${id}`)
+  },
 }

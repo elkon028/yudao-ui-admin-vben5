@@ -1,5 +1,5 @@
 import type { VbenFormSchema } from '#/adapter/form'
-import type { ActionClickEvent, VxeGlobalRendererHandles, VxeTableGridOptions } from '#/adapter/vxe-table'
+import type { ActionClickEvent, VxeTableGridOptions } from '#/adapter/vxe-table'
 
 import { z } from '#/adapter/form'
 import { CommonStatusEnum, DICT_TYPE, getDictOptions } from '#/utils'
@@ -39,23 +39,17 @@ export const gridColumns = (onActionClick: ActionClickEvent): VxeTableGridOption
 
 const colorOptions = [
   { value: '', label: '无' },
-  { value: 'processing', label: '主要' },
-  { value: 'success', label: '成功' },
   { value: 'default', label: '默认' },
+  { value: 'primary', label: '主要' },
+  { value: 'info', label: '信息' },
+  { value: 'success', label: '成功' },
   { value: 'warning', label: '警告' },
-  { value: 'error', label: '危险' },
-  { value: 'pink', label: 'pink' },
-  { value: 'red', label: 'red' },
-  { value: 'orange', label: 'orange' },
-  { value: 'green', label: 'green' },
-  { value: 'cyan', label: 'cyan' },
-  { value: 'blue', label: 'blue' },
-  { value: 'purple', label: 'purple' },
+  { value: 'danger', label: '危险' },
 ]
 
 export function dataGridColumns(onActionClick: ActionClickEvent): VxeTableGridOptions['columns'] {
   return [
-    { title: '字典编码', field: 'id' },
+    { title: '字典编码', field: 'id', width: 80, align: 'center' },
     {
       title: '字典标签',
       field: 'label',
@@ -91,6 +85,7 @@ export function dataGridColumns(onActionClick: ActionClickEvent): VxeTableGridOp
       title: '字典排序',
       field: 'sort',
       align: 'center',
+      width: 100,
       editRender: {
         name: 'VxeNumberInput',
         defaultValue: 0,
@@ -101,6 +96,7 @@ export function dataGridColumns(onActionClick: ActionClickEvent): VxeTableGridOp
       title: '状态',
       field: 'status',
       align: 'center',
+      width: 80,
       cellRender: {
         name: 'CellDict',
         props: { type: DICT_TYPE.COMMON_STATUS },
@@ -114,6 +110,7 @@ export function dataGridColumns(onActionClick: ActionClickEvent): VxeTableGridOp
       title: '颜色类型',
       field: 'colorType',
       align: 'center',
+      width: 90,
       editRender: {
         name: 'VxeSelect',
         options: colorOptions,
@@ -121,23 +118,23 @@ export function dataGridColumns(onActionClick: ActionClickEvent): VxeTableGridOp
       },
     },
     {
-      title: 'CSS Class',
+      title: '自定义颜色',
       field: 'cssClass',
       align: 'center',
+      width: 100,
+      className: 'cell-column-center',
       editRender: {
-        name: 'VxeInput',
+        name: 'VxeColorPicker',
         props: {
-          align: 'center',
-          className: 'px-2',
+          size: 'mini',
           clearable: true,
-          maxlength: 7,
-          placeholder: '例如 #108ee9',
         },
       },
     },
     {
       title: '备注',
       field: 'remark',
+      width: 220,
       editRender: {
         name: 'VxeInput',
         props: {
@@ -148,24 +145,18 @@ export function dataGridColumns(onActionClick: ActionClickEvent): VxeTableGridOp
         },
       },
     },
-    { title: '创建时间', field: 'createTime', formatter: 'formatDateTime' },
+    { title: '创建时间', field: 'createTime', width: 130, formatter: 'formatDateTime' },
     {
       title: '操作',
+      width: 120,
       cellRender: {
         name: 'CellAction',
         attrs: { click: onActionClick },
         options: [
-          {
-            text: '保存',
-            name: 'update',
-            type: 'primary',
-            icon: 'carbon:save',
-            code: ['system:dict:update'],
-            disabled: ({ $grid, row }: VxeGlobalRendererHandles.RenderTableDefaultParams) => {
-              return !$grid?.isUpdateByRow(row) && row.id > 0
-            },
-          },
-          { text: '删除', name: 'delete', code: ['system:dict:delete'] },
+          { text: '修改', name: 'edit', code: ['system:dict:update'], hasUpdate: false },
+          { text: '删除', name: 'delete', code: ['system:dict:delete'], hasUpdate: false },
+          { text: '保存', name: 'update', code: ['system:dict:update'], hasUpdate: true },
+          { text: '取消', name: 'cancel', code: ['system:dict:update'], hasUpdate: true },
         ],
       },
     },

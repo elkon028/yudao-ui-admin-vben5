@@ -1,6 +1,6 @@
 import { requestClient } from '#/api/request'
 
-export namespace SystemSmsTemplateApi {
+export namespace SystemSmsTemplate {
   /** 短信模板信息 */
   export interface SmsTemplate {
     id?: number
@@ -25,39 +25,41 @@ export namespace SystemSmsTemplateApi {
   }
 }
 
-/** 查询短信模板列表 */
-export function getSmsTemplatePage(params: PageParam) {
-  return requestClient.get<PageResult<SystemSmsTemplateApi.SmsTemplate>>('/system/sms-template/page', { params })
-}
+export const SystemSmsTemplateApi = {
+  /** 查询短信模板列表 */
+  getSmsTemplatePage(params: PageParam) {
+    return requestClient.get<PageResult<SystemSmsTemplate.SmsTemplate>>('/system/sms-template/page', { params })
+  },
 
-/** 查询短信模板详情 */
-export function getSmsTemplate(id: number) {
-  return requestClient.get<SystemSmsTemplateApi.SmsTemplate>(`/system/sms-template/get?id=${id}`)
-}
+  /** 查询短信模板详情 */
+  getSmsTemplate(id: number) {
+    return requestClient.get<SystemSmsTemplate.SmsTemplate>(`/system/sms-template/get?id=${id}`)
+  },
 
-/** 新增短信模板 */
-export function createSmsTemplate(data: SystemSmsTemplateApi.SmsTemplate) {
-  return requestClient.post('/system/sms-template/create', data)
-}
+  /** 新增短信模板 */
+  createSmsTemplate(data: SystemSmsTemplate.SmsTemplate) {
+    return requestClient.post('/system/sms-template/create', data)
+  },
 
-/** 修改短信模板 */
-export function updateSmsTemplate(data: SystemSmsTemplateApi.SmsTemplate) {
-  return requestClient.put('/system/sms-template/update', data)
-}
+  /** 修改短信模板 */
+  updateSmsTemplate(data: SystemSmsTemplate.SmsTemplate) {
+    return requestClient.put('/system/sms-template/update', data)
+  },
 
-/** 删除短信模板 */
-export function deleteSmsTemplate(id: number) {
-  return requestClient.delete(`/system/sms-template/delete?id=${id}`)
-}
+  /** 删除短信模板 */
+  deleteSmsTemplate(id: number) {
+    return requestClient.delete(`/system/sms-template/delete?id=${id}`)
+  },
 
-/** 导出短信模板 */
-export function exportSmsTemplate(params: any) {
-  return requestClient.download('/system/sms-template/export-excel', {
-    params,
-  })
-}
+  /** 导出短信模板 */
+  exportSmsTemplate(params: any) {
+    return requestClient.download('/system/sms-template/export-excel', {
+      params,
+    })
+  },
 
-/** 发送短信 */
-export function sendSms(data: SystemSmsTemplateApi.SmsSendReqVO) {
-  return requestClient.post('/system/sms-template/send-sms', data)
+  /** 发送短信 */
+  sendSms(data: SystemSmsTemplate.SmsSendReqVO) {
+    return requestClient.post('/system/sms-template/send-sms', data)
+  },
 }

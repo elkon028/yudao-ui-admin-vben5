@@ -1,4 +1,10 @@
-import type { ExtendedVxeGridApi, VxeGridListeners, VxeGridProps, VxeTableGridOptions } from '#/adapter/vxe-table'
+import type {
+  ExtendedVxeGridApi,
+  VxeGridListeners,
+  VxeGridProps,
+  VxeGridPropTypes,
+  VxeTableGridOptions,
+} from '#/adapter/vxe-table'
 import type { SearchFormProps } from '#/components/SearchForm/types'
 
 import { defineComponent, h } from 'vue'
@@ -92,7 +98,7 @@ function formatFormValues(formValues: Recordable) {
 function formatTableColumns(columns: VxeTableGridOptions['columns']): VxeTableGridOptions['columns'] {
   columns = columns || []
 
-  return columns.map((item: Recordable) => {
+  return columns.map((item: VxeGridPropTypes.Column) => {
     if (item.type === 'seq') {
       item.align = 'center'
       item.minWidth = 60
@@ -100,7 +106,7 @@ function formatTableColumns(columns: VxeTableGridOptions['columns']): VxeTableGr
 
     if (item.slots?.default === 'action' || item.cellRender?.name === 'CellAction') {
       item.field = '_action'
-      item.showOverflow = 'ellipsis'
+      item.showOverflow = false
       item.align = item.align || 'center'
       item.fixed = item.fixed || 'right'
     }

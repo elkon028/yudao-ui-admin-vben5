@@ -1,6 +1,7 @@
 @use './default.css';
 @use './dark.css';
-@use './element';
+@use './element.scss';
+@use './vxe.scss';
 
 input:-webkit-autofill {
   background-clip: text;
