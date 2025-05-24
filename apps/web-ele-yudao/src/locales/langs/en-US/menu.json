@@ -1,1 +1,25 @@
-{}
+{
+  "infra": {
+    "title": "基础设施",
+    "codegen": "代码生成"
+  },
+  "system": {
+    "title": "系统管理",
+    "user": "用户管理",
+    "dept": "部门管理",
+    "role": "角色管理",
+    "menu": "菜单管理",
+    "dict": "字典管理",
+    "post": "岗位管理",
+    "social": {
+      "title": "社交登录",
+      "user": "社交用户",
+      "client": "社交平台"
+    },
+    "tenant": {
+      "title": "租户管理",
+      "list": "租户列表",
+      "package": "租户套餐"
+    }
+  }
+}

@@ -55,7 +55,6 @@ const [GridTable, GridApi, SearchForm, formValues] = useGridTable({
   },
   gridEvents: {
     toggleRowExpand: ({ $event }) => {
-      // @ts-ignore
       expandTarget.value = $event.target
     },
   },

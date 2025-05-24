@@ -11,6 +11,11 @@
     "menu": "菜单管理",
     "dict": "字典管理",
     "post": "岗位管理",
+    "social": {
+      "title": "社交登录",
+      "user": "社交用户",
+      "client": "社交平台"
+    },
     "tenant": {
       "title": "租户管理",
       "list": "租户列表",

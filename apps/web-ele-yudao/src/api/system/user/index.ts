@@ -74,7 +74,7 @@ export const SystemUserApi = {
   },
 
   /** 获取用户精简信息列表 */
-  getSimpleUserList(ids: number[]) {
+  getSimpleUserList(ids?: number[]) {
     return requestClient.get<SystemUser.User[]>('/system/user/simple-list', { params: { ids } })
   },
 }

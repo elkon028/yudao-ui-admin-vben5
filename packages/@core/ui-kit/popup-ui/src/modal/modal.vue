@@ -205,7 +205,7 @@ function handleClosed() {
       :append-to="getAppendTo"
       :class="
         cn(
-          'left-0 right-0 top-[10vh] mx-auto flex max-h-[80%] w-[520px] flex-col p-0 sm:rounded-[var(--radius)]',
+          'vben-dialog left-0 right-0 top-[10vh] mx-auto flex max-h-[80%] w-[520px] flex-col p-0 sm:rounded-[var(--radius)]',
           modalClass,
           {
             'border-border border': bordered,
@@ -239,7 +239,7 @@ function handleClosed() {
         ref="headerRef"
         :class="
           cn(
-            'px-5 py-4',
+            'vben-dialog--header px-5 py-4',
             {
               'border-b': bordered,
               hidden: !header,
@@ -249,7 +249,7 @@ function handleClosed() {
           )
         "
       >
-        <DialogTitle v-if="title" class="text-left">
+        <DialogTitle v-if="title" class="vben-dialog--header-title text-left">
           <slot name="title">
             {{ title }}
 
@@ -273,9 +273,13 @@ function handleClosed() {
       <div
         ref="wrapperRef"
         :class="
-          cn('relative min-h-40 flex-1 overflow-y-auto p-3', contentClass, {
-            'pointer-events-none': showLoading || submitting,
-          })
+          cn(
+            'vben-dialog--content relative min-h-40 w-full flex-1 overflow-y-auto p-3',
+            contentClass,
+            {
+              'pointer-events-none': showLoading || submitting,
+            },
+          )
         "
       >
         <slot></slot>

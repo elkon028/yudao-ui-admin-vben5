@@ -17,7 +17,7 @@ const routes: RouteRecordRaw[] = [
         path: 'codegen',
         component: () => import('#/views/infra/codegen/index.vue'),
         meta: {
-          icon: 'carbon:ibm-vsi-on-vpc-for-regulated-industries',
+          icon: 'carbon:repo-source-code',
           title: $t('menu.infra.codegen'),
         },
       },

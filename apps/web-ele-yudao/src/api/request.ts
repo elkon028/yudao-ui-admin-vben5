@@ -13,17 +13,19 @@ import {
 } from '@vben/request'
 import { useAccessStore } from '@vben/stores'
 
-import { ElMessage } from 'element-plus'
-import qs from 'qs'
-
 import { AuthApi } from '#/api'
 import { useAuthStore } from '#/store'
 import { isTenantEnable } from '#/utils'
 
+const message = useMessage()
+
 const { apiURL } = useAppConfig(import.meta.env, import.meta.env.PROD)
 
 function createRequestClient(baseURL: string, options?: RequestClientOptions) {
-  const client = new RequestClient({ ...options, baseURL })
+  const client = new RequestClient({
+    ...options,
+    baseURL,
+  })
 
   /**
    * 重新认证逻辑
@@ -117,7 +119,7 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
       }
 
       // 如果没有错误信息，则会根据状态码进行提示
-      ElMessage.error(errorMessage || msg)
+      message.error(errorMessage || msg)
     }),
   )
 
@@ -126,12 +128,7 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
 
 export const requestClient = createRequestClient(apiURL, {
   responseReturn: 'data',
-  // axios get请求 params 带数组参数的处理
-  // from origin 'url' has been blocked by CORS policy
-  paramsSerializer(params) {
-    // 'repeat' | 'comma' | 'brackets' | 'indices'
-    return qs.stringify(params, { arrayFormat: 'repeat' })
-  },
+  paramsSerializer: 'repeat',
 })
 
 export const baseRequestClient = new RequestClient({ baseURL: apiURL })

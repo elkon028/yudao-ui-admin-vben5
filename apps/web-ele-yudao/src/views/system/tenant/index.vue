@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type { SystemTenantPackage } from '#/api'
+
 import { useVbenModal } from '@vben/common-ui'
 
 import { SystemTenantApi, SystemTenantPackageApi } from '#/api'
@@ -8,7 +10,7 @@ import TenantForm from './modules/tenant-form.vue'
 
 const message = useMessage()
 
-const packageList = ref<SystemTenantPackageApi.SystemTenantPackageApi.TenantPackage[]>([])
+const packageList = ref<SystemTenantPackage.TenantPackage[]>([])
 onMounted(async () => {
   packageList.value = await SystemTenantPackageApi.getTenantPackageList()
 })

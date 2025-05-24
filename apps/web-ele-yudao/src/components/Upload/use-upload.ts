@@ -7,7 +7,6 @@ import { computed, unref } from 'vue'
 import { useAppConfig } from '@vben/hooks'
 import { $t } from '@vben/locales'
 
-// import CryptoJS from 'crypto-js';
 import { InfraFileApi } from '#/api'
 import { baseRequestClient } from '#/api/request'
 

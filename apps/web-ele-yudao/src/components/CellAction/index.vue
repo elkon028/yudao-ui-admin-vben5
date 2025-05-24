@@ -6,11 +6,11 @@ import { useAccess } from '@vben/access'
 import { isBoolean, isFunction, isString } from '#/utils'
 
 interface CellButtonType {
-  name: string
+  code: string
   text: string
   icon?: string
   type?: '' | 'danger' | 'default' | 'info' | 'primary' | 'success' | 'text' | 'warning'
-  code?: string[]
+  access?: string[]
   hasUpdate?: boolean
   disabled?: ((params: VxeGlobalRendererHandles.RenderTableDefaultParams) => boolean) | boolean
 }
@@ -24,13 +24,13 @@ interface CellActionProps {
 interface CellActionsType {
   base: CellButtonType[]
   expanded: CellButtonType[]
-  code: string[]
+  access: string[]
   disabled: boolean
 }
 const { options, params, attrs } = defineProps<CellActionProps>()
 const { hasAccessByCodes } = useAccess()
 const { $grid } = params
-const { showCount = 1 } = attrs
+const { showCount = 2 } = attrs
 
 const hasVisible = ref(false)
 
@@ -42,36 +42,37 @@ function visibleChange(visible: boolean) {
   hasVisible.value = visible
 }
 
-const buttons = reactive<CellActionsType>({ base: [], expanded: [], code: [], disabled: false })
+const length = options?.length || 0
+const buttons = reactive<CellActionsType>({ base: [], expanded: [], access: [], disabled: false })
 options?.forEach((item, index) => {
   // 处理默认值 只是为了方便
-  if (['change', 'edit'].includes(item.name)) {
+  if (['change', 'edit'].includes(item.code)) {
     item.type = item.type || 'primary'
     item.icon = item.icon || 'ep:edit'
     item.text = item.text || '编辑'
-  } else if (['save', 'update'].includes(item.name)) {
+  } else if (['save', 'update'].includes(item.code)) {
     item.type = item.type || 'primary'
     item.icon = item.icon || 'carbon:save'
     item.text = item.text || '保存'
-  } else if (['delete', 'remove'].includes(item.name)) {
+  } else if (['delete', 'remove'].includes(item.code)) {
     item.type = item.type || 'danger'
     item.icon = item.icon || 'ep:delete'
     item.text = item.text || '删除'
-  } else if (['cancel'].includes(item.name)) {
+  } else if (['cancel'].includes(item.code)) {
     item.type = item.type || 'default'
     item.icon = item.icon || 'carbon:rotate-counterclockwise-alt'
     item.text = item.text || '取消'
   }
 
-  if (isBoolean(item.hasUpdate) || index < showCount) {
+  if (isBoolean(item.hasUpdate) || index < (length > showCount ? showCount - 1 : showCount)) {
     buttons.base.push(item)
   } else {
     buttons.expanded.push(item)
-    if (item.code) {
-      if (isString(item.code)) {
-        buttons.code.push(item.code)
-      } else if (Array.isArray(item.code)) {
-        buttons.code.push(...item.code)
+    if (item.access) {
+      if (isString(item.access)) {
+        buttons.access.push(item.access)
+      } else if (Array.isArray(item.access)) {
+        buttons.access.push(...item.access)
       }
     }
   }
@@ -83,7 +84,7 @@ buttons.disabled = buttons.expanded.every((item) => isDisabled(item))
 function hasUpdate(button: CellButtonType) {
   return (
     !isBoolean(button.hasUpdate) ||
-    (!params.row.id && ['cancel', 'update'].includes(button.name)) || // 新增行
+    (!params.row.id && ['cancel', 'update'].includes(button.code)) || // 新增行
     (button.hasUpdate === $grid?.isEditByRow(params.row) && params.row.id > 0) // 编辑行
   )
 }
@@ -91,9 +92,9 @@ function hasUpdate(button: CellButtonType) {
 async function onActionClick(button: CellButtonType) {
   // hasUpdate 参数控制行编辑逻辑
   if (isBoolean(button.hasUpdate)) {
-    if (button.name === 'edit') {
+    if (button.code === 'edit') {
       return await $grid?.setEditRow(params.row)
-    } else if (button.name === 'cancel') {
+    } else if (button.code === 'cancel') {
       if (params.row.id) {
         await $grid?.clearEdit() // 撤销更新
         return await $grid?.revertData(params.row) // 还原行数据
@@ -103,18 +104,18 @@ async function onActionClick(button: CellButtonType) {
     }
     $grid?.getRecordset() // vxe bug: 点击按钮后，数据不更新，需要调用一下 getRecordset 方法
   }
-  attrs?.click?.(button.name, params.row)
+  attrs?.click?.(button.code, params.row)
 }
 </script>
 <template>
   <div class="cell-action">
-    <template v-for="button in buttons.base" :key="button.name">
+    <template v-for="button in buttons.base" :key="button.code">
       <el-button
         v-if="hasUpdate(button)"
         link
         :type="button.type || 'default'"
         :disabled="isDisabled(button)"
-        v-access:code="button.code"
+        v-access:code="button.access"
         @click="onActionClick(button)">
         <Icon v-if="button.icon" :icon="button.icon" />
         <span>{{ button.text }}</span>
@@ -122,7 +123,7 @@ async function onActionClick(button: CellButtonType) {
     </template>
     <template v-if="buttons.expanded.length > 0">
       <el-dropdown
-        v-access:code="buttons.code"
+        v-access:code="buttons.access"
         :disabled="buttons.disabled"
         @command="(button) => onActionClick(button)"
         @visible-change="visibleChange">
@@ -135,11 +136,11 @@ async function onActionClick(button: CellButtonType) {
         </el-button>
         <template #dropdown>
           <el-dropdown-menu>
-            <template v-for="button in buttons.expanded" :key="button.name">
+            <template v-for="button in buttons.expanded" :key="button.code">
               <el-dropdown-item
                 :command="button"
                 :disabled="isDisabled(button)"
-                v-if="hasAccessByCodes(button.code || [])">
+                v-if="hasAccessByCodes(button.access || [])">
                 <Icon v-if="button.icon" :icon="button.icon" />
                 <span>{{ button.text }}</span>
               </el-dropdown-item>

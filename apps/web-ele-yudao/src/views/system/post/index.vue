@@ -1,14 +1,39 @@
 <script lang="ts" setup>
+import { useVbenModal } from '@vben/common-ui'
+
 import { SystemPostApi } from '#/api'
+import { $t } from '#/locales'
 
 import { formColumns, gridColumns } from './data'
+import PostForm from './modules/post-form.vue'
+
+const message = useMessage()
 
 const onActionClick = async (command: string, row?: Recordable) => {
-  console.log(command, row)
+  try {
+    if (command === 'create') {
+      formModalApi.setData({}).open()
+    } else if (command === 'edit') {
+      formModalApi.setData(row).open()
+    } else if (command === 'delete') {
+      await message.delConfirm($t('ui.actionMessage.deleteConfirm', [row?.name]))
+      GridApi.setLoading(true)
+      await SystemPostApi.deletePost(row?.id)
+      message.success($t('ui.actionMessage.operationSuccess'))
+      GridApi.query()
+    }
+  } finally {
+    GridApi.setLoading(false)
+  }
 }
 
+const [FormModal, formModalApi] = useVbenModal({
+  connectedComponent: PostForm,
+  destroyOnClose: true,
+})
+
 const [GridTable, GridApi, SearchForm, formValues] = useGridTable({
-  title: '套餐列表',
+  title: '岗位列表',
   formConfig: {
     columns: formColumns,
     onSubmit: () => {
@@ -24,6 +49,7 @@ const [GridTable, GridApi, SearchForm, formValues] = useGridTable({
     <template #header>
       <SearchForm />
     </template>
+    <FormModal @success="GridApi.query()" />
     <GridTable>
       <template #toolbar-tools>
         <el-button round type="primary" v-access:code="['system:post:create']" @click="onActionClick('create')">

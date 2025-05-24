@@ -11,3 +11,6 @@ export const MdiGithub = createIconifyIcon('mdi:github');
 export const MdiGoogle = createIconifyIcon('mdi:google');
 
 export const MdiQqchat = createIconifyIcon('mdi:qqchat');
+
+export const AntdDingTalk = createIconifyIcon('ant-design:dingtalk');
+export const CarbonUserProfile = createIconifyIcon('carbon:user-profile');

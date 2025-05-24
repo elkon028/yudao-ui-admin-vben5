@@ -55,3 +55,21 @@
     margin-top: 10px;
   }
 }
+.el-tabs {
+  width: 100%;
+  .el-tabs__content {
+    width: 100%;
+    .el-tab-pane {
+      width: 100%;
+    }
+  }
+}
+
+.el-descriptions {
+  .el-descriptions__body {
+    width: 100%;
+    .el-descriptions__table {
+      width: 100%;
+    }
+  }
+}

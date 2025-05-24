@@ -43,8 +43,8 @@ export const gridColumns = (onActionClick: ActionClickEvent): VxeTableGridOption
       name: 'CellAction',
       attrs: { click: onActionClick },
       options: [
-        { text: '编辑', name: 'edit', code: ['system:tenant:update'] },
-        { text: '删除', name: 'delete', code: ['system:tenant:delete'] },
+        { text: '编辑', code: 'edit', access: ['system:tenant:update'] },
+        { text: '删除', code: 'delete', access: ['system:tenant:delete'] },
       ],
     },
   },

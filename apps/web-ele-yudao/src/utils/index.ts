@@ -3,6 +3,7 @@ import type { AppRouteRecordRaw, RouteRecordStringComponent } from '@vben/types'
 import { isHttpUrl } from '@vben/utils'
 
 export * from './array'
+export * from './date'
 export * from './dict'
 export * from './enums'
 export * from '@vben/utils'

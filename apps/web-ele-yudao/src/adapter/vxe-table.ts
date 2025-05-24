@@ -74,29 +74,29 @@ setupVbenVxeTable({
 
     // 表格配置项可以用 cellRender: { name: 'CellImage' },
     vxeUI.renderer.add('CellImage', {
-      renderTableDefault(_renderOpts, params) {
-        const { column, row } = params
+      renderTableDefault({ attrs, props }, { column, row }) {
         const src = row[column.field]
-        return h(ElImage, { src, previewSrcList: [src] })
+        return h(ElImage, {
+          src,
+          previewSrcList: [src],
+          previewTeleported: true,
+          ...attrs,
+          ...props,
+        })
       },
     })
 
     // 表格配置项可以用 cellRender: { name: 'CellLink' },
     vxeUI.renderer.add('CellLink', {
-      renderTableDefault(renderOpts) {
-        const { props } = renderOpts
+      renderTableDefault({ props }) {
         return h(ElButton, { size: 'small', link: true }, { default: () => props?.text })
       },
     })
 
     // 表格配置项可以用 cellRender: { name: 'CellDict', props:{dictType: ''} },
     vxeUI.renderer.add('CellDict', {
-      renderTableDefault(renderOpts, params) {
-        const { props } = renderOpts
-        const { column, row } = params
-        if (!props) {
-          return ''
-        }
+      renderTableDefault({ props }, { column, row }) {
+        if (!props) return ''
         // 使用 DictTag 组件替代原来的实现
         return h(DictTag, {
           type: props.type,

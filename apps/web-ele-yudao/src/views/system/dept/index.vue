@@ -1,16 +1,42 @@
 <script lang="ts" setup>
+import { useVbenModal } from '@vben/common-ui'
+
 import { SystemDeptApi, SystemUserApi } from '#/api'
+import { $t } from '#/locales'
 
 import { gridColumns } from './data'
+import DeptForm from './modules/dept-form.vue'
+
+const message = useMessage()
 
 /** 切换树形展开/收缩状态 */
 const isExpanded = ref(true)
 
+const [FormModal, formModalApi] = useVbenModal({
+  connectedComponent: DeptForm,
+  destroyOnClose: true,
+})
+
 const onActionClick = async (command: string, row?: Recordable) => {
-  console.log(command, row)
-  if (command === 'toggleExpand') {
-    isExpanded.value = !isExpanded.value
-    GridApi.grid.setAllTreeExpand(isExpanded.value)
+  try {
+    if (command === 'toggleExpand') {
+      isExpanded.value = !isExpanded.value
+      GridApi.grid.setAllTreeExpand(isExpanded.value)
+    } else if (command === 'append') {
+      formModalApi.setData({ parentId: row?.id }).open()
+    } else if (command === 'create') {
+      formModalApi.setData({}).open()
+    } else if (command === 'edit') {
+      formModalApi.setData(row).open()
+    } else if (command === 'delete') {
+      await message.delConfirm($t('ui.actionMessage.deleteConfirm', [row?.name]))
+      GridApi.setLoading(true)
+      await SystemDeptApi.deleteDept(row?.id)
+      message.success($t('ui.actionMessage.operationSuccess'))
+      GridApi.query()
+    }
+  } finally {
+    GridApi.setLoading(false)
   }
 }
 
@@ -19,9 +45,15 @@ const [GridTable, GridApi] = useGridTable({
   gridConfig: {
     columns: gridColumns(onActionClick),
     treeConfig: {
-      transform: true,
       parentField: 'parentId',
       rowField: 'id',
+      trigger: 'cell',
+      transform: true,
+      expandAll: true,
+      reserve: true,
+    },
+    rowConfig: {
+      keyField: 'id',
     },
     pagerConfig: {
       enabled: false,
@@ -29,14 +61,14 @@ const [GridTable, GridApi] = useGridTable({
   },
   fetchDataApi: SystemDeptApi.getDeptList,
   afterFetchData: async (data: Recordable[]) => {
-    const ids = data.reduce((result, item) => {
-      if (item.leaderUserId) {
-        result.push(item.leaderUserId as number)
+    const ids = data.reduce((result: number[], item) => {
+      if (item.leaderUserId && !result.includes(item.leaderUserId)) {
+        result.push(item.leaderUserId)
       }
       return result
-    }, [] as number[])
+    }, [])
 
-    const userList = await SystemUserApi.getSimpleUserList(ids as number[])
+    const userList = await SystemUserApi.getSimpleUserList(ids)
     data.forEach((item) => {
       item.leaderUser = userList.find((user) => user.id === item.leaderUserId)?.nickname
     })
@@ -49,6 +81,7 @@ const [GridTable, GridApi] = useGridTable({
 </script>
 <template>
   <PageLayout>
+    <FormModal @success="GridApi.query()" />
     <GridTable>
       <template #toolbar-tools>
         <el-button round type="primary" v-access:code="['system:dept:create']" @click="onActionClick('create')">

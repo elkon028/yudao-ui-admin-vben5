@@ -53,7 +53,7 @@ onMounted(async () => {
       v-model="value"
       :placeholder="$t('page.tenant.placeholder')"
       clearable
-      class="w-40"
+      class="!w-40"
       @change="handleChange">
       <ElOption v-for="item in tenants" :key="item.id" :label="item.name" :value="item.id || 0" />
     </ElSelect>

@@ -1,6 +1,8 @@
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
 
+import type { SystemTenantPackage } from '#/api'
+
 import { useVbenModal } from '@vben/common-ui'
 
 import { SystemTenantPackageApi } from '#/api'
@@ -17,9 +19,7 @@ const getTitle = computed(() => {
 })
 
 const formRef = ref<FormInstance>()
-const formData = ref<SystemTenantPackageApi.SystemTenantPackageApi.TenantPackage>(
-  {} as SystemTenantPackageApi.SystemTenantPackageApi.TenantPackage,
-)
+const formData = ref<SystemTenantPackage.TenantPackage>({} as SystemTenantPackage.TenantPackage)
 const formRules = reactive({
   name: [{ required: true, message: '套餐名不能为空', trigger: 'blur' }],
   status: [{ required: true, message: '状态不能为空', trigger: 'blur' }],
@@ -29,7 +29,7 @@ const formRules = reactive({
 const [Modal, modalApi] = useVbenModal({
   draggable: true,
   onOpened: async () => {
-    formData.value = { status: 0 } as SystemTenantPackageApi.SystemTenantPackageApi.TenantPackage
+    formData.value = { status: 0 } as SystemTenantPackage.TenantPackage
     modalData.value = await modalApi.lock().getData()
     if (modalData.value.id) {
       formData.value = await SystemTenantPackageApi.getTenantPackage(modalData.value.id)

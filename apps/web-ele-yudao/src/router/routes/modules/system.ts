@@ -54,7 +54,7 @@ const routes: RouteRecordRaw[] = [
         path: 'role',
         component: () => import('#/views/system/role/index.vue'),
         meta: {
-          icon: 'carbon:user-certification',
+          icon: 'carbon:user-role',
           title: $t('menu.system.role'),
         },
       },
@@ -84,6 +84,34 @@ const routes: RouteRecordRaw[] = [
           icon: 'ep:collection',
           title: $t('menu.system.dict'),
         },
+      },
+      {
+        name: 'SystemSocial',
+        path: 'social',
+        meta: {
+          icon: 'carbon:ibm-secure-infrastructure-on-vpc-for-regulated-industries',
+          title: $t('menu.system.social.title'),
+        },
+        children: [
+          {
+            name: 'SystemSocialClient',
+            path: 'client',
+            component: () => import('#/views/system/social/client/index.vue'),
+            meta: {
+              icon: 'carbon:ibm-cloud-app-id',
+              title: $t('menu.system.social.client'),
+            },
+          },
+          {
+            name: 'SystemSocialUser',
+            path: 'user',
+            component: () => import('#/views/system/social/user/index.vue'),
+            meta: {
+              icon: 'carbon:license-third-party',
+              title: $t('menu.system.social.user'),
+            },
+          },
+        ],
       },
     ],
   },

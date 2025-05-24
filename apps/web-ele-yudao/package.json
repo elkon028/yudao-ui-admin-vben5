@@ -19,6 +19,14 @@
     "#/*": "./src/*"
   },
   "dependencies": {
+    "@codemirror/lang-java": "catalog:",
+    "@codemirror/lang-javascript": "catalog:",
+    "@codemirror/lang-json": "catalog:",
+    "@codemirror/lang-markdown": "catalog:",
+    "@codemirror/lang-sql": "catalog:",
+    "@codemirror/lang-vue": "catalog:",
+    "@codemirror/lang-xml": "catalog:",
+    "@codemirror/theme-one-dark": "catalog:",
     "@microsoft/fetch-event-source": "^2.0.1",
     "@vben/access": "workspace:*",
     "@vben/common-ui": "workspace:*",
@@ -37,18 +45,16 @@
     "@vueuse/core": "catalog:",
     "@wangeditor/editor": "^5.1.23",
     "@wangeditor/editor-for-vue": "^5.1.12",
+    "codemirror": "catalog:",
     "cropperjs": "catalog:",
-    "crypto-js": "catalog:",
     "dayjs": "catalog:",
     "element-plus": "catalog:",
     "pinia": "catalog:",
-    "qs": "catalog:",
     "vue": "catalog:",
+    "vue-codemirror": "catalog:",
     "vue-router": "catalog:"
   },
   "devDependencies": {
-    "@types/crypto-js": "catalog:",
-    "@types/qs": "catalog:",
     "unplugin-auto-import": "^19.0.0",
     "unplugin-element-plus": "catalog:",
     "unplugin-vue-components": "^28.0.0"

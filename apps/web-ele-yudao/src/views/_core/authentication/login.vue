@@ -86,6 +86,7 @@ async function handleVerifySuccess({ captchaVerification }: any) {
 /** 处理第三方登录 */
 const redirect = query?.redirect
 async function handleThirdLogin(type: number) {
+  console.log('handleThirdLogin', type)
   if (type <= 0) {
     return
   }
@@ -117,11 +118,11 @@ const formSchema = computed((): VbenFormSchema[] => {
           label: item.name,
           value: item.id.toString(),
         })),
-        placeholder: $t('page.tenant.placeholder'),
+        placeholder: $t('authentication.tenantTip'),
       },
       fieldName: 'tenantId',
-      label: $t('page.tenant.title'),
-      rules: z.string().min(1, { message: $t('page.tenant.placeholder') }),
+      label: $t('authentication.tenant'),
+      rules: z.string().min(1, { message: $t('authentication.tenantTip') }),
       dependencies: {
         triggerFields: ['tenantId'],
         if: tenantEnable,

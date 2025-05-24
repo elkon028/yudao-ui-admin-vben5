@@ -74,6 +74,8 @@ const onActionClick = async (command: string, row?: Recordable) => {
 const [GridTable, GridApi, SearchForm, formValues] = useGridTable({
   title: '用户列表',
   formConfig: {
+    totalCols: 2,
+    baseCount: 2,
     columns: formColumns,
     onSubmit: () => {
       GridApi.reload(formValues.value)

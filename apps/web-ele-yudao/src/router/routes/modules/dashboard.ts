@@ -33,6 +33,16 @@ const routes: RouteRecordRaw[] = [
       },
     ],
   },
+  {
+    name: 'Profile',
+    path: '/profile',
+    component: () => import('#/views/_core/profile/index.vue'),
+    meta: {
+      icon: 'carbon:user-profile',
+      title: $t('ui.widgets.profile'),
+      hideInMenu: true,
+    },
+  },
 ]
 
 export default routes

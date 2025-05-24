@@ -32,7 +32,7 @@ export const gridColumns = (
       cellRender: {
         name: 'CellSwitch',
         attrs: {
-          code: ['system:user:update'],
+          access: ['system:user:update'],
           beforeChange: onStatusChange,
         },
       },
@@ -44,19 +44,19 @@ export const gridColumns = (
         name: 'CellAction',
         attrs: { click: onActionClick },
         options: [
-          { text: '编辑', name: 'edit', code: ['system:user:update'] },
-          { text: '删除', name: 'delete', code: ['system:user:delete'] },
+          { text: '编辑', code: 'edit', access: ['system:user:update'] },
+          { text: '删除', code: 'delete', access: ['system:user:delete'] },
           {
             text: '重置密码',
-            name: 'resetPassword',
+            code: 'resetPassword',
             icon: 'ep:key',
-            code: ['system:user:update-password'],
+            access: ['system:user:update-password'],
           },
           {
             text: '分配角色',
-            name: 'assignRole',
+            code: 'assignRole',
             icon: 'ep:circle-check',
-            code: ['system:permission:assign-user-role'],
+            access: ['system:permission:assign-user-role'],
           },
         ],
       },

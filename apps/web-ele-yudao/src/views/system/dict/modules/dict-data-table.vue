@@ -41,6 +41,11 @@ const onActionClick = async (command: string, row?: SystemDictData.DictData) => 
       await SystemDictDataApi.deleteDictData(row!.id!)
       GridApi.reload()
       message.success($t('ui.actionMessage.operationSuccess'))
+    } else if (command === 'contract') {
+      rowElement.value = undefined
+      setTimeout(() => {
+        emits('contract')
+      }, 300)
     }
   } catch {
     //
@@ -122,7 +127,7 @@ onUnmounted(() => {
 <template>
   <Transition name="slide-scale" :duration="550">
     <div v-if="rowElement" class="sticky-row-container">
-      <el-button link type="primary" class="contract-button" @click="emits('contract')">
+      <el-button link type="primary" class="contract-button" @click="onActionClick('contract')">
         <Icon
           icon="ep:circle-close"
           width="32"
