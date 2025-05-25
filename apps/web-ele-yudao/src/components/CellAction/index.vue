@@ -124,6 +124,7 @@ async function onActionClick(button: CellButtonType) {
     <template v-if="buttons.expanded.length > 0">
       <el-dropdown
         v-access:code="buttons.access"
+        trigger="click"
         :disabled="buttons.disabled"
         @command="(button) => onActionClick(button)"
         @visible-change="visibleChange">
@@ -153,6 +154,7 @@ async function onActionClick(button: CellButtonType) {
 </template>
 <style lang="scss" scoped>
 .cell-action {
+  .el-dropdown,
   .el-button {
     font-size: inherit;
   }

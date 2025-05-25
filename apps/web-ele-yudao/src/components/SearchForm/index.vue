@@ -3,13 +3,15 @@ import type { FormInstance } from 'element-plus'
 
 import type { SearchFormProps } from './types'
 
-import { cn } from '#/utils'
+import { addUnit, cn } from '#/utils'
 
 const {
   totalCols = 3,
   baseCount = 3,
   labelWidth = 80,
   columns = [],
+  compact = false,
+  reset = true,
   onSubmit = (data) => data,
 } = defineProps<SearchFormProps>()
 
@@ -44,7 +46,12 @@ const actionsClass = computed(() => {
 })
 
 const formStyle = computed(() => {
-  return { height: expanded.value && extendEnabled.value ? `${containerHeight.value}px` : '64px' }
+  return {
+    height: expanded.value && extendEnabled.value ? addUnit(containerHeight.value) : addUnit(64),
+    gap: compact ? '12px' : '16px',
+    padding: compact ? '12px' : '16px',
+    marginBottom: compact ? '0' : '16px',
+  }
 })
 
 const onReset = () => {
@@ -67,7 +74,7 @@ onMounted(() => {
         </template>
         <div class="search-form--actions flex items-center justify-end gap-4" :class="actionsClass">
           <slot name="before-button"></slot>
-          <el-button type="default" @click="onReset()"> 重置 </el-button>
+          <el-button type="default" v-if="reset" @click="onReset()"> 重置 </el-button>
           <el-button type="primary" @click="onSubmit(formValues)">搜索</el-button>
           <slot name="after-button"></slot>
           <el-button class="!p-2" v-if="extendEnabled" title="展开更多条件" @click="expanded = !expanded">

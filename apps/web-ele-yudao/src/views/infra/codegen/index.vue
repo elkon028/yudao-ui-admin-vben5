@@ -1,17 +1,37 @@
 <script lang="ts" setup>
+import type { InfraDataSourceConfig } from '#/api'
+
+import { useVbenModal } from '@vben/common-ui'
+
 import { InfraCodegenApi, InfraDataSourceConfigApi } from '#/api'
 import { useGridTable } from '#/hooks/useGridTable'
 
 import { formColumns, gridColumns } from './data'
+import ImportTable from './modules/import-table.vue'
+import PreviewCode from './modules/preview-code.vue'
+
+const [ImportModal, ImportModalApi] = useVbenModal({
+  connectedComponent: ImportTable,
+  destroyOnClose: true,
+})
+
+const [PreviewModal, PreviewModalApi] = useVbenModal({
+  connectedComponent: PreviewCode,
+  destroyOnClose: true,
+})
 
 // 数据源列表
-const dataSource = ref<InfraDataSourceConfigApi.InfraDataSourceConfigApi.DataSourceConfig[]>([])
+const dataSource = ref<InfraDataSourceConfig.DataSourceConfig[]>([])
 onMounted(async () => {
   dataSource.value = await InfraDataSourceConfigApi.getDataSourceConfigList()
 })
 
 const onActionClick = async (command: string, row?: Recordable) => {
-  console.log(command, row)
+  if (command === 'create') {
+    ImportModalApi.setData({}).open()
+  } else if (command === 'preview') {
+    PreviewModalApi.setData(row).open()
+  }
 }
 
 const [GridTable, GridApi, SearchForm, formValues] = useGridTable({
@@ -32,6 +52,8 @@ const [GridTable, GridApi, SearchForm, formValues] = useGridTable({
     <template #header>
       <SearchForm />
     </template>
+    <ImportModal @success="GridApi.query()" />
+    <PreviewModal />
     <GridTable>
       <template #toolbar-tools>
         <el-button round type="primary" v-access:code="['infra:codegen:create']" @click="onActionClick('create')">

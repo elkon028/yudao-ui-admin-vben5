@@ -55,10 +55,27 @@
     margin-top: 10px;
   }
 }
+
 .el-tabs {
   width: 100%;
+
+  .el-tabs__header {
+    gap: 16px;
+
+    .el-tabs__new-tab {
+      align-items: center;
+      width: auto;
+      height: auto;
+      padding: 0 16px;
+      margin: 0;
+      font-size: 14px;
+      border: 0;
+    }
+  }
+
   .el-tabs__content {
     width: 100%;
+
     .el-tab-pane {
       width: 100%;
     }
@@ -68,8 +85,36 @@
 .el-descriptions {
   .el-descriptions__body {
     width: 100%;
+
     .el-descriptions__table {
       width: 100%;
     }
+  }
+}
+
+.el-tabs.tabs-scroll.el-tabs--top {
+  height: 100%;
+
+  .el-tabs__content {
+    min-height: 0;
+    overflow: auto;
+  }
+
+  .el-tabs__header.is-top {
+    margin-bottom: 0;
+  }
+
+  &.border-content {
+    .el-tabs__content {
+      border: 1px solid var(--el-border-color-light);
+      border-top: 0;
+      border-radius: 0 0 4px 4px;
+    }
+  }
+}
+
+.el-card {
+  .el-card__body {
+    height: 100%;
   }
 }

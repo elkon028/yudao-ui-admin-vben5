@@ -41,7 +41,7 @@ const handleNodeClick = async (row: { [key: string]: any }) => {
 </script>
 
 <template>
-  <el-card v-loading="loading" class="h-full" body-class="h-full">
+  <el-card v-loading="loading" class="h-full">
     <div class="flex h-full flex-col">
       <el-input v-model="searchValue" class="mb-[20px]" clearable placeholder="请输入部门名称">
         <template #prefix>

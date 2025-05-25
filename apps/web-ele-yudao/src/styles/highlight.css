@@ -1,0 +1,95 @@
+/* 代码高亮样式 - 支持暗黑模式 */
+.code-highlight {
+  @apply text-sm;
+
+  display: block;
+  white-space: pre;
+  background: transparent;
+}
+
+/* 关键字 */
+.hljs-keyword {
+  @apply text-purple-600 dark:text-purple-400;
+}
+
+/* 字符串 */
+.hljs-string {
+  @apply text-green-600 dark:text-green-400;
+}
+
+/* 注释 */
+.hljs-comment {
+  @apply text-gray-500 dark:text-gray-400;
+}
+
+/* 函数 */
+.hljs-function {
+  @apply text-blue-600 dark:text-blue-400;
+}
+
+/* 数字 */
+.hljs-number {
+  @apply text-orange-600 dark:text-orange-400;
+}
+
+/* 类 */
+.hljs-class {
+  @apply text-yellow-600 dark:text-yellow-400;
+}
+
+/* 标题/函数名 */
+.hljs-title {
+  @apply font-bold text-blue-600 dark:text-blue-400;
+}
+
+/* 参数 */
+.hljs-params {
+  @apply text-gray-700 dark:text-gray-300;
+}
+
+/* 内置对象 */
+/* stylelint-disable-next-line */
+.hljs-built_in {
+  @apply text-teal-600 dark:text-teal-400;
+}
+
+/* HTML标签 */
+.hljs-tag {
+  @apply text-blue-600 dark:text-blue-400;
+}
+
+/* 属性 */
+.hljs-attribute,
+.hljs-attr {
+  @apply text-green-600 dark:text-green-400;
+}
+
+/* 字面量 */
+.hljs-literal {
+  @apply text-purple-600 dark:text-purple-400;
+}
+
+/* 元信息 */
+.hljs-meta {
+  @apply text-gray-500 dark:text-gray-400;
+}
+
+/* 选择器标签 */
+.hljs-selector-tag {
+  @apply text-blue-600 dark:text-blue-400;
+}
+
+/* XML/HTML名称 */
+.hljs-name {
+  @apply text-blue-600 dark:text-blue-400;
+}
+
+/* 变量 */
+.hljs-variable {
+  @apply text-orange-600 dark:text-orange-400;
+}
+
+/* 属性 */
+.hljs-property {
+  @apply text-red-600 dark:text-red-400;
+}

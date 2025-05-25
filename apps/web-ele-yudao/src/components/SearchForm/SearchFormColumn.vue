@@ -1,12 +1,21 @@
 <script lang="ts" setup>
 import type { FormColumn } from './types'
 
-import { getRangePickerDefaultProps } from '#/utils'
+import { getRangePickerDefaultProps, isFunction } from '#/utils'
 
 const { column } = defineProps<{ column: FormColumn }>()
 const modelValue = defineModel<any>()
-
+const columnOptions = ref<FormColumn['options']>([])
 const dateRangePickerProps = getRangePickerDefaultProps()
+
+if (column.type === 'ApiSelect' && isFunction(column.props?.api)) {
+  column.props?.api().then((data: FormColumn['options']) => {
+    columnOptions.value = data
+    if (column.props?.autoSelect === 'first' && data && data[0]) {
+      modelValue.value = data[0].value
+    }
+  })
+}
 </script>
 <template>
   <template v-if="column.type === 'Input'">
@@ -15,6 +24,11 @@ const dateRangePickerProps = getRangePickerDefaultProps()
   <template v-if="column.type === 'Select'">
     <el-select v-model="modelValue" clearable :placeholder="column.placeholder">
       <el-option v-for="item in column.options" :key="item.value" :label="item.label" :value="item.value" />
+    </el-select>
+  </template>
+  <template v-if="column.type === 'ApiSelect'">
+    <el-select v-model="modelValue" clearable :placeholder="column.placeholder">
+      <el-option v-for="item in columnOptions" :key="item.value" :label="item.label" :value="item.value" />
     </el-select>
   </template>
   <template v-if="column.type === 'DatePicker'">

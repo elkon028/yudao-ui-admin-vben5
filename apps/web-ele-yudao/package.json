@@ -49,6 +49,7 @@
     "cropperjs": "catalog:",
     "dayjs": "catalog:",
     "element-plus": "catalog:",
+    "highlight.js": "catalog:",
     "pinia": "catalog:",
     "vue": "catalog:",
     "vue-codemirror": "catalog:",

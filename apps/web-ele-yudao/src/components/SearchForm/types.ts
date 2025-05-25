@@ -12,6 +12,8 @@ export interface SearchFormProps {
   baseCount?: number
   columns: FormColumn[]
   labelWidth?: number | string
+  compact?: boolean
+  reset?: boolean
   onSubmit?: (values: Recordable) => void
   onReset?: (values: Recordable) => void
 }
