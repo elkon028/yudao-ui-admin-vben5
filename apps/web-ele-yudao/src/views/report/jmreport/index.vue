@@ -1,4 +1,2 @@
 <script lang="ts" setup></script>
-<template>
-  src/views/report/jmreport/index.vue
-</template>
+<template>src/views/report/jmreport/index.vue</template>
