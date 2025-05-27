@@ -3,9 +3,12 @@ import type { FormInstance } from 'element-plus'
 
 import type { SearchFormProps } from './types'
 
-import { addUnit, cn } from '#/utils'
+import { addUnit, cn, getInsetStyle } from '#/utils'
 
 const {
+  gap = 16,
+  padding = 16,
+  marginBottom = 16,
   totalCols = 3,
   baseCount = 3,
   labelWidth = 80,
@@ -25,11 +28,15 @@ const extendLine = columns.slice(baseCount)
 
 const expanded = ref(false)
 const containerRef = ref<HTMLDivElement>()
-const containerHeight = ref(0)
+
+const computedRect = reactive({ maxHeight: 0, minHeight: 0 })
 
 watchEffect(() => {
   if (containerRef.value) {
-    containerHeight.value = containerRef.value.scrollHeight
+    const { paddingTop, paddingBottom } = getComputedStyle(containerRef.value)
+    const { offsetHeight } = containerRef.value.firstElementChild! as HTMLElement
+    computedRect.maxHeight = containerRef.value.scrollHeight
+    computedRect.minHeight = offsetHeight + Number.parseInt(paddingTop) + Number.parseInt(paddingBottom)
   }
 })
 
@@ -37,20 +44,19 @@ const extendEnabled = computed(() => {
   return extendLine.length > 0
 })
 
-const itemsClass = computed(() => {
-  return `grid-cols-${totalCols + 1}`
-})
-
-const actionsClass = computed(() => {
-  return `col-span-${totalCols + 1 - baseLine.length}`
+const itemsStyle = computed(() => {
+  if (compact) {
+    return `grid-template-columns: repeat(${totalCols}, minmax(0, 1fr)) auto;`
+  }
+  return `grid-template-columns: repeat(${totalCols + 1}, minmax(0, 1fr));`
 })
 
 const formStyle = computed(() => {
   return {
-    height: expanded.value && extendEnabled.value ? addUnit(containerHeight.value) : addUnit(64),
-    gap: compact ? '12px' : '16px',
-    padding: compact ? '12px' : '16px',
-    marginBottom: compact ? '0' : '16px',
+    gap: addUnit(gap),
+    padding: getInsetStyle(padding),
+    marginBottom: addUnit(marginBottom),
+    height: expanded.value && extendEnabled.value ? addUnit(computedRect.maxHeight) : addUnit(computedRect.minHeight),
   }
 })
 
@@ -66,13 +72,13 @@ onMounted(() => {
 <template>
   <el-form ref="formRef" :model="formValues" :label-width="labelWidth">
     <div class="bg-card search-form transition-all duration-500" ref="containerRef" :style="formStyle">
-      <div class="search-form--items" :class="itemsClass">
+      <div class="search-form--items" :style="itemsStyle">
         <template v-for="column in baseLine" :key="column.field">
           <el-form-item :label="column.label" :prop="column.field">
             <SearchFormColumn v-model="formValues[column.field]" :column="column" />
           </el-form-item>
         </template>
-        <div class="search-form--actions flex items-center justify-end gap-4" :class="actionsClass">
+        <div class="search-form--actions flex items-center justify-end gap-4">
           <slot name="before-button"></slot>
           <el-button type="default" v-if="reset" @click="onReset()"> 重置 </el-button>
           <el-button type="primary" @click="onSubmit(formValues)">搜索</el-button>
@@ -87,7 +93,7 @@ onMounted(() => {
         </div>
       </div>
       <Transition name="slide-up">
-        <div class="search-form--items" :class="itemsClass" v-if="expanded || containerHeight === 0">
+        <div class="search-form--items" :style="itemsStyle" v-if="expanded || computedRect.maxHeight === 0">
           <template v-for="column in extendLine" :key="column.field">
             <el-form-item :label="column.label" :prop="column.field">
               <SearchFormColumn v-model="formValues[column.field]" :column="column" />
@@ -100,10 +106,10 @@ onMounted(() => {
 </template>
 <style lang="scss" scoped>
 .search-form {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 16px;
-  padding: 16px;
   margin-bottom: 16px;
   overflow: hidden;
 
@@ -114,6 +120,7 @@ onMounted(() => {
   }
 
   .search-form--items {
+    position: relative;
     display: grid;
     gap: 16px;
     align-items: center;

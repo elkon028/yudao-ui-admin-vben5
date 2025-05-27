@@ -5,18 +5,28 @@ import { useVbenModal } from '@vben/common-ui'
 
 import { InfraCodegenApi, InfraDataSourceConfigApi } from '#/api'
 import { useGridTable } from '#/hooks/useGridTable'
+import { $t } from '#/locales'
+import { downloadFileFromBlobPart } from '#/utils'
 
 import { formColumns, gridColumns } from './data'
+import CodeEdit from './modules/code-edit.vue'
+import CodePreview from './modules/code-preview.vue'
 import ImportTable from './modules/import-table.vue'
-import PreviewCode from './modules/preview-code.vue'
+
+const message = useMessage()
 
 const [ImportModal, ImportModalApi] = useVbenModal({
   connectedComponent: ImportTable,
   destroyOnClose: true,
 })
 
+const [EditModal, EditModalApi] = useVbenModal({
+  connectedComponent: CodeEdit,
+  destroyOnClose: true,
+})
+
 const [PreviewModal, PreviewModalApi] = useVbenModal({
-  connectedComponent: PreviewCode,
+  connectedComponent: CodePreview,
   destroyOnClose: true,
 })
 
@@ -27,10 +37,32 @@ onMounted(async () => {
 })
 
 const onActionClick = async (command: string, row?: Recordable) => {
-  if (command === 'create') {
-    ImportModalApi.setData({}).open()
-  } else if (command === 'preview') {
-    PreviewModalApi.setData(row).open()
+  try {
+    if (command === 'create') {
+      ImportModalApi.setData({}).open()
+    } else if (command === 'delete') {
+      await message.delConfirm(`您确定要删除 ${row!.tableName} 表生成配置吗？`)
+      GridApi.setLoading(true, $t('ui.actionMessage.deleting', [row!.tableName]))
+      await InfraCodegenApi.deleteCodegenTable(row!.id)
+      message.success($t('ui.actionMessage.deleteSuccess', [row!.tableName]))
+    } else if (command === 'edit') {
+      EditModalApi.setData(row).open()
+    } else if (command === 'sync') {
+      await message.delConfirm(`您确定要同步 ${row!.tableName} 表字段配置吗？`)
+      GridApi.setLoading(true, $t('ui.actionMessage.updating', [row!.tableName]))
+      await InfraCodegenApi.syncCodegenFromDB(row!.id)
+      message.success($t('ui.actionMessage.updateSuccess', [row!.tableName]))
+    } else if (command === 'preview') {
+      PreviewModalApi.setData(row).open()
+    } else if (command === 'download') {
+      GridApi.setLoading(true, $t('ui.actionMessage.downloading', [row!.tableName]))
+      const blob = await InfraCodegenApi.downloadCodegen(row!.id)
+      downloadFileFromBlobPart({ source: blob, fileName: `codegen-${row!.className}.zip` })
+    }
+  } catch {
+    //
+  } finally {
+    GridApi.setLoading(false, null)
   }
 }
 
@@ -52,8 +84,9 @@ const [GridTable, GridApi, SearchForm, formValues] = useGridTable({
     <template #header>
       <SearchForm />
     </template>
-    <ImportModal @success="GridApi.query()" />
     <PreviewModal />
+    <ImportModal @success="GridApi.query()" />
+    <EditModal @success="GridApi.query()" />
     <GridTable>
       <template #toolbar-tools>
         <el-button round type="primary" v-access:code="['infra:codegen:create']" @click="onActionClick('create')">

@@ -29,9 +29,8 @@ const [GridTable, GridApi, SearchForm, formValues] = useGridTable({
   },
   gridConfig: {
     columns: useImportTableColumns(),
-    proxyConfig: { autoLoad: false },
     pagerConfig: { enabled: false },
-    toolbarConfig: { print: false, zoom: false, refresh: false, custom: false },
+    toolbarConfig: { enabled: false },
   },
   gridEvents: {
     checkboxChange: ({ records }: { records: InfraCodegen.DatabaseTable[] }) => {
@@ -39,10 +38,10 @@ const [GridTable, GridApi, SearchForm, formValues] = useGridTable({
     },
   },
   fetchDataApi: async (params: Recordable) => {
-    if (formValues.value.dataSourceConfigId === undefined) {
-      message.error('请选择数据源')
-      return []
+    if (params.dataSourceConfigId === undefined) {
+      params.dataSourceConfigId = 0
     }
+
     return await InfraCodegenApi.getSchemaTableList(params)
   },
 })
@@ -77,7 +76,7 @@ const [Modal, modalApi] = useVbenModal({
 <template>
   <Modal>
     <div class="flex h-full flex-col">
-      <SearchForm compact :reset="false" />
+      <SearchForm compact :padding="[0, 16, 5]" margin-bottom="0" :reset="false" />
       <GridTable class="flex-auto" />
     </div>
   </Modal>

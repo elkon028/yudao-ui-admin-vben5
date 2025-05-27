@@ -111,13 +111,13 @@ function setupAccessGuard(router: Router) {
         message.close()
       }
     }
-    const userRoles = userInfo?.roles ?? []
+
+    const userRoles = userStore?.userRoles ?? []
 
     // 生成菜单和路由
     const { accessibleMenus, accessibleRoutes } = await generateAccess({
-      roles: userRoles,
       router,
-      // 则会在菜单中显示，但是访问会被重定向到403
+      roles: userRoles,
       routes: accessRoutes,
     })
 

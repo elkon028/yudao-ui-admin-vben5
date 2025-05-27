@@ -3,13 +3,17 @@ import type { SearchFormProps } from '#/components/SearchForm/types'
 import SearchForm from '#/components/SearchForm/index.vue'
 
 export const useSearchForm = (options: null | SearchFormProps | undefined): [typeof Form, Ref<Recordable>] => {
-  const { totalCols = 3, baseCount = 3, labelWidth = 80, columns = [] } = options || {}
+  const { columns = [] } = options || {}
 
   const formValues = ref<Recordable>({})
 
   const onSubmit = (values: Recordable) => {
     formValues.value = values
     options?.onSubmit?.(values)
+  }
+
+  const onReset = (values: Recordable) => {
+    onSubmit(values)
   }
 
   const onReady = (values: Recordable) => {
@@ -22,15 +26,12 @@ export const useSearchForm = (options: null | SearchFormProps | undefined): [typ
         h(
           SearchForm,
           {
-            totalCols,
-            baseCount,
-            labelWidth,
             ...props,
             ...attrs,
             columns,
             onReady,
             onSubmit,
-            onReset: onSubmit,
+            onReset,
           },
           slots,
         )

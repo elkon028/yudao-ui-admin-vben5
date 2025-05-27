@@ -102,7 +102,7 @@ export const InfraCodegenApi = {
 
   /** 基于数据库的表结构，同步数据库的表和字段定义 */
   syncCodegenFromDB(tableId: number) {
-    return requestClient.put('/infra/codegen/sync-from-db', {
+    return requestClient.put('/infra/codegen/sync-from-db', undefined, {
       params: { tableId },
     })
   },

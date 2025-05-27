@@ -1,3 +1,5 @@
+import type { InsetType } from '#/utils'
+
 export interface FormColumn {
   type: string
   label: string
@@ -8,12 +10,15 @@ export interface FormColumn {
 }
 
 export interface SearchFormProps {
+  gap?: number | string
+  padding?: InsetType | InsetType[]
+  marginBottom?: number | string
   totalCols?: number
   baseCount?: number
-  columns: FormColumn[]
   labelWidth?: number | string
   compact?: boolean
   reset?: boolean
+  columns: FormColumn[]
   onSubmit?: (values: Recordable) => void
   onReset?: (values: Recordable) => void
 }

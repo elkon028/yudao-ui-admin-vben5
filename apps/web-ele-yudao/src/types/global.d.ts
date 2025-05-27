@@ -1,12 +1,5 @@
 export {}
 declare module '@vben/types' {
-  /** 添加属性 accessCodes  */
-  interface UserInfo {
-    homePath: string
-    menus: RouteRecordRaw[]
-    accessCodes: string[]
-  }
-
   /** 路由元信息 */
   interface AppRouteRecordRaw extends Omit<RouteRecordRaw, 'meta'> {
     children?: AppRouteRecordRaw[]

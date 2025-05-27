@@ -266,7 +266,7 @@ defineExpose({ toggleOpenState, open, close });
       </div>
       <div
         v-if="total >= pageSize"
-        class="flex-center flex justify-end overflow-hidden border-t py-2 pr-3"
+        class="flex-center flex justify-end overflow-hidden border-t px-3 py-2"
       >
         <Pagination
           :items-per-page="36"

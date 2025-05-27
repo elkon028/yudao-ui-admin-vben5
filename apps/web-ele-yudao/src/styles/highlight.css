@@ -3,7 +3,7 @@
   @apply text-sm;
 
   display: block;
-  white-space: pre;
+  white-space: pre-wrap;
   background: transparent;
 }
 

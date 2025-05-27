@@ -89,10 +89,13 @@ export class VxeGridApi {
     });
   }
 
-  setLoading(isLoading: boolean) {
+  setLoading(isLoading: boolean, text?: null | string) {
     this.setState({
       gridOptions: {
         loading: isLoading,
+        loadingConfig: {
+          text: `${text || 'Loading'} ...`,
+        },
       },
     });
   }

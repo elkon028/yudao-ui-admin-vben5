@@ -94,12 +94,12 @@ const [GridTable, GridApi, SearchForm, formValues] = useGridTable({
     <ResetPasswordModal @success="GridApi.query()" />
     <ImportModal @success="GridApi.query()" />
 
-    <el-container class="gap-4">
+    <el-container class="compact gap-4">
       <el-aside width="240px">
         <SystemDeptTree v-model="formValues.deptId" @node-click="onActionClick('deptSelect', $event)" />
       </el-aside>
       <el-main>
-        <el-container>
+        <el-container class="compact">
           <el-header>
             <SearchForm />
           </el-header>

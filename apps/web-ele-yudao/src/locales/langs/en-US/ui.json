@@ -25,12 +25,14 @@
     "deleteConfirm": "Are you sure to delete {0}?",
     "deleting": "Deleting {0} ...",
     "deleteSuccess": "{0} deleted successfully",
+    "updateSuccess": "{0} updated successfully",
     "operationSuccess": "Operation succeeded",
     "operationFailed": "Operation failed",
     "importSuccess": "Import succeeded",
     "importFail": "Import failed",
     "downloadTemplateFail": "Download template failed",
-    "updating": "Updating {0}..."
+    "updating": "Updating {0}...",
+    "downloading": "Downloading {0}..."
   },
   "placeholder": {
     "input": "Please enter",

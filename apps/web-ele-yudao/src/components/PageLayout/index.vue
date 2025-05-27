@@ -35,27 +35,13 @@ const rootStyle = computed<StyleValue>(() => {
 
 <template>
   <div class="page-layout" :style="rootStyle">
-    <div
-      v-if="description || title || $slots.description || $slots.title || $slots.extra"
-      :class="cn('page-layout--title bg-card border-border relative flex items-end gap-4 border-b p-4', titleClass)">
-      <div class="page-layout--title-blockquote flex-auto">
-        <slot name="title">
-          <div v-if="title" class="flex text-base font-semibold">
-            {{ title }}
-          </div>
-        </slot>
-
-        <slot name="description">
-          <p v-if="description" class="text-muted-foreground text-sm">
-            {{ description }}
-          </p>
-        </slot>
-      </div>
-
-      <div v-if="$slots.extra" class="page-layout--title-extra">
-        <slot name="extra"></slot>
-      </div>
-    </div>
+    <Title :title="title" :description="description" class="page-layout--title">
+      <template v-for="(_, name) in $slots" #[name]="slotProps">
+        <template v-if="['title', 'description', 'extra'].includes(name as string)">
+          <slot :name="name" v-bind="slotProps"></slot>
+        </template>
+      </template>
+    </Title>
     <div class="page-layout--main">
       <div v-if="$slots.header" class="page-layout--header">
         <slot name="header"></slot>
@@ -81,25 +67,6 @@ const rootStyle = computed<StyleValue>(() => {
   position: relative;
   display: flex;
   flex-direction: column;
-
-  .page-layout--title-blockquote {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    padding-left: 12px;
-
-    &::before {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 4px;
-      height: 100%;
-      max-height: 55px;
-      content: '';
-      background-color: var(--el-color-primary);
-    }
-  }
 
   .page-layout--main {
     position: relative;

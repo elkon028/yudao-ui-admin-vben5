@@ -61,12 +61,12 @@ export const useAuthStore = defineStore('auth', () => {
         if (accessStore.loginExpired) {
           accessStore.setLoginExpired(false)
         } else {
-          onSuccess ? await onSuccess?.() : await router.push(userInfo.homePath || preferences.app.defaultHomePath)
+          onSuccess ? await onSuccess?.() : await router.push(userInfo!.homePath || preferences.app.defaultHomePath)
         }
 
-        if (userInfo?.realName) {
+        if (userInfo?.nickname) {
           ElNotification({
-            message: `${$t('authentication.loginSuccessDesc')}:${userInfo?.realName}`,
+            message: `${$t('authentication.loginSuccessDesc')}:${userInfo?.nickname}`,
             title: $t('authentication.loginSuccess'),
             type: 'success',
           })

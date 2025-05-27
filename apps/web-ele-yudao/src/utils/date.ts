@@ -51,16 +51,12 @@ export function getRangePickerDefaultProps() {
           return [dayjs().startOf('month'), dayjs().endOf('day')]
         },
       },
+      {
+        text: $t('utils.rangePicker.lastMonth'),
+        value: () => {
+          return [dayjs().subtract(1, 'month').startOf('month'), dayjs().subtract(1, 'month').endOf('month')]
+        },
+      },
     ],
-    // transformDateFunc: (dates: any) => {
-    //   // TODO puhui999: 没起作用后面调试再看看
-    //   if (dates && dates.length === 2) {
-    //     // 格式化为后台支持的时间格式
-    //     return [dates.createTime[0], dates.createTime[1]].join(',')
-    //   }
-    //   return {}
-    // },
-    // format: 'YYYY-MM-DD HH:mm:ss',
-    // valueFormat: 'YYYY-MM-DD HH:mm:ss',
   }
 }

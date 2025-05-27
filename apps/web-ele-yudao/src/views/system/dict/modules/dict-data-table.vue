@@ -12,14 +12,22 @@ const { dictType = '', expandTarget } = defineProps<{ dictType: string; expandTa
 const emits = defineEmits(['contract'])
 
 const message = useMessage()
+/** 过滤条件 */
 const filterText = ref('')
+const cacheData = ref<any[]>()
+
 const rowElement = ref<HTMLTableRowElement>()
 
 const onActionClick = async (command: string, row?: SystemDictData.DictData) => {
   try {
     if (command === 'filter') {
-      const data = GridApi.grid.getData()
-      GridApi.grid.reloadData(data.filter((item) => item.label.includes(filterText.value)))
+      if (!cacheData.value) {
+        cacheData.value = GridApi.grid.getData()
+      }
+      const data = cacheData.value
+      GridApi.grid.reloadData(
+        data.filter((item) => item.name.toLowerCase().includes((filterText.value || '').toLowerCase())),
+      )
     } else if (command === 'create') {
       const { row } = await GridApi.grid.insert({
         dictType,
@@ -159,7 +167,7 @@ onUnmounted(() => {
     z-index: 1;
   }
 
-  ::v-deep(.vxe-tools--operate) {
+  :deep(.vxe-tools--operate) {
     margin-right: 52px;
   }
 }

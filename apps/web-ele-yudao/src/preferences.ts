@@ -9,7 +9,8 @@ export const overridesPreferences = defineOverridesPreferences({
   // overrides
   app: {
     name: import.meta.env.VITE_APP_TITLE,
-    enableRefreshToken: false,
+    accessMode: 'backend',
+    enableRefreshToken: true,
     contentCompact: 'wide',
     contentPadding: 0,
     contentPaddingBottom: 0,

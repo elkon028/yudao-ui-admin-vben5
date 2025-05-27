@@ -1,7 +1,14 @@
 {
+  "bpm": {
+    "title": "流程管理",
+    "form": {
+      "title": "流程表单"
+    }
+  },
   "infra": {
     "title": "基础设施",
-    "codegen": "代码生成"
+    "codegen": "代码生成",
+    "formDesigner": "表单设计"
   },
   "system": {
     "title": "系统管理",

@@ -274,7 +274,7 @@ function handleClosed() {
         ref="wrapperRef"
         :class="
           cn(
-            'vben-dialog--content relative min-h-40 w-full flex-1 overflow-y-auto p-3',
+            'vben-dialog--content relative size-full min-h-40 flex-1 overflow-y-auto p-3',
             contentClass,
             {
               'pointer-events-none': showLoading || submitting,
