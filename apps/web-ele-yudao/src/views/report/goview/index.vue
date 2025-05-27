@@ -1,2 +1,2 @@
 <script lang="ts" setup></script>
-<template>src/views/report/goview/index.vue</template>
+<template><div>src/views/report/goview/index.vue</div></template>

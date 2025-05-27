@@ -1,2 +1,2 @@
 <script lang="ts" setup></script>
-<template>src/views/iot/product/index.vue</template>
+<template><div>src/views/iot/product/index.vue</div></template>

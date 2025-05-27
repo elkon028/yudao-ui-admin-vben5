@@ -1,2 +1,2 @@
 <script lang="ts" setup></script>
-<template>src/views/pay/transfer/index.vue</template>
+<template><div>src/views/pay/transfer/index.vue</div></template>

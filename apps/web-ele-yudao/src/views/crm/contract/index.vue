@@ -1,2 +1,2 @@
 <script lang="ts" setup></script>
-<template>src/views/crm/contract/index.vue</template>
+<template><div>src/views/crm/contract/index.vue</div></template>

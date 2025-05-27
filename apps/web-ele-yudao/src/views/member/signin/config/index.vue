@@ -1,2 +1,2 @@
 <script lang="ts" setup></script>
-<template>src/views/member/signin/config/index.vue</template>
+<template><div>src/views/member/signin/config/index.vue</div></template>

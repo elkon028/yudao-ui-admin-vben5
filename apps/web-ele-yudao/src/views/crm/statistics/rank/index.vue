@@ -1,2 +1,2 @@
 <script lang="ts" setup></script>
-<template>src/views/crm/statistics/rank/index.vue</template>
+<template><div>src/views/crm/statistics/rank/index.vue</div></template>

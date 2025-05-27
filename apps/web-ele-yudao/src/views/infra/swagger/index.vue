@@ -1,2 +1,2 @@
 <script lang="ts" setup></script>
-<template>src/views/infra/swagger/index.vue</template>
+<template><div>src/views/infra/swagger/index.vue</div></template>

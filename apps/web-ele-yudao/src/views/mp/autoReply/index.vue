@@ -1,2 +1,2 @@
 <script lang="ts" setup></script>
-<template>src/views/mp/autoReply/index.vue</template>
+<template><div>src/views/mp/autoReply/index.vue</div></template>

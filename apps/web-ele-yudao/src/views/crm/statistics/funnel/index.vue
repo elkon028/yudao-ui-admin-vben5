@@ -1,2 +1,2 @@
 <script lang="ts" setup></script>
-<template>src/views/crm/statistics/funnel/index.vue</template>
+<template><div>src/views/crm/statistics/funnel/index.vue</div></template>

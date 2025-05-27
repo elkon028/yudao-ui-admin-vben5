@@ -1,2 +1,2 @@
 <script lang="ts" setup></script>
-<template>src/views/erp/home/index.vue</template>
+<template><div>src/views/erp/home/index.vue</div></template>

@@ -1,2 +1,2 @@
 <script lang="ts" setup></script>
-<template>src/views/infra/dataSourceConfig/index.vue</template>
+<template><div>src/views/infra/dataSourceConfig/index.vue</div></template>

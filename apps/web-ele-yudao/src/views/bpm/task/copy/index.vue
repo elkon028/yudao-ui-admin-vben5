@@ -1,2 +1,2 @@
 <script lang="ts" setup></script>
-<template>src/views/bpm/task/copy/index.vue</template>
+<template><div>src/views/bpm/task/copy/index.vue</div></template>

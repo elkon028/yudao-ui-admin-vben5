@@ -1,2 +1,2 @@
 <script lang="ts" setup></script>
-<template>src/views/infra/apiErrorLog/index.vue</template>
+<template><div>src/views/infra/apiErrorLog/index.vue</div></template>

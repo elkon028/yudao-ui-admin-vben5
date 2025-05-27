@@ -1,2 +1,2 @@
 <script lang="ts" setup></script>
-<template>src/views/pay/demo/order/index.vue</template>
+<template><div>src/views/pay/demo/order/index.vue</div></template>

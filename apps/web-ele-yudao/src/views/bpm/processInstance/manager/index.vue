@@ -1,2 +1,2 @@
 <script lang="ts" setup></script>
-<template>src/views/bpm/processInstance/manager/index.vue</template>
+<template><div>src/views/bpm/processInstance/manager/index.vue</div></template>

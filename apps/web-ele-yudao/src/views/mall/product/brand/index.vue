@@ -1,2 +1,2 @@
 <script lang="ts" setup></script>
-<template>src/views/mall/product/brand/index.vue</template>
+<template><div>src/views/mall/product/brand/index.vue</div></template>

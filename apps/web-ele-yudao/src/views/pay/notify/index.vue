@@ -1,2 +1,2 @@
 <script lang="ts" setup></script>
-<template>src/views/pay/notify/index.vue</template>
+<template><div>src/views/pay/notify/index.vue</div></template>

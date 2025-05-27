@@ -1,2 +1,2 @@
 <script lang="ts" setup></script>
-<template>src/views/ai/music/manager/index.vue</template>
+<template><div>src/views/ai/music/manager/index.vue</div></template>

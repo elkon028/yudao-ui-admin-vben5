@@ -1,2 +1,2 @@
 <script lang="ts" setup></script>
-<template>src/views/mp/freePublish/index.vue</template>
+<template><div>src/views/mp/freePublish/index.vue</div></template>

@@ -1,2 +1,2 @@
 <script lang="ts" setup></script>
-<template>src/views/bpm/group/index.vue</template>
+<template><div>src/views/bpm/group/index.vue</div></template>

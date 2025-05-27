@@ -1,2 +1,2 @@
 <script lang="ts" setup></script>
-<template>src/views/crm/customer/limitConfig/index.vue</template>
+<template><div>src/views/crm/customer/limitConfig/index.vue</div></template>

@@ -1,2 +1,2 @@
 <script lang="ts" setup></script>
-<template>src/views/crm/statistics/portrait/index.vue</template>
+<template><div>src/views/crm/statistics/portrait/index.vue</div></template>

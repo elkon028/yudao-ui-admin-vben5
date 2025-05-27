@@ -1,2 +1,2 @@
 <script lang="ts" setup></script>
-<template>src/views/system/oauth2/token/index.vue</template>
+<template><div>src/views/system/oauth2/token/index.vue</div></template>

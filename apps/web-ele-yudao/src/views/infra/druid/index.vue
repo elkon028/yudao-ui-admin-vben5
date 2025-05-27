@@ -1,2 +1,2 @@
 <script lang="ts" setup></script>
-<template>src/views/infra/druid/index.vue</template>
+<template><div>src/views/infra/druid/index.vue</div></template>

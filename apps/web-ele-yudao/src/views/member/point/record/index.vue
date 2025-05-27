@@ -1,2 +1,2 @@
 <script lang="ts" setup></script>
-<template>src/views/member/point/record/index.vue</template>
+<template><div>src/views/member/point/record/index.vue</div></template>

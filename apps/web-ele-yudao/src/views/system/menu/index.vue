@@ -37,7 +37,7 @@ async function onActionClick(command: string, row?: Recordable) {
         data.filter((item) => item.name.toLowerCase().includes((filterText.value || '').toLowerCase())),
       )
     } else if (command === 'append') {
-      FormModalApi.setData({ pid: row!.id }).open()
+      FormModalApi.setData({ parentId: row!.id }).open()
     } else if (command === 'create') {
       FormModalApi.setData({}).open()
     } else if (command === 'edit') {
@@ -113,11 +113,10 @@ const [Grid, GridApi] = useGridTable({
       <template #name="{ row }">
         <div class="flex w-full items-center gap-1">
           <div class="size-5 flex-shrink-0">
-            <Icon v-if="row.type === SystemMenuTypeEnum.BUTTON" icon="carbon:square-outline" class="size-full" />
+            <Icon v-if="row.type === SystemMenuTypeEnum.BUTTON" icon="carbon:touch-interaction" class="size-full" />
             <Icon v-else-if="row.icon" :icon="row.icon || 'carbon:circle-dash'" class="size-full" />
           </div>
           <span class="flex-auto">{{ $t(row.name) }}</span>
-          <div class="items-center justify-end"></div>
         </div>
       </template>
     </Grid>

@@ -1,2 +1,2 @@
 <script lang="ts" setup></script>
-<template>src/views/ai/image/manager/index.vue</template>
+<template><div>src/views/ai/image/manager/index.vue</div></template>

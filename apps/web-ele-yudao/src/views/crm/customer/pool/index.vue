@@ -1,2 +1,2 @@
 <script lang="ts" setup></script>
-<template>src/views/crm/customer/pool/index.vue</template>
+<template><div>src/views/crm/customer/pool/index.vue</div></template>

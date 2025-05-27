@@ -1,2 +1,2 @@
 <script lang="ts" setup></script>
-<template>src/views/system/mail/log/index.vue</template>
+<template><div>src/views/system/mail/log/index.vue</div></template>
