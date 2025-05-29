@@ -7,6 +7,7 @@ export interface FormColumn {
   props?: Recordable
   options?: { value: any; label: string }[]
   placeholder?: string
+  [key: string]: any
 }
 
 export interface SearchFormProps {

@@ -5,7 +5,7 @@ import { defineConfig } from '@vben/eslint-config';
 
 export default defineConfig([
   {
-    ignores: ['auto-imports.d.ts', 'components.d.ts'],
+    ignores: ['auto-imports.d.ts', 'components.d.ts', '**/public'],
     languageOptions: {
       globals: {
         asyncComputed: true,

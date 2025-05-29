@@ -4,7 +4,6 @@ import type { SystemUserProfile } from '#/api'
 import { preferences } from '@vben/preferences'
 
 import { SystemUserProfileApi } from '#/api'
-import { useUpload } from '#/components/Upload/use-upload'
 import { formatDateTime } from '#/utils'
 
 const props = defineProps<{

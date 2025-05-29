@@ -8,7 +8,12 @@ import { CommonStatusEnum } from '#/utils'
 
 import { dataGridColumns } from '../data'
 
-const { dictType = '', expandTarget } = defineProps<{ dictType: string; expandTarget: HTMLElement }>()
+interface Props {
+  dictType: string
+  expandTarget: HTMLElement
+}
+
+const { dictType = '', expandTarget } = defineProps<Props>()
 const emits = defineEmits(['contract'])
 
 const message = useMessage()
@@ -26,7 +31,7 @@ const onActionClick = async (command: string, row?: SystemDictData.DictData) => 
       }
       const data = cacheData.value
       GridApi.grid.reloadData(
-        data.filter((item) => item.name.toLowerCase().includes((filterText.value || '').toLowerCase())),
+        data.filter((item) => item.label.toLowerCase().includes((filterText.value || '').toLowerCase())),
       )
     } else if (command === 'create') {
       const { row } = await GridApi.grid.insert({

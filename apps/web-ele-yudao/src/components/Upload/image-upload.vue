@@ -16,7 +16,6 @@ import { ElMessage, ElUpload } from 'element-plus'
 
 import { checkImgType, defaultImageAccepts } from './helper'
 import { UploadResultStatus } from './typing'
-import { useUpload, useUploadType } from './use-upload'
 
 defineOptions({ name: 'ImageUpload', inheritAttrs: false })
 
@@ -61,6 +60,7 @@ const props = withDefaults(
 const emit = defineEmits(['change', 'update:value', 'delete'])
 const { accept, helpText, maxNumber, maxSize } = toRefs(props)
 const isInnerOperate = ref<boolean>(false)
+const { httpRequest, useUploadType } = useUpload(props.directory)
 const { getStringAccept } = useUploadType({
   acceptRef: accept,
   helpTextRef: helpText,
@@ -176,7 +176,7 @@ const beforeUpload = async (file: File) => {
 async function customRequest(options: UploadRequestOptions) {
   let { api } = props
   if (!api || !isFunction(api)) {
-    api = useUpload(props.directory).httpRequest
+    api = httpRequest
   }
   try {
     // 上传文件
@@ -245,9 +245,3 @@ function getValue() {
     </div>
   </div>
 </template>
-
-<style>
-.ant-upload-select-picture-card {
-  @apply flex items-center justify-center;
-}
-</style>
