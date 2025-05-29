@@ -29,8 +29,7 @@ async function generateRoutesByBackend(
     }
 
     const routes = convertRoutes(menuRoutes, layoutMap, normalizePageMap);
-    // bugfix: 合并静态路由和动态路由
-    return [...options.routes, ...routes];
+    return routes;
   } catch (error) {
     console.error(error);
     throw error;

@@ -9,7 +9,7 @@ export const overridesPreferences = defineOverridesPreferences({
   // overrides
   app: {
     name: import.meta.env.VITE_APP_TITLE,
-    accessMode: 'backend',
+    accessMode: 'mixed', // backend | frontend | mixed
     enableRefreshToken: true,
     contentCompact: 'wide',
     contentPadding: 0,
