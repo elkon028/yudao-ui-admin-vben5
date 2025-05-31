@@ -11,7 +11,7 @@ import { useVbenForm } from '#/adapter/form'
 import { SystemPostApi } from '#/api'
 import { $t } from '#/locales'
 
-import { useFormSchema } from '../data'
+import { useMainFormSchema } from '../data'
 
 const emit = defineEmits(['success'])
 const formData = ref<SystemPost.Post>()
@@ -28,7 +28,7 @@ const [Form, formApi] = useVbenForm({
     labelWidth: 80,
   },
   layout: 'horizontal',
-  schema: useFormSchema(),
+  schema: useMainFormSchema(),
   showDefaultActions: false,
 })
 

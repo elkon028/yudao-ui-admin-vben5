@@ -49,7 +49,7 @@ defineProps<Props>()
       position: absolute;
       top: 0;
       left: 0;
-      width: 4px;
+      width: 3px;
       height: 100%;
       max-height: 55px;
       content: '';

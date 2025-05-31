@@ -5,7 +5,7 @@ import { useVbenModal } from '@vben/common-ui'
 
 import { SystemSocialUserApi } from '#/api'
 
-import { formColumns, gridColumns } from './data'
+import { useMainFormSchemas, useMainGridColumns } from './data'
 import Detail from './modules/detail.vue'
 
 const [DetailModal, detailModalApi] = useVbenModal({
@@ -22,12 +22,12 @@ function onActionClick(command: string, row?: SystemSocialUser.SocialUser) {
 const [GridTable, GridApi, SearchForm, formValues] = useGridTable({
   title: '社交用户列表',
   formConfig: {
-    columns: formColumns,
+    schemas: useMainFormSchemas(),
     onSubmit: () => {
       GridApi.reload(formValues.value)
     },
   },
-  gridConfig: { columns: gridColumns(onActionClick) },
+  gridConfig: { columns: useMainGridColumns(onActionClick) },
   fetchDataApi: SystemSocialUserApi.getSocialUserPage,
 })
 </script>

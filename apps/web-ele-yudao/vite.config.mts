@@ -1,11 +1,18 @@
+import process from 'node:process'
+
 import { defineConfig } from '@vben/vite-config'
 
 import AutoImport from 'unplugin-auto-import/vite'
 import ElementPlus from 'unplugin-element-plus/vite'
 import { ElementPlusResolver } from 'unplugin-vue-components/resolvers'
 import Components from 'unplugin-vue-components/vite'
+import { loadEnv } from 'vite'
 
-export default defineConfig(async () => {
+export default defineConfig(async (configEnv) => {
+  const { mode } = configEnv!
+  const root = process.cwd()
+  const env = loadEnv(mode, root)
+  console.log(env)
   return {
     application: {},
     vite: {
@@ -38,7 +45,7 @@ export default defineConfig(async () => {
             changeOrigin: true,
             rewrite: (path) => path.replace(/^\/api/, ''),
             // mock代理目标地址
-            target: 'http://localhost:48080/admin-api',
+            target: `${env.VITE_BASE_URL}/admin-api`,
             ws: true,
           },
         },

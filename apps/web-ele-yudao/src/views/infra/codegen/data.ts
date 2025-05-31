@@ -7,13 +7,13 @@ import Icon from '#/components/Icon/index.vue'
 import { $t } from '#/locales'
 import { arrayToTree, DICT_TYPE, getDictOptions } from '#/utils'
 
-export const formColumns = [
+export const useMainFormSchemas = () => [
   { label: '表名称', field: 'tableName', type: 'Input' },
   { label: '表描述', field: 'tableComment', type: 'Input' },
   { label: '创建时间', field: 'createTime', type: 'DatePicker', props: { type: 'daterange' } },
 ]
 
-export const gridColumns = (onActionClick: ActionClickEvent): VxeTableGridOptions['columns'] => [
+export const useMainGridColumns = (onActionClick: ActionClickEvent): VxeTableGridOptions['columns'] => [
   { title: '序号', type: 'seq', width: 50 },
   { title: '数据源', field: 'dataSource', align: 'left', slots: { default: 'dataSource' } },
   { title: '表名称', field: 'tableName' },
@@ -38,26 +38,28 @@ export const gridColumns = (onActionClick: ActionClickEvent): VxeTableGridOption
 ]
 
 /** 导入数据库表的表单 */
-export const importTableFormSchema = [
-  {
-    label: '数据源',
-    field: 'dataSourceConfigId',
-    type: 'ApiSelect',
-    placeholder: '请选择数据源',
-    props: {
-      api: async () => {
-        const data = await InfraDataSourceConfigApi.getDataSourceConfigList()
-        return data.map((item) => ({
-          value: item.id,
-          label: item.name,
-        }))
+export function useImportTableFormSchemas() {
+  return [
+    {
+      label: '数据源',
+      field: 'dataSourceConfigId',
+      type: 'ApiSelect',
+      placeholder: '请选择数据源',
+      props: {
+        api: async () => {
+          const data = await InfraDataSourceConfigApi.getDataSourceConfigList()
+          return data.map((item) => ({
+            value: item.id,
+            label: item.name,
+          }))
+        },
+        autoSelect: 'first',
       },
-      autoSelect: 'first',
     },
-  },
-  { label: '表名称', field: 'name', type: 'Input' },
-  { label: '表描述', field: 'comment', type: 'Input' },
-]
+    { label: '表名称', field: 'name', type: 'Input' },
+    { label: '表描述', field: 'comment', type: 'Input' },
+  ]
+}
 
 /** 导入数据库表表格列定义 */
 export function useImportTableColumns(): VxeTableGridOptions['columns'] {

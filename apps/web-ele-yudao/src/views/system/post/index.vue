@@ -4,7 +4,7 @@ import { useVbenModal } from '@vben/common-ui'
 import { SystemPostApi } from '#/api'
 import { $t } from '#/locales'
 
-import { formColumns, gridColumns } from './data'
+import { useMainFormSchemas, useMainGridColumns } from './data'
 import PostForm from './modules/post-form.vue'
 
 const message = useMessage()
@@ -35,12 +35,12 @@ const [FormModal, formModalApi] = useVbenModal({
 const [GridTable, GridApi, SearchForm, formValues] = useGridTable({
   title: '岗位列表',
   formConfig: {
-    columns: formColumns,
+    schemas: useMainFormSchemas(),
     onSubmit: () => {
       GridApi.reload(formValues.value)
     },
   },
-  gridConfig: { columns: gridColumns(onActionClick) },
+  gridConfig: { columns: useMainGridColumns(onActionClick) },
   fetchDataApi: SystemPostApi.getPostPage,
 })
 </script>

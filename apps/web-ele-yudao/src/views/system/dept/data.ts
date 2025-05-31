@@ -48,104 +48,102 @@ export const gridColumns = (onActionClick: ActionClickEvent): VxeTableGridOption
 ]
 
 /** 新增/修改的表单 */
-export function useFormSchema(): VbenFormSchema[] {
-  return [
-    {
-      fieldName: 'id',
-      component: 'Input',
-      dependencies: {
-        triggerFields: [''],
-        show: () => false,
-      },
+export const useMainFormSchema = (): VbenFormSchema[] => [
+  {
+    fieldName: 'id',
+    component: 'Input',
+    dependencies: {
+      triggerFields: [''],
+      show: () => false,
     },
-    {
-      fieldName: 'parentId',
-      label: '上级部门',
-      component: 'ApiTreeSelect',
-      componentProps: {
-        api: async () => {
-          const data = await SystemDeptApi.getDeptList()
-          data.unshift({ id: 0, name: '顶级部门' })
-          return arrayToTree(data)
-        },
-        labelField: 'name',
-        valueField: 'id',
-        childrenField: 'children',
-        placeholder: '请选择上级部门',
-        defaultExpandAll: true,
-        checkStrictly: true,
+  },
+  {
+    fieldName: 'parentId',
+    label: '上级部门',
+    component: 'ApiTreeSelect',
+    componentProps: {
+      api: async () => {
+        const data = await SystemDeptApi.getDeptList()
+        data.unshift({ id: 0, name: '顶级部门' })
+        return arrayToTree(data)
       },
-      rules: 'selectRequired',
+      labelField: 'name',
+      valueField: 'id',
+      childrenField: 'children',
+      placeholder: '请选择上级部门',
+      defaultExpandAll: true,
+      checkStrictly: true,
     },
-    {
-      fieldName: 'name',
-      label: '部门名称',
-      component: 'Input',
-      componentProps: {
-        maxlength: 20,
-        showWordLimit: true,
-        placeholder: '请输入部门名称',
+    rules: 'selectRequired',
+  },
+  {
+    fieldName: 'name',
+    label: '部门名称',
+    component: 'Input',
+    componentProps: {
+      maxlength: 20,
+      showWordLimit: true,
+      placeholder: '请输入部门名称',
+    },
+    rules: 'required',
+  },
+  {
+    fieldName: 'sort',
+    label: '显示顺序',
+    component: 'InputNumber',
+    componentProps: {
+      min: 0,
+      controlsPosition: 'right',
+      placeholder: '请输入',
+    },
+    rules: 'required',
+  },
+  {
+    fieldName: 'leaderUserId',
+    label: '负责人',
+    component: 'ApiSelect',
+    componentProps: {
+      api: async () => {
+        const data = await SystemUserApi.getSimpleUserList()
+        data.unshift({ id: 0, nickname: '-- 不设置 --' } as SystemUser.User)
+        return data
       },
-      rules: 'required',
+      clearable: false,
+      valueField: 'id',
+      labelField: 'nickname',
+      placeholder: '请选择负责人',
     },
-    {
-      fieldName: 'sort',
-      label: '显示顺序',
-      component: 'InputNumber',
-      componentProps: {
-        min: 0,
-        controlsPosition: 'right',
-        placeholder: '请输入',
-      },
-      rules: 'required',
+    rules: z.number().default(0),
+  },
+  {
+    fieldName: 'phone',
+    label: '部门电话',
+    component: 'Input',
+    componentProps: {
+      maxlength: 11,
+      showWordLimit: true,
+      placeholder: '请输入部门电话',
     },
-    {
-      fieldName: 'leaderUserId',
-      label: '负责人',
-      component: 'ApiSelect',
-      componentProps: {
-        api: async () => {
-          const data = await SystemUserApi.getSimpleUserList()
-          data.unshift({ id: 0, nickname: '-- 不设置 --' } as SystemUser.User)
-          return data
-        },
-        clearable: false,
-        valueField: 'id',
-        labelField: 'nickname',
-        placeholder: '请选择负责人',
-      },
-      rules: z.number().default(0),
+    rules: 'mobile',
+  },
+  {
+    fieldName: 'email',
+    label: '部门邮箱',
+    component: 'Input',
+    componentProps: {
+      maxlength: 50,
+      showWordLimit: true,
+      placeholder: '请输入邮箱',
     },
-    {
-      fieldName: 'phone',
-      label: '部门电话',
-      component: 'Input',
-      componentProps: {
-        maxlength: 11,
-        showWordLimit: true,
-        placeholder: '请输入部门电话',
-      },
-      rules: 'mobile',
+    rules: z.string().email('邮箱格式不正确').or(z.literal('')).optional(),
+  },
+  {
+    fieldName: 'status',
+    label: '状态',
+    component: 'RadioGroup',
+    componentProps: {
+      options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
     },
-    {
-      fieldName: 'email',
-      label: '部门邮箱',
-      component: 'Input',
-      componentProps: {
-        maxlength: 50,
-        showWordLimit: true,
-        placeholder: '请输入邮箱',
-      },
-      rules: z.string().email('邮箱格式不正确').or(z.literal('')).optional(),
-    },
-    {
-      fieldName: 'status',
-      label: '状态',
-      component: 'RadioGroup',
-      componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
-      },
-      rules: z.number().default(CommonStatusEnum.ENABLE),
-    },
-  ]
-}
+    rules: z.number().default(CommonStatusEnum.ENABLE),
+  },
+]

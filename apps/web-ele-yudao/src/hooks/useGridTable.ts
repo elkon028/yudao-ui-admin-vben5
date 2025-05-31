@@ -16,7 +16,7 @@ interface GridTableProps {
   title?: string
   titleHelp?: string
   formConfig?: SearchFormProps
-  gridConfig?: Recordable
+  gridConfig?: VxeTableGridOptions
   gridEvents?: VxeGridListeners
   params?: Recordable
   fetchDataApi: (params: Recordable) => Promise<any>

@@ -2,9 +2,11 @@ import type { ActionClickEvent, VxeTableGridOptions } from '#/adapter/vxe-table'
 
 import { DICT_TYPE } from '#/utils'
 
-export const formColumns = [{ label: '表单名称', field: 'name', type: 'Input' }]
+export const useMainFormSchemas = () => {
+  return [{ label: '表单名称', field: 'name', type: 'Input' }]
+}
 
-export const gridColumns = (onActionClick: ActionClickEvent): VxeTableGridOptions['columns'] => [
+export const useMainGridColumns = (onActionClick: ActionClickEvent): VxeTableGridOptions['columns'] => [
   { title: '表单编号', field: 'id', align: 'center', width: 100 },
   { title: '表单名称', field: 'name' },
   {

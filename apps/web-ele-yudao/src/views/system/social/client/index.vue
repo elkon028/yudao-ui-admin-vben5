@@ -6,7 +6,7 @@ import { useVbenModal } from '@vben/common-ui'
 import { SystemSocialClientApi } from '#/api'
 import { $t } from '#/locales'
 
-import { formColumns, gridColumns } from './data'
+import { useMainFormSchemas, useMainGridColumns } from './data'
 import Form from './modules/form.vue'
 
 const message = useMessage()
@@ -39,12 +39,12 @@ const [GridTable, GridApi, SearchForm, formValues] = useGridTable({
   title: '社交平台列表',
   formConfig: {
     labelWidth: '85px',
-    columns: formColumns,
+    schemas: useMainFormSchemas(),
     onSubmit: () => {
       GridApi.reload(formValues.value)
     },
   },
-  gridConfig: { columns: gridColumns(onActionClick) },
+  gridConfig: { columns: useMainGridColumns(onActionClick) },
   fetchDataApi: SystemSocialClientApi.getSocialClientPage,
 })
 </script>

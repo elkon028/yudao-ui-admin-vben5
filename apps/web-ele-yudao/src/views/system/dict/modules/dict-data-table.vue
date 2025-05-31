@@ -6,7 +6,7 @@ import { useGridTable } from '#/hooks/useGridTable'
 import { $t } from '#/locales'
 import { CommonStatusEnum } from '#/utils'
 
-import { dataGridColumns } from '../data'
+import { useDataGridColumns } from '../data'
 
 interface Props {
   dictType: string
@@ -73,7 +73,7 @@ const [GridTable, GridApi] = useGridTable({
 
   gridConfig: {
     keepSource: true,
-    columns: dataGridColumns(onActionClick),
+    columns: useDataGridColumns(onActionClick),
     mouseConfig: {
       selected: false,
     },

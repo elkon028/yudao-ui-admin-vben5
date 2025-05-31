@@ -43,7 +43,7 @@ defineExpose({
   <el-row :gutter="20" class="mt-20">
     <el-col :span="8" :offset="8">
       <el-card>
-        <Title title="基础信息" class="pb-4" />
+        <Titlebar title="基础信息" class="pb-4" />
         <Form />
       </el-card>
     </el-col>

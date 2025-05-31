@@ -169,17 +169,17 @@ defineExpose({
     <el-space fill wrap class="w-[850px]">
       <el-card>
         <!-- 基础表单 -->
-        <Title title="常规信息" class="pb-4" />
+        <Titlebar title="常规信息" class="pb-4" />
         <BaseForm />
       </el-card>
       <el-card v-if="isTreeTable">
         <!-- 树表信息表单 -->
-        <Title title="树表信息" class="pb-4" />
+        <Titlebar title="树表信息" class="pb-4" />
         <TreeForm />
       </el-card>
       <el-card v-if="isSubTable">
         <!-- 主子表信息表单 -->
-        <Title title="主子表信息" class="pb-4" />
+        <Titlebar title="主子表信息" class="pb-4" />
         <SubForm />
       </el-card>
     </el-space>

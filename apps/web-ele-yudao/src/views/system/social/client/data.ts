@@ -4,7 +4,7 @@ import type { ActionClickEvent, VxeTableGridOptions } from '#/adapter/vxe-table'
 import { z } from '#/adapter/form'
 import { CommonStatusEnum, DICT_TYPE, getDictOptions, SystemUserSocialTypeEnum } from '#/utils'
 
-export const formColumns = [
+export const useMainFormSchemas = () => [
   { label: '应用名', field: 'name', type: 'Input' },
   { label: '客户端编号', field: 'clientId', type: 'Input' },
   {
@@ -29,7 +29,7 @@ export const formColumns = [
 ]
 
 /** 列表的字段 */
-export const gridColumns = (onActionClick: ActionClickEvent): VxeTableGridOptions['columns'] => [
+export const useMainGridColumns = (onActionClick: ActionClickEvent): VxeTableGridOptions['columns'] => [
   {
     field: 'id',
     title: '平台编号',
@@ -89,82 +89,80 @@ export const gridColumns = (onActionClick: ActionClickEvent): VxeTableGridOption
 ]
 
 /** 新增/修改的表单 */
-export function useFormSchema(): VbenFormSchema[] {
-  return [
-    {
-      fieldName: 'id',
-      component: 'Input',
-      dependencies: {
-        triggerFields: [''],
-        show: () => false,
-      },
+export const useMainFormSchema = (): VbenFormSchema[] => [
+  {
+    fieldName: 'id',
+    component: 'Input',
+    dependencies: {
+      triggerFields: [''],
+      show: () => false,
     },
-    {
-      fieldName: 'name',
-      label: '应用名',
-      component: 'Input',
-      componentProps: {
-        placeholder: '请输入应用名',
-      },
-      rules: 'required',
+  },
+  {
+    fieldName: 'name',
+    label: '应用名',
+    component: 'Input',
+    componentProps: {
+      placeholder: '请输入应用名',
     },
-    {
-      fieldName: 'socialType',
-      label: '社交平台',
-      component: 'Select',
-      componentProps: {
-        options: getDictOptions(DICT_TYPE.SYSTEM_SOCIAL_TYPE, 'number'),
-        placeholder: '请选择社交平台',
-      },
-      rules: 'required',
+    rules: 'required',
+  },
+  {
+    fieldName: 'socialType',
+    label: '社交平台',
+    component: 'Select',
+    componentProps: {
+      options: getDictOptions(DICT_TYPE.SYSTEM_SOCIAL_TYPE, 'number'),
+      placeholder: '请选择社交平台',
     },
-    {
-      fieldName: 'userType',
-      label: '用户类型',
-      component: 'RadioGroup',
-      componentProps: {
-        options: getDictOptions(DICT_TYPE.USER_TYPE, 'number'),
-      },
-      rules: z.number().default(1),
+    rules: 'required',
+  },
+  {
+    fieldName: 'userType',
+    label: '用户类型',
+    component: 'RadioGroup',
+    componentProps: {
+      options: getDictOptions(DICT_TYPE.USER_TYPE, 'number'),
     },
-    {
-      fieldName: 'clientId',
-      label: '客户端编号',
-      component: 'Input',
-      componentProps: {
-        placeholder: '请输入客户端编号，对应各平台的 appKey',
-      },
-      rules: 'required',
+    rules: z.number().default(1),
+  },
+  {
+    fieldName: 'clientId',
+    label: '客户端编号',
+    component: 'Input',
+    componentProps: {
+      placeholder: '请输入客户端编号，对应各平台的 appKey',
     },
-    {
-      fieldName: 'clientSecret',
-      label: '平台密钥',
-      component: 'Input',
-      componentProps: {
-        placeholder: '请输入平台密钥，对应各平台的 appSecret',
-      },
-      rules: 'required',
+    rules: 'required',
+  },
+  {
+    fieldName: 'clientSecret',
+    label: '平台密钥',
+    component: 'Input',
+    componentProps: {
+      placeholder: '请输入平台密钥，对应各平台的 appSecret',
     },
-    {
-      fieldName: 'agentId',
-      label: 'agentId',
-      component: 'Input',
-      componentProps: {
-        placeholder: '授权方的网页应用 ID，有则填',
-      },
-      dependencies: {
-        triggerFields: ['socialType'],
-        show: (values) => values.socialType === SystemUserSocialTypeEnum.WECHAT_ENTERPRISE.type,
-      },
+    rules: 'required',
+  },
+  {
+    fieldName: 'agentId',
+    label: 'agentId',
+    component: 'Input',
+    componentProps: {
+      placeholder: '授权方的网页应用 ID，有则填',
     },
-    {
-      fieldName: 'status',
-      label: '状态',
-      component: 'RadioGroup',
-      componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
-      },
-      rules: z.number().default(CommonStatusEnum.ENABLE),
+    dependencies: {
+      triggerFields: ['socialType'],
+      show: (values) => values.socialType === SystemUserSocialTypeEnum.WECHAT_ENTERPRISE.type,
     },
-  ]
-}
+  },
+  {
+    fieldName: 'status',
+    label: '状态',
+    component: 'RadioGroup',
+    componentProps: {
+      options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+    },
+    rules: z.number().default(CommonStatusEnum.ENABLE),
+  },
+]

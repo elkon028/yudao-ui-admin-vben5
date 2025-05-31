@@ -6,7 +6,7 @@ import { useVbenModal } from '@vben/common-ui'
 import { InfraCodegenApi } from '#/api'
 import { $t } from '#/locales'
 
-import { importTableFormSchema, useImportTableColumns } from '../data'
+import { useImportTableColumns, useImportTableFormSchemas } from '../data'
 
 /** 定义组件事件 */
 const emits = defineEmits(['success'])
@@ -22,7 +22,7 @@ const formData = reactive<InfraCodegen.CodegenCreateListReqVO>({
 const [GridTable, GridApi, SearchForm, formValues] = useGridTable({
   formConfig: {
     labelWidth: 60,
-    columns: importTableFormSchema,
+    schemas: useImportTableFormSchemas(),
     onSubmit: () => {
       GridApi.reload(formValues.value)
     },

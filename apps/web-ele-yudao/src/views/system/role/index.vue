@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { SystemRoleApi } from '#/api'
 
-import { formColumns, gridColumns } from './data'
+import { useMainFormSchemas, useMainGridColumns } from './data'
 
 const onActionClick = async (command: string, row?: Recordable) => {
   console.log(command, row)
@@ -10,12 +10,12 @@ const onActionClick = async (command: string, row?: Recordable) => {
 const [GridTable, GridApi, SearchForm, formValues] = useGridTable({
   title: '角色列表',
   formConfig: {
-    columns: formColumns,
+    schemas: useMainFormSchemas(),
     onSubmit: () => {
       GridApi.reload(formValues.value)
     },
   },
-  gridConfig: { columns: gridColumns(onActionClick) },
+  gridConfig: { columns: useMainGridColumns(onActionClick) },
   fetchDataApi: SystemRoleApi.getRolePage,
 })
 </script>

@@ -7,7 +7,7 @@ import { useVbenForm } from '#/adapter/form'
 import { SystemTenantApi } from '#/api'
 import { $t } from '#/locales'
 
-import { useFormSchema } from '../data'
+import { useMainFormSchema } from '../data'
 
 const emits = defineEmits(['success'])
 const message = useMessage()
@@ -25,7 +25,7 @@ const [Form, formApi] = useVbenForm({
     labelWidth: 80,
   },
   layout: 'horizontal',
-  schema: useFormSchema(),
+  schema: useMainFormSchema(),
   showDefaultActions: false,
 })
 

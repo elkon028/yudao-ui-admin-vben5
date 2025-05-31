@@ -2,14 +2,14 @@ import type { ActionClickEvent, VxeTableGridOptions } from '#/adapter/vxe-table'
 
 import { DICT_TYPE, getDictOptions } from '#/utils'
 
-export const formColumns = [
+export const useMainFormSchemas = () => [
   { label: '用户昵称', field: 'nickname', type: 'Input' },
   { label: 'openid', field: 'openid', type: 'Input' },
   { label: '社交平台', field: 'type', type: 'Select', options: getDictOptions(DICT_TYPE.SYSTEM_SOCIAL_TYPE, 'number') },
   { label: '创建时间', field: 'createTime', type: 'DatePicker', props: { type: 'daterange' } },
 ]
 
-export const gridColumns = (onActionClick: ActionClickEvent): VxeTableGridOptions['columns'] => [
+export const useMainGridColumns = (onActionClick: ActionClickEvent): VxeTableGridOptions['columns'] => [
   {
     title: '社交平台',
     field: 'type',

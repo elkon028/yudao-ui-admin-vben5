@@ -5,7 +5,7 @@ import { useVbenModal } from '@vben/common-ui'
 
 import { SystemTenantApi, SystemTenantPackageApi } from '#/api'
 
-import { formColumns, gridColumns } from './data'
+import { useMainFormSchemas, useMainGridColumns } from './data'
 import TenantForm from './modules/tenant-form.vue'
 
 const message = useMessage()
@@ -37,13 +37,13 @@ const onActionClick = async (command: string, row?: Recordable) => {
 const [GridTable, GridApi, SearchForm, formValues] = useGridTable({
   title: '租户列表',
   formConfig: {
-    columns: formColumns,
+    schemas: useMainFormSchemas(),
     onSubmit: () => {
       GridApi.reload(formValues.value)
     },
   },
   gridConfig: {
-    columns: gridColumns(onActionClick),
+    columns: useMainGridColumns(onActionClick),
   },
   fetchDataApi: SystemTenantApi.getTenantPage,
 })

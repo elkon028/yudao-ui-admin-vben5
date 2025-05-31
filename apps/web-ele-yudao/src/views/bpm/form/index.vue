@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { BpmFormApi } from '#/api'
 
-import { formColumns, gridColumns } from './data'
+import { useMainFormSchemas, useMainGridColumns } from './data'
 
 const onActionClick = async (command: string, row?: Recordable) => {
   try {
@@ -13,9 +13,9 @@ const onActionClick = async (command: string, row?: Recordable) => {
 
 const [GridTable, GridApi] = useGridTable({
   title: '表单列表',
-  formConfig: { columns: formColumns },
+  formConfig: { schemas: useMainFormSchemas() },
   gridConfig: {
-    columns: gridColumns(onActionClick),
+    columns: useMainGridColumns(onActionClick),
   },
   fetchDataApi: BpmFormApi.getFormPage,
 })

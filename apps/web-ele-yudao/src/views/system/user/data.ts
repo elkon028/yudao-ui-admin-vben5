@@ -7,16 +7,16 @@ import { z } from '#/adapter/form'
 import { SystemDeptApi, SystemPostApi, SystemRoleApi } from '#/api'
 import { arrayToTree, CommonStatusEnum, DICT_TYPE, getDictOptions } from '#/utils'
 
-export const formColumns = [
+export const useMainFormSchemas = () => [
   { label: '用户名称', field: 'username', type: 'Input' },
   { label: '手机号码', field: 'mobile', type: 'Input' },
   { label: '状态', field: 'status', type: 'Select', options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number') },
   { label: '创建时间', field: 'createTime', type: 'DatePicker', props: { type: 'daterange' } },
 ]
 
-export const gridColumns = (
+export const useMainGridColumns = (
   onActionClick: ActionClickEvent,
-  onStatusChange: (status: number, row: Recordable) => PromiseLike<boolean | number | undefined>,
+  onStatusChange: (status: number, row: Recordable) => Promise<boolean | number | undefined>,
 ): VxeTableGridOptions['columns'] => {
   return [
     { field: 'id', title: '用户编号', align: 'center' },
@@ -65,121 +65,119 @@ export const gridColumns = (
 }
 
 /** 新增/修改的表单 */
-export function useFormSchema(): VbenFormSchema[] {
-  return [
-    {
-      fieldName: 'id',
-      component: 'Input',
-      dependencies: {
-        triggerFields: [''],
-        show: () => false,
+export const useMainFormSchema = (): VbenFormSchema[] => [
+  {
+    fieldName: 'id',
+    component: 'Input',
+    dependencies: {
+      triggerFields: [''],
+      show: () => false,
+    },
+  },
+  {
+    label: '用户名称',
+    fieldName: 'username',
+    component: 'Input',
+    componentProps: {
+      maxlength: 20,
+      showWordLimit: true,
+    },
+    rules: 'required',
+  },
+  {
+    label: '用户密码',
+    fieldName: 'password',
+    component: 'InputPassword',
+    rules: 'required',
+    componentProps: {
+      maxlength: 20,
+      showWordLimit: true,
+      passwordStrength: true,
+      autocomplete: 'new-password',
+    },
+    dependencies: {
+      triggerFields: ['id'],
+      show: (values) => !values.id,
+    },
+  },
+  {
+    label: '用户昵称',
+    fieldName: 'nickname',
+    component: 'Input',
+    componentProps: {
+      maxlength: 16,
+      showWordLimit: true,
+    },
+    rules: 'required',
+  },
+  {
+    fieldName: 'deptId',
+    label: '归属部门',
+    component: 'ApiTreeSelect',
+    componentProps: {
+      api: async () => {
+        const data = await SystemDeptApi.getDeptList()
+        return arrayToTree(data)
       },
+      labelField: 'name',
+      valueField: 'id',
+      childrenField: 'children',
+      placeholder: '请选择归属部门',
+      defaultExpandAll: true,
     },
-    {
-      label: '用户名称',
-      fieldName: 'username',
-      component: 'Input',
-      componentProps: {
-        maxlength: 20,
-        showWordLimit: true,
-      },
-      rules: 'required',
+  },
+  {
+    fieldName: 'postIds',
+    label: '岗位',
+    component: 'ApiSelect',
+    componentProps: {
+      api: SystemPostApi.getSimplePostList,
+      labelField: 'name',
+      valueField: 'id',
+      multiple: true,
+      placeholder: '请选择岗位',
     },
-    {
-      label: '用户密码',
-      fieldName: 'password',
-      component: 'InputPassword',
-      rules: 'required',
-      componentProps: {
-        maxlength: 20,
-        showWordLimit: true,
-        passwordStrength: true,
-        autocomplete: 'new-password',
-      },
-      dependencies: {
-        triggerFields: ['id'],
-        show: (values) => !values.id,
-      },
+  },
+  {
+    fieldName: 'email',
+    label: '邮箱',
+    component: 'Input',
+    rules: z.string().email('邮箱格式不正确').or(z.literal('')).optional(),
+  },
+  {
+    fieldName: 'mobile',
+    label: '手机号码',
+    component: 'Input',
+    rules: 'mobile',
+  },
+  {
+    fieldName: 'sex',
+    label: '用户性别',
+    component: 'RadioGroup',
+    componentProps: {
+      options: getDictOptions(DICT_TYPE.SYSTEM_USER_SEX, 'number'),
     },
-    {
-      label: '用户昵称',
-      fieldName: 'nickname',
-      component: 'Input',
-      componentProps: {
-        maxlength: 16,
-        showWordLimit: true,
-      },
-      rules: 'required',
+    rules: z.number().default(1),
+  },
+  {
+    fieldName: 'status',
+    label: '用户状态',
+    component: 'RadioGroup',
+    componentProps: {
+      options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
     },
-    {
-      fieldName: 'deptId',
-      label: '归属部门',
-      component: 'ApiTreeSelect',
-      componentProps: {
-        api: async () => {
-          const data = await SystemDeptApi.getDeptList()
-          return arrayToTree(data)
-        },
-        labelField: 'name',
-        valueField: 'id',
-        childrenField: 'children',
-        placeholder: '请选择归属部门',
-        defaultExpandAll: true,
-      },
+    rules: z.number().default(CommonStatusEnum.ENABLE),
+  },
+  {
+    fieldName: 'remark',
+    label: '备注',
+    component: 'Input',
+    componentProps: {
+      showWordLimit: true,
+      maxlength: 60,
     },
-    {
-      fieldName: 'postIds',
-      label: '岗位',
-      component: 'ApiSelect',
-      componentProps: {
-        api: SystemPostApi.getSimplePostList,
-        labelField: 'name',
-        valueField: 'id',
-        multiple: true,
-        placeholder: '请选择岗位',
-      },
-    },
-    {
-      fieldName: 'email',
-      label: '邮箱',
-      component: 'Input',
-      rules: z.string().email('邮箱格式不正确').or(z.literal('')).optional(),
-    },
-    {
-      fieldName: 'mobile',
-      label: '手机号码',
-      component: 'Input',
-      rules: 'mobile',
-    },
-    {
-      fieldName: 'sex',
-      label: '用户性别',
-      component: 'RadioGroup',
-      componentProps: {
-        options: getDictOptions(DICT_TYPE.SYSTEM_USER_SEX, 'number'),
-      },
-      rules: z.number().default(1),
-    },
-    {
-      fieldName: 'status',
-      label: '用户状态',
-      component: 'RadioGroup',
-      componentProps: {
-        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
-      },
-      rules: z.number().default(CommonStatusEnum.ENABLE),
-    },
-    {
-      fieldName: 'remark',
-      label: '备注',
-      component: 'Input',
-      componentProps: {
-        showWordLimit: true,
-        maxlength: 60,
-      },
-    },
-  ]
-}
+  },
+]
 
 /** 重置密码的表单 */
 export function useResetPasswordFormSchema(): VbenFormSchema[] {

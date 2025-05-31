@@ -31,10 +31,10 @@ const props = withDefaults(defineProps<TinymceProps>(), {
   readonly: false,
   disabled: false,
   menubar: true,
-  autoUploadImage: false,
   modelValue: '',
   outputFormat: 'html',
   placeholder: '请输入内容',
+  autoUploadImage: import.meta.env.VITE_TINYMCE_IMAGE_UPLOAD === 'true',
 })
 
 const emit = defineEmits(['update:modelValue'])
@@ -86,18 +86,6 @@ const options = (selector: string): RawEditorOptions => {
       ed.on('change input undo redo', () => {
         emit('update:modelValue', ed.getContent({ format: outputFormat }))
       })
-      // ed.on('keydown', (evt) => {
-      //   if (evt.keyCode === 9) {
-      //     if (evt.shiftKey) {
-      //       ed.execCommand('Outdent')
-      //     } else {
-      //       ed.execCommand('Indent')
-      //     }
-
-      //     evt.preventDefault()
-      //     evt.stopPropagation()
-      //   }
-      // })
       editor.value = ed
     },
     images_upload_handler: async (blobInfo, progress) => {
@@ -118,7 +106,7 @@ const options = (selector: string): RawEditorOptions => {
 }
 
 const useTextarea = () => {
-  // 重建 textarea 元素, 重新初始化 tinymce，解决 dark 切换时 tinymce 无法切换主题的问题
+  // 重建 textarea 元素, 否则热更新时会报错
   editor.value?.remove()
   const el = document.createElement('textarea')
   const tinymceId = uuid('tinymce')
@@ -162,10 +150,8 @@ watch(
  * TODO: 切换主题时，不 reinit
  * 是否能写个插件？
  * 思路：<link rel="stylesheet" type="text/css" id="mce-*" href="/tinymce/skins/ui/tinymce-5/skin.css">
- * 1. 编辑器 skin:
- *  替换 id="mce-*" 的 link 标签
- * 2. 编辑器 content_css:
- *  替换 iframe 的 id="mce-*" 的 link 标签
+ * 1. 编辑器 skin: 替换 id="mce-*" 的 link 标签
+ * 2. 编辑器 content_css: 替换 iframe 的 id="mce-*" 的 link 标签
  */
 watch(isDark, async () => {
   await initEditor()

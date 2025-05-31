@@ -4,7 +4,7 @@ import { $t } from '@vben/locales'
 
 import { SystemUserApi } from '#/api'
 
-import { formColumns, gridColumns } from './data'
+import { useMainFormSchemas, useMainGridColumns } from './data'
 import AssignRoleForm from './modules/assign-role-form.vue'
 import ImportForm from './modules/import-form.vue'
 import ResetPasswordForm from './modules/reset-password-form.vue'
@@ -74,15 +74,14 @@ const onActionClick = async (command: string, row?: Recordable) => {
 const [GridTable, GridApi, SearchForm, formValues] = useGridTable({
   title: '用户列表',
   formConfig: {
-    totalCols: 2,
-    baseCount: 2,
-    columns: formColumns,
+    totalCols: 3,
+    schemas: useMainFormSchemas(),
     onSubmit: () => {
       GridApi.reload(formValues.value)
     },
   },
   gridConfig: {
-    columns: gridColumns(onActionClick, onStatusChange),
+    columns: useMainGridColumns(onActionClick, onStatusChange),
   },
   fetchDataApi: SystemUserApi.getUserPage,
 })

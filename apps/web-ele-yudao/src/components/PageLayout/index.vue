@@ -35,13 +35,13 @@ const rootStyle = computed<StyleValue>(() => {
 
 <template>
   <div class="page-layout" :style="rootStyle">
-    <Title :title="title" :description="description" class="page-layout--title">
+    <Titlebar :title="title" :description="description" class="page-layout--title">
       <template v-for="(_, name) in $slots" #[name]="slotProps">
         <template v-if="['title', 'description', 'extra'].includes(name as string)">
           <slot :name="name" v-bind="slotProps"></slot>
         </template>
       </template>
-    </Title>
+    </Titlebar>
     <div class="page-layout--main">
       <div v-if="$slots.header" class="page-layout--header">
         <slot name="header"></slot>

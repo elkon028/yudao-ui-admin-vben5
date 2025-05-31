@@ -9,10 +9,9 @@ const {
   gap = 16,
   padding = 16,
   marginBottom = 16,
-  totalCols = 3,
-  baseCount = 3,
+  totalCols = 4,
   labelWidth = 80,
-  columns = [],
+  schemas = [],
   compact = false,
   reset = true,
   onSubmit = (data) => data,
@@ -23,20 +22,25 @@ const emits = defineEmits(['ready', 'reset'])
 const formRef = ref<FormInstance>()
 const formValues = ref<Recordable>({})
 
-const baseLine = columns.slice(0, baseCount)
-const extendLine = columns.slice(baseCount)
+const baseLine = schemas.slice(0, Math.max(totalCols - 1, 1))
+const extendLine = schemas.slice(Math.max(totalCols - 1, 1))
 
 const expanded = ref(false)
 const containerRef = ref<HTMLDivElement>()
-
-const computedRect = reactive({ maxHeight: 0, minHeight: 0 })
+const computedRect = reactive({ maxHeight: 0, minHeight: 0, itemWidth: 0 })
 
 watchEffect(() => {
   if (containerRef.value) {
     const { paddingTop, paddingBottom } = getComputedStyle(containerRef.value)
-    const { offsetHeight } = containerRef.value.firstElementChild! as HTMLElement
+    const { offsetWidth, offsetHeight } = containerRef.value.firstElementChild!.firstElementChild! as HTMLElement
     computedRect.maxHeight = containerRef.value.scrollHeight
     computedRect.minHeight = offsetHeight + Number.parseInt(paddingTop) + Number.parseInt(paddingBottom)
+    /**
+     *  展开行的表单项宽度 = 第一行的表单项宽度，而非自动计算
+     *  - 当 compact 为 true 时，操作栏宽度为 auto
+     *  - 此时展开行的表单项宽度如果按 cols 计算，会导致与第一行的表单项宽度不一致
+     */
+    computedRect.itemWidth = offsetWidth
   }
 })
 
@@ -44,11 +48,16 @@ const extendEnabled = computed(() => {
   return extendLine.length > 0
 })
 
-const itemsStyle = computed(() => {
-  if (compact) {
-    return `grid-template-columns: repeat(${totalCols}, minmax(0, 1fr)) auto;`
+const lineStyle = computed(() => {
+  const cols = Math.max(totalCols, 1)
+  const result = {
+    first: `grid-template-columns: repeat(${cols}, minmax(0, 1fr));`,
+    expand: `grid-template-columns: repeat(${cols}, minmax(${addUnit(computedRect.itemWidth)}, 1fr));`,
   }
-  return `grid-template-columns: repeat(${totalCols + 1}, minmax(0, 1fr));`
+  if (compact && cols > 1) {
+    result.first = `grid-template-columns: repeat(${cols - 1}, minmax(0, 1fr)) auto;`
+  }
+  return result
 })
 
 const formStyle = computed(() => {
@@ -72,7 +81,7 @@ onMounted(() => {
 <template>
   <el-form ref="formRef" :model="formValues" :label-width="labelWidth">
     <div class="bg-card search-form transition-all duration-500" ref="containerRef" :style="formStyle">
-      <div class="search-form--items" :style="itemsStyle">
+      <div class="search-form--items" :style="lineStyle.first">
         <template v-for="column in baseLine" :key="column.field">
           <el-form-item :label="column.label" :prop="column.field">
             <SearchFormColumn v-model="formValues[column.field]" :column="column" />
@@ -93,7 +102,8 @@ onMounted(() => {
         </div>
       </div>
       <Transition name="slide-up">
-        <div class="search-form--items" :style="itemsStyle" v-if="expanded || computedRect.maxHeight === 0">
+        <!-- 展开行 computedRect.maxHeight === 0 时，表示未计算高度前先显示元素，以便计算总高度 -->
+        <div class="search-form--items" :style="lineStyle.expand" v-if="expanded || computedRect.maxHeight === 0">
           <template v-for="column in extendLine" :key="column.field">
             <el-form-item :label="column.label" :prop="column.field">
               <SearchFormColumn v-model="formValues[column.field]" :column="column" />
@@ -113,6 +123,11 @@ onMounted(() => {
   margin-bottom: 16px;
   overflow: hidden;
 
+  :deep(.el-form-item) {
+    min-width: 0;
+    margin-bottom: 0;
+  }
+
   .search-form--actions {
     :deep(.el-button) {
       margin-left: 0;
@@ -124,10 +139,6 @@ onMounted(() => {
     display: grid;
     gap: 16px;
     align-items: center;
-
-    :deep(.el-form-item) {
-      margin-bottom: 0;
-    }
   }
 }
 </style>

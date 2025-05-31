@@ -4,13 +4,13 @@ import type { ActionClickEvent, VxeTableGridOptions } from '#/adapter/vxe-table'
 import { z } from '#/adapter/form'
 import { CommonStatusEnum, DICT_TYPE, getDictOptions } from '#/utils'
 
-export const formColumns = [
+export const useMainFormSchemas = () => [
   { label: '字典名称', field: 'name', type: 'Input' },
   { label: '字典状态', field: 'status', type: 'Select', options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number') },
   { label: '创建时间', field: 'createTime', type: 'DatePicker', props: { type: 'daterange' } },
 ]
 
-export const gridColumns = (onActionClick: ActionClickEvent): VxeTableGridOptions['columns'] => [
+export const useMainGridColumns = (onActionClick: ActionClickEvent): VxeTableGridOptions['columns'] => [
   { title: '序号', type: 'seq', width: 50 },
   { title: '字典值', type: 'expand', align: 'center', width: 80, slots: { content: 'expand_content' } },
   { title: '字典编号', field: 'id', align: 'center' },
@@ -47,7 +47,7 @@ const colorOptions = [
   { value: 'danger', label: '危险' },
 ]
 
-export function dataGridColumns(onActionClick: ActionClickEvent): VxeTableGridOptions['columns'] {
+export function useDataGridColumns(onActionClick: ActionClickEvent): VxeTableGridOptions['columns'] {
   return [
     { title: '字典编码', field: 'id', width: 80, align: 'center' },
     {

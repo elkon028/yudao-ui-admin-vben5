@@ -62,6 +62,10 @@
   .el-tabs__header {
     gap: 16px;
 
+    .el-tabs__nav-wrap:after {
+      height: 1px;
+    }
+
     .el-tabs__new-tab {
       align-items: center;
       width: auto;
