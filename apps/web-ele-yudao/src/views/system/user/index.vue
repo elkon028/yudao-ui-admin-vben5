@@ -4,7 +4,7 @@ import { $t } from '@vben/locales'
 
 import { SystemUserApi } from '#/api'
 
-import { useMainSearchSchema, useMainGridColumns } from './data'
+import { useMainGridColumns, useMainSearchSchema } from './data'
 import AssignRoleForm from './modules/assign-role-form.vue'
 import ImportForm from './modules/import-form.vue'
 import ResetPasswordForm from './modules/reset-password-form.vue'

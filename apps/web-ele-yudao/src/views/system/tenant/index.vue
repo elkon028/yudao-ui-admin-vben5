@@ -5,7 +5,7 @@ import { useVbenModal } from '@vben/common-ui'
 
 import { SystemTenantApi, SystemTenantPackageApi } from '#/api'
 
-import { useMainSearchSchema, useMainGridColumns } from './data'
+import { useMainGridColumns, useMainSearchSchema } from './data'
 import TenantForm from './modules/tenant-form.vue'
 
 const message = useMessage()

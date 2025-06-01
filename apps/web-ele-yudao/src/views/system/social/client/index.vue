@@ -6,7 +6,7 @@ import { useVbenModal } from '@vben/common-ui'
 import { SystemSocialClientApi } from '#/api'
 import { $t } from '#/locales'
 
-import { useMainSearchSchema, useMainGridColumns } from './data'
+import { useMainGridColumns, useMainSearchSchema } from './data'
 import Form from './modules/form.vue'
 
 const message = useMessage()

@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { BpmFormApi } from '#/api'
 
-import { useMainSearchSchema, useMainGridColumns } from './data'
+import { useMainGridColumns, useMainSearchSchema } from './data'
 
 const onActionClick = async (command: string, row?: Recordable) => {
   try {

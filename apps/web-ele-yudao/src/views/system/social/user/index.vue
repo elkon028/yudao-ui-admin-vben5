@@ -5,7 +5,7 @@ import { useVbenModal } from '@vben/common-ui'
 
 import { SystemSocialUserApi } from '#/api'
 
-import { useMainSearchSchema, useMainGridColumns } from './data'
+import { useMainGridColumns, useMainSearchSchema } from './data'
 import Detail from './modules/detail.vue'
 
 const [DetailModal, detailModalApi] = useVbenModal({

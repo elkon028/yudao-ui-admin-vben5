@@ -3,7 +3,7 @@ import { useVbenModal } from '@vben/common-ui'
 
 import { SystemTenantPackageApi } from '#/api'
 
-import { useMainSearchSchema, useMainGridColumns } from './data'
+import { useMainGridColumns, useMainSearchSchema } from './data'
 import TenantPackageForm from './modules/tenant-package-form.vue'
 
 const message = useMessage()

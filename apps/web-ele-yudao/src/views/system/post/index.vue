@@ -4,7 +4,7 @@ import { useVbenModal } from '@vben/common-ui'
 import { SystemPostApi } from '#/api'
 import { $t } from '#/locales'
 
-import { useMainSearchSchema, useMainGridColumns } from './data'
+import { useMainGridColumns, useMainSearchSchema } from './data'
 import PostForm from './modules/post-form.vue'
 
 const message = useMessage()
