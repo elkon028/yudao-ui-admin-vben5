@@ -5,7 +5,7 @@ import { SystemDictTypeApi } from '#/api'
 import { useGridTable } from '#/hooks/useGridTable'
 import { $t } from '#/locales'
 
-import { useMainFormSchemas, useMainGridColumns } from './data'
+import { useMainGridColumns, useMainSearchSchema } from './data'
 import DictDataTable from './modules/dict-data-table.vue'
 import TypeForm from './modules/type-form.vue'
 
@@ -40,7 +40,7 @@ const [TypeFormModal, typeFormModalApi] = useVbenModal({
 const [GridTable, GridApi, SearchForm, formValues] = useGridTable({
   title: '字典列表',
   formConfig: {
-    schemas: useMainFormSchemas(),
+    schemas: useMainSearchSchema(),
     onSubmit: () => {
       GridApi.reload(formValues.value)
     },
@@ -76,7 +76,7 @@ const [GridTable, GridApi, SearchForm, formValues] = useGridTable({
         </el-button>
         <GridExportButton
           file-name="字典列表.xls"
-          code="system:dict:export"
+          :code="['system:dict:export']"
           :api="SystemDictTypeApi.exportDictType"
           :params="formValues" />
       </template>

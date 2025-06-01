@@ -5,7 +5,7 @@ import { z } from '#/adapter/form'
 import { SystemTenantPackageApi } from '#/api'
 import { CommonStatusEnum, DICT_TYPE, getDictOptions, getIntDictOptions } from '#/utils'
 
-export const useMainFormSchemas = () => [
+export const useMainSearchSchema = () => [
   { label: '租户名称', field: 'name', type: 'Input' },
   { label: '联系人名', field: 'contactName', type: 'Input' },
   { label: '联系手机', field: 'contactMobile', type: 'Input' },

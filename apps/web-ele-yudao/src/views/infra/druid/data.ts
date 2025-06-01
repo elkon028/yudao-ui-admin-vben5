@@ -1,6 +1,6 @@
 import type { VxeTableGridOptions } from '#/adapter/vxe-table'
 
-export const gridColumns: VxeTableGridOptions['columns'] = [
+export const useSQLGridColumns = (): VxeTableGridOptions['columns'] => [
   { title: '序号', type: 'seq', width: 50 },
   { type: 'expand', width: 50, align: 'center', slots: { content: 'expand_content' } },
   { title: '数据源', field: 'Name', minWidth: 70, align: 'center', sortable: true },
@@ -18,6 +18,27 @@ export const gridColumns: VxeTableGridOptions['columns'] = [
   // { title: '执行+RS时分布', field: 'ExecuteAndResultHoldTimeHistogram', minWidth: 120, align: 'center' },
   // { title: '读取行分布', field: 'FetchRowCountHistogram', minWidth: 120, align: 'center' },
   // { title: '更新行分布', field: 'EffectedRowCountHistogram', minWidth: 120, align: 'center' },
+]
+
+export const useWebURIGridColumns = (): VxeTableGridOptions['columns'] => [
+  { title: '序号', type: 'seq', width: 50 },
+  { type: 'expand', width: 50, align: 'center', slots: { content: 'expand_content' } },
+  { title: 'URI', field: 'URI', minWidth: 300, sortable: true },
+  { title: '请求次数', field: 'RequestCount', minWidth: 100, align: 'center', sortable: true },
+  { title: '请求耗时合计(ms)', field: 'RequestTimeMillis', minWidth: 140, align: 'center', sortable: true },
+  { title: '请求最慢(单次)', field: 'RequestTimeMillisMax', minWidth: 120, align: 'center', sortable: true },
+  { title: '执行中', field: 'RunningCount', minWidth: 100, align: 'center', sortable: true },
+  { title: '最大并发', field: 'ConcurrentMax', minWidth: 100, align: 'center', sortable: true },
+
+  { title: 'Jdbc执行数', field: 'JdbcExecuteCount', minWidth: 100, align: 'center', sortable: true },
+  { title: 'Jdbc错误数', field: 'JdbcExecuteErrorCount', minWidth: 100, align: 'center', sortable: true },
+  { title: 'Jdbc耗时(ms)', field: 'JdbcExecuteTimeMillis', minWidth: 120, align: 'center', sortable: true },
+
+  { title: '事务提交数', field: 'JdbcCommitCount', minWidth: 100, align: 'center', sortable: true },
+  { title: '事务回滚数', field: 'JdbcRollbackCount', minWidth: 100, align: 'center', sortable: true },
+
+  { title: '读取行数', field: 'JdbcFetchRowCount', minWidth: 100, align: 'center', sortable: true },
+  { title: '更新行数', field: 'JdbcUpdateCount', minWidth: 100, align: 'center', sortable: true },
 ]
 
 export const DataSourceDict: Recordable = {

@@ -2,7 +2,7 @@ import type { ActionClickEvent, VxeTableGridOptions } from '#/adapter/vxe-table'
 
 import { DICT_TYPE } from '#/utils'
 
-export const useMainFormSchemas = () => {
+export const useMainSearchSchema = () => {
   return [{ label: '表单名称', field: 'name', type: 'Input' }]
 }
 

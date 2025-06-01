@@ -8,6 +8,7 @@ export * from './array'
 export * from './date'
 export * from './dict'
 export * from './enums'
+export * from './file'
 export * from './style'
 export * from './uuid'
 export * from '@vben/utils'
@@ -34,22 +35,22 @@ export function convertServerMenuToRouteRecordStringComponent(
 ): RouteRecordStringComponent[] {
   const menus: RouteRecordStringComponent[] = []
   menuList.forEach((menu) => {
-    // 处理顶级链接菜单
-    if (isHttpUrl(menu.path) && menu.parentId === 0) {
-      const urlMenu: RouteRecordStringComponent = {
-        component: 'IFrameView',
+    if (isHttpUrl(menu.path)) {
+      // 处理顶级链接菜单
+      const linkMenu: RouteRecordStringComponent = {
+        component: menu.component === '@IFrame' ? 'IFrameView' : '',
         meta: {
           hideInMenu: !menu.visible,
           icon: menu.icon,
-          link: menu.path,
+          link: menu.component === '@External' ? menu.path : undefined,
+          iframeSrc: menu.component === '@IFrame' ? menu.path : undefined,
           orderNo: menu.sort,
           title: menu.name,
         },
         name: menu.name,
         path: `/${menu.path}/index`,
       }
-      menus.push(urlMenu)
-      return
+      return menus.push(linkMenu)
     } else if (menu.children && menu.parentId === 0) {
       menu.component = 'BasicLayout'
     } else if (!menu.children) {

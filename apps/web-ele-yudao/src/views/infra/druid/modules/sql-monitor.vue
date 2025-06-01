@@ -1,12 +1,12 @@
 <script lang="ts" setup>
 import { InfraDruidApi } from '#/api'
 
-import { gridColumns } from '../data'
+import { useSQLGridColumns } from '../data'
 
 const [GridTable] = useGridTable({
   gridConfig: {
     showOverflow: true,
-    columns: gridColumns,
+    columns: useSQLGridColumns(),
     proxyConfig: {
       response: {
         list: 'data.Content',

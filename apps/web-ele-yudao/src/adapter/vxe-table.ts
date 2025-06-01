@@ -7,6 +7,7 @@ import { ElButton, ElImage } from 'element-plus'
 import CellAction from '#/components/CellAction/index.vue'
 import CellSwitch from '#/components/CellSwitch/index.vue'
 import DictTag from '#/components/DictTag/index.vue'
+import Icon from '#/components/Icon/index.vue'
 import { isString } from '#/utils'
 
 import { useVbenForm } from './form'
@@ -76,13 +77,18 @@ setupVbenVxeTable({
     vxeUI.renderer.add('CellImage', {
       renderTableDefault({ attrs, props }, { column, row }) {
         const src = row[column.field]
-        return h(ElImage, {
-          src,
-          previewSrcList: [src],
-          previewTeleported: true,
-          ...attrs,
-          ...props,
-        })
+        return h(
+          ElImage,
+          {
+            src,
+            previewSrcList: [src],
+            previewTeleported: true,
+            error: () => void 0,
+            ...attrs,
+            ...props,
+          },
+          { error: () => h(Icon, { icon: 'ep:picture', class: 'size-[70%]' }) },
+        )
       },
     })
 

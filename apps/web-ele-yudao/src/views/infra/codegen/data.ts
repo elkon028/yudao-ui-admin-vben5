@@ -7,7 +7,7 @@ import Icon from '#/components/Icon/index.vue'
 import { $t } from '#/locales'
 import { arrayToTree, DICT_TYPE, getDictOptions } from '#/utils'
 
-export const useMainFormSchemas = () => [
+export const useMainSearchSchema = () => [
   { label: '表名称', field: 'tableName', type: 'Input' },
   { label: '表描述', field: 'tableComment', type: 'Input' },
   { label: '创建时间', field: 'createTime', type: 'DatePicker', props: { type: 'daterange' } },

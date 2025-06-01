@@ -2,7 +2,7 @@ import type { ActionClickEvent, VxeTableGridOptions } from '#/adapter/vxe-table'
 
 import { DICT_TYPE, getIntDictOptions } from '#/utils'
 
-export const useMainFormSchemas = () => [
+export const useMainSearchSchema = () => [
   { label: '角色名称', field: 'name', type: 'Input' },
   { label: '角色标识', field: 'code', type: 'Input' },
   { label: '角色状态', field: 'status', type: 'Select', options: getIntDictOptions(DICT_TYPE.COMMON_STATUS) },

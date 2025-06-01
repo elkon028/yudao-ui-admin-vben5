@@ -4,7 +4,7 @@ import type { ActionClickEvent, VxeTableGridOptions } from '#/adapter/vxe-table'
 import { z } from '#/adapter/form'
 import { CommonStatusEnum, DICT_TYPE, getDictOptions } from '#/utils'
 
-export const useMainFormSchemas = () => [
+export const useMainSearchSchema = () => [
   { label: '字典名称', field: 'name', type: 'Input' },
   { label: '字典状态', field: 'status', type: 'Select', options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number') },
   { label: '创建时间', field: 'createTime', type: 'DatePicker', props: { type: 'daterange' } },

@@ -120,20 +120,6 @@ export const useMainFormSchema = (): VbenFormSchema[] => [
   },
   {
     fieldName: 'component',
-    label: '组件地址',
-    component: 'Input',
-    componentProps: {
-      placeholder: '请输入组件地址',
-    },
-    dependencies: {
-      triggerFields: ['type'],
-      show: (values) => {
-        return [SystemMenuTypeEnum.MENU].includes(values.type)
-      },
-    },
-  },
-  {
-    fieldName: 'componentName',
     label: '组件路径',
     component: 'AutoComplete',
     componentProps: {
@@ -141,6 +127,21 @@ export const useMainFormSchema = (): VbenFormSchema[] => [
         cb(componentKeys.filter((v) => v.includes(input)).map((value) => ({ value })))
       },
       placeholder: '请选择组件路径',
+    },
+    dependencies: {
+      triggerFields: ['type'],
+      show: (values) => {
+        return [SystemMenuTypeEnum.MENU].includes(values.type)
+      },
+    },
+    help: '@External = 外链 ｜ @IFrame = 内嵌页面, 否则为文件路径(相对于src/views/目录、不含 .vue 扩展名)',
+  },
+  {
+    fieldName: 'componentName',
+    label: '路由名称',
+    component: 'Input',
+    componentProps: {
+      placeholder: '请输入路由名称',
     },
     dependencies: {
       triggerFields: ['type'],
@@ -232,7 +233,7 @@ export const useMainFormSchema = (): VbenFormSchema[] => [
 ]
 
 /** 列表的字段 */
-export function useGridColumns(onActionClick: ActionClickEvent): VxeTableGridOptions['columns'] {
+export function useMainGridColumns(onActionClick: ActionClickEvent): VxeTableGridOptions['columns'] {
   return [
     {
       field: 'name',

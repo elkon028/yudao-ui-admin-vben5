@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { SystemRoleApi } from '#/api'
 
-import { useMainFormSchemas, useMainGridColumns } from './data'
+import { useMainGridColumns, useMainSearchSchema } from './data'
 
 const onActionClick = async (command: string, row?: Recordable) => {
   console.log(command, row)
@@ -10,7 +10,7 @@ const onActionClick = async (command: string, row?: Recordable) => {
 const [GridTable, GridApi, SearchForm, formValues] = useGridTable({
   title: '角色列表',
   formConfig: {
-    schemas: useMainFormSchemas(),
+    schemas: useMainSearchSchema(),
     onSubmit: () => {
       GridApi.reload(formValues.value)
     },
@@ -32,7 +32,7 @@ const [GridTable, GridApi, SearchForm, formValues] = useGridTable({
         </el-button>
         <GridExportButton
           file-name="角色列表.xls"
-          code="system:role:export"
+          :code="['system:role:export']"
           :api="SystemRoleApi.exportRole"
           :params="formValues" />
       </template>

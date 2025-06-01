@@ -7,6 +7,7 @@ export interface FormColumn {
   /** 字段名 */
   field: string
   props?: Recordable
+  compact?: boolean
   options?: { value: any; label: string }[]
   placeholder?: string
   [key: string]: any

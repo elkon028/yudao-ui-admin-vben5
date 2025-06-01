@@ -21,4 +21,16 @@ export const InfraDruidApi = {
       baseURL: import.meta.env.VITE_BASE_URL,
     })
   },
+  /** 获取 Druid Web 应用信息 */
+  getWebAppInfo() {
+    return baseRequestClient.get('/druid/webapp.json', {
+      baseURL: import.meta.env.VITE_BASE_URL,
+    })
+  },
+  /** 获取 Druid Web URI信息 */
+  getWebUriInfo() {
+    return baseRequestClient.get('/druid/weburi.json', {
+      baseURL: import.meta.env.VITE_BASE_URL,
+    })
+  },
 }

@@ -62,7 +62,7 @@
   .el-tabs__header {
     gap: 16px;
 
-    .el-tabs__nav-wrap:after {
+    .el-tabs__nav-wrap::after {
       height: 1px;
     }
 
@@ -121,4 +121,10 @@
   .el-card__body {
     height: 100%;
   }
+}
+
+.el-image {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
 }

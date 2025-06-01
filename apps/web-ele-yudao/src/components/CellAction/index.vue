@@ -128,7 +128,7 @@ async function onActionClick(button: CellButtonType) {
         :disabled="buttons.disabled"
         @command="(button) => onActionClick(button)"
         @visible-change="visibleChange">
-        <el-button type="default" link>
+        <el-button type="default" link :disabled="buttons.disabled">
           <Icon
             icon="ep:d-arrow-right"
             class="rotate-0 transition-all duration-500"
@@ -141,7 +141,7 @@ async function onActionClick(button: CellButtonType) {
               <el-dropdown-item
                 :command="button"
                 :disabled="isDisabled(button)"
-                v-if="hasAccessByCodes(button.access || [])">
+                v-if="hasAccessByCodes(button.access || [''])">
                 <Icon v-if="button.icon" :icon="button.icon" />
                 <span>{{ button.text }}</span>
               </el-dropdown-item>

@@ -9,7 +9,7 @@ import { SystemMenuApi } from '#/api'
 import { $t } from '#/locales'
 import { SystemMenuTypeEnum } from '#/utils'
 
-import { useGridColumns } from './data'
+import { useMainGridColumns } from './data'
 import MenuForm from './modules/menu-form.vue'
 
 const message = useMessage()
@@ -58,7 +58,7 @@ async function onActionClick(command: string, row?: Recordable) {
 
 const [Grid, GridApi] = useGridTable({
   gridConfig: {
-    columns: useGridColumns(onActionClick),
+    columns: useMainGridColumns(onActionClick),
     pagerConfig: {
       enabled: false,
     },

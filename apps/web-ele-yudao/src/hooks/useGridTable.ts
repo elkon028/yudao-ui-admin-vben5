@@ -109,6 +109,7 @@ function formatTableColumns(columns: VxeTableGridOptions['columns']): VxeTableGr
       item.showOverflow = false
       item.align = item.align || 'center'
       item.fixed = item.fixed || 'right'
+      item.minWidth = 120
     }
 
     return item

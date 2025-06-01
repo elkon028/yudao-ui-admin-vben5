@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { computed, ref } from 'vue'
+import type { SystemTenant } from '#/api'
 
 import { useVbenModal } from '@vben/common-ui'
 
@@ -11,7 +11,7 @@ import { useMainFormSchema } from '../data'
 
 const emits = defineEmits(['success'])
 const message = useMessage()
-const formData = ref<SystemTenantApi.SystemTenantApi.Tenant>()
+const formData = ref<SystemTenant.Tenant>()
 const getTitle = computed(() => {
   return formData.value?.id ? $t('ui.actionTitle.edit', ['租户']) : $t('ui.actionTitle.create', ['租户'])
 })
@@ -34,7 +34,7 @@ const [Modal, modalApi] = useVbenModal({
   onOpened: async () => {
     formData.value = undefined
     // 加载数据
-    const data = modalApi.getData<SystemTenantApi.SystemTenantApi.Tenant>()
+    const data = modalApi.getData<SystemTenant.Tenant>()
     if (!data?.id) return
     try {
       modalApi.lock()
@@ -51,7 +51,7 @@ const [Modal, modalApi] = useVbenModal({
     if (!valid) return
     modalApi.lock()
     // 提交表单
-    const data = (await formApi.getValues()) as SystemTenantApi.SystemTenantApi.Tenant
+    const data = (await formApi.getValues()) as SystemTenant.Tenant
     try {
       await (formData.value?.id ? SystemTenantApi.updateTenant(data) : SystemTenantApi.createTenant(data))
       // 关闭并提示

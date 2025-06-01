@@ -8,7 +8,7 @@ import { useGridTable } from '#/hooks/useGridTable'
 import { $t } from '#/locales'
 import { downloadFileFromBlobPart } from '#/utils'
 
-import { useMainFormSchemas, useMainGridColumns } from './data'
+import { useMainGridColumns, useMainSearchSchema } from './data'
 import CodeEdit from './modules/code-edit.vue'
 import CodePreview from './modules/code-preview.vue'
 import ImportTable from './modules/import-table.vue'
@@ -69,7 +69,7 @@ const onActionClick = async (command: string, row?: Recordable) => {
 const [GridTable, GridApi, SearchForm, formValues] = useGridTable({
   title: '代码生成列表',
   formConfig: {
-    schemas: useMainFormSchemas(),
+    schemas: useMainSearchSchema(),
     onSubmit: () => {
       GridApi.reload(formValues.value)
     },

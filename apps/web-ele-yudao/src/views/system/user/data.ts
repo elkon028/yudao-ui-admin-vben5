@@ -7,7 +7,7 @@ import { z } from '#/adapter/form'
 import { SystemDeptApi, SystemPostApi, SystemRoleApi } from '#/api'
 import { arrayToTree, CommonStatusEnum, DICT_TYPE, getDictOptions } from '#/utils'
 
-export const useMainFormSchemas = () => [
+export const useMainSearchSchema = () => [
   { label: '用户名称', field: 'username', type: 'Input' },
   { label: '手机号码', field: 'mobile', type: 'Input' },
   { label: '状态', field: 'status', type: 'Select', options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number') },

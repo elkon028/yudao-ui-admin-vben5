@@ -44,7 +44,7 @@ const rootStyle = computed(() => {
     <template v-for="dict in dictOptions" :key="dict.value">
       <el-tag
         v-if="values.includes(`${dict.value}`)"
-        :type="dict?.colorType || undefined"
+        :type="dict?.colorType === 'default' ? 'primary' : dict?.colorType || undefined"
         :disable-transitions="false"
         :style="dict?.cssClass ? 'color: #fff' : ''"
         :color="dict?.cssClass && isValidColor(dict?.cssClass) ? dict?.cssClass : ''">

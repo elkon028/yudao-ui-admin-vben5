@@ -2,7 +2,7 @@ import type { ActionClickEvent, VxeTableGridOptions } from '#/adapter/vxe-table'
 
 import { DICT_TYPE, getIntDictOptions } from '#/utils'
 
-export const useMainFormSchemas = () => [
+export const useMainSearchSchema = () => [
   { label: '套餐名称', field: 'name', type: 'Input' },
   { label: '租户状态', field: 'status', type: 'Select', options: getIntDictOptions(DICT_TYPE.COMMON_STATUS) },
   { label: '创建时间', field: 'createTime', type: 'DatePicker', props: { type: 'daterange' } },

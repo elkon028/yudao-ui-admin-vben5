@@ -4,7 +4,7 @@ import type { ActionClickEvent, VxeTableGridOptions } from '#/adapter/vxe-table'
 import { z } from '#/adapter/form'
 import { CommonStatusEnum, DICT_TYPE, getDictOptions, SystemUserSocialTypeEnum } from '#/utils'
 
-export const useMainFormSchemas = () => [
+export const useMainSearchSchema = () => [
   { label: '应用名', field: 'name', type: 'Input' },
   { label: '客户端编号', field: 'clientId', type: 'Input' },
   {

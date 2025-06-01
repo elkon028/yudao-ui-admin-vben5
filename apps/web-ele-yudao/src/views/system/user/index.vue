@@ -4,7 +4,7 @@ import { $t } from '@vben/locales'
 
 import { SystemUserApi } from '#/api'
 
-import { useMainFormSchemas, useMainGridColumns } from './data'
+import { useMainSearchSchema, useMainGridColumns } from './data'
 import AssignRoleForm from './modules/assign-role-form.vue'
 import ImportForm from './modules/import-form.vue'
 import ResetPasswordForm from './modules/reset-password-form.vue'
@@ -75,7 +75,7 @@ const [GridTable, GridApi, SearchForm, formValues] = useGridTable({
   title: '用户列表',
   formConfig: {
     totalCols: 3,
-    schemas: useMainFormSchemas(),
+    schemas: useMainSearchSchema(),
     onSubmit: () => {
       GridApi.reload(formValues.value)
     },
@@ -119,7 +119,7 @@ const [GridTable, GridApi, SearchForm, formValues] = useGridTable({
                 </ElButton>
                 <GridExportButton
                   file-name="用户.xls"
-                  code="system:user:export"
+                  :code="['system:user:export']"
                   :api="SystemUserApi.exportUser"
                   :params="formValues" />
                 <ElButton circle @click="onActionClick('import')" v-access:code="['system:user:import']">

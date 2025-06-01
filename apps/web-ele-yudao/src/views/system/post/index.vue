@@ -4,7 +4,7 @@ import { useVbenModal } from '@vben/common-ui'
 import { SystemPostApi } from '#/api'
 import { $t } from '#/locales'
 
-import { useMainFormSchemas, useMainGridColumns } from './data'
+import { useMainSearchSchema, useMainGridColumns } from './data'
 import PostForm from './modules/post-form.vue'
 
 const message = useMessage()
@@ -35,7 +35,7 @@ const [FormModal, formModalApi] = useVbenModal({
 const [GridTable, GridApi, SearchForm, formValues] = useGridTable({
   title: '岗位列表',
   formConfig: {
-    schemas: useMainFormSchemas(),
+    schemas: useMainSearchSchema(),
     onSubmit: () => {
       GridApi.reload(formValues.value)
     },
@@ -58,7 +58,7 @@ const [GridTable, GridApi, SearchForm, formValues] = useGridTable({
         </el-button>
         <GridExportButton
           file-name="岗位列表.xls"
-          code="system:post:export"
+          :code="['system:post:export']"
           :api="SystemPostApi.exportPost"
           :params="formValues" />
       </template>

@@ -3,7 +3,7 @@ import { downloadFileFromBlobPart } from '#/utils'
 
 interface GridExportButtonProps {
   api: (params: Recordable) => Promise<any>
-  code?: string | string[]
+  code?: string[]
   fileName: string
   params: Recordable
 }

@@ -2,7 +2,7 @@ import type { ActionClickEvent, VxeTableGridOptions } from '#/adapter/vxe-table'
 
 import { DICT_TYPE, getDictOptions } from '#/utils'
 
-export const useMainFormSchemas = () => [
+export const useMainSearchSchema = () => [
   { label: '用户昵称', field: 'nickname', type: 'Input' },
   { label: 'openid', field: 'openid', type: 'Input' },
   { label: '社交平台', field: 'type', type: 'Select', options: getDictOptions(DICT_TYPE.SYSTEM_SOCIAL_TYPE, 'number') },

@@ -4,7 +4,7 @@ import type { ActionClickEvent, VxeTableGridOptions } from '#/adapter/vxe-table'
 import { z } from '#/adapter/form'
 import { CommonStatusEnum, DICT_TYPE, getDictOptions } from '#/utils'
 
-export const useMainFormSchemas = () => [
+export const useMainSearchSchema = () => [
   { label: '岗位名称', field: 'name', type: 'Input' },
   { label: '岗位编码', field: 'code', type: 'Input' },
   { label: '岗位状态', field: 'status', type: 'Select', options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number') },

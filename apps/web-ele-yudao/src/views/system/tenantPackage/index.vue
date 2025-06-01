@@ -3,7 +3,7 @@ import { useVbenModal } from '@vben/common-ui'
 
 import { SystemTenantPackageApi } from '#/api'
 
-import { useMainFormSchemas, useMainGridColumns } from './data'
+import { useMainSearchSchema, useMainGridColumns } from './data'
 import TenantPackageForm from './modules/tenant-package-form.vue'
 
 const message = useMessage()
@@ -29,7 +29,7 @@ const onActionClick = async (command: string, row?: Recordable) => {
 const [GridTable, GridApi, SearchForm, formValues] = useGridTable({
   title: '套餐列表',
   formConfig: {
-    schemas: useMainFormSchemas(),
+    schemas: useMainSearchSchema(),
     onSubmit: () => {
       GridApi.reload(formValues.value)
     },
