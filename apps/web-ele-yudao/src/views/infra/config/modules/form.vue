@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { InfraConfig } from '#/api/infra/config'
+import type { InfraConfig } from '#/api'
 
 import { computed, ref } from 'vue'
 
@@ -32,6 +32,7 @@ const [Form, formApi] = useVbenForm({
 })
 
 const [Modal, ModalApi] = useVbenModal({
+  draggable: true,
   async onConfirm() {
     const { valid } = await formApi.validate()
     if (!valid) return

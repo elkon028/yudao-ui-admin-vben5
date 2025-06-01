@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type { VxeTableGridOptions } from '#/adapter/vxe-table'
+
 import { useVbenModal } from '@vben/common-ui'
 
 import { InfraApiErrorLogApi } from '#/api'
@@ -46,7 +48,7 @@ const [GridTable, GridApi, SearchForm, formValues] = useGridTable({
   },
   gridConfig: {
     columns: useMainGridColumns(onActionClick),
-  },
+  } as VxeTableGridOptions,
   fetchDataApi: InfraApiErrorLogApi.getApiErrorLogPage,
 })
 </script>
@@ -63,7 +65,7 @@ const [GridTable, GridApi, SearchForm, formValues] = useGridTable({
       <template #toolbar-tools>
         <GridExportButton
           file-name="API-错误日志列表.xls"
-          :code="['infra:config:export']"
+          :code="['infra:api-error-log:export']"
           :api="InfraApiErrorLogApi.exportApiErrorLog"
           :params="formValues" />
       </template>

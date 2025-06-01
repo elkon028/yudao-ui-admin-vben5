@@ -35,6 +35,9 @@ const defaultGridConfig: VxeTableGridOptions = {
   columnConfig: {
     resizable: true,
   },
+  cellConfig: {
+    height: 40,
+  },
   minHeight: 180,
   formConfig: {
     // 全局禁用vxe-table的表单配置，使用formOptions

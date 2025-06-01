@@ -1,2 +1,7 @@
 <script lang="ts" setup></script>
-<template><div>src/views/infra/swagger/index.vue</div></template>
+<template>
+  <div>
+    <div>路由地址改为：http://127.0.0.1:48080/doc.html</div>
+    <div>组件路径改为：@External</div>
+  </div>
+</template>

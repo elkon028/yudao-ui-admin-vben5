@@ -109,7 +109,7 @@ async function onActionClick(button: CellButtonType) {
 </script>
 <template>
   <div class="cell-action">
-    <template v-for="button in buttons.base" :key="button.code">
+    <template v-for="(button, index) in buttons.base" :key="index">
       <el-button
         v-if="hasUpdate(button)"
         link
@@ -137,7 +137,7 @@ async function onActionClick(button: CellButtonType) {
         </el-button>
         <template #dropdown>
           <el-dropdown-menu>
-            <template v-for="button in buttons.expanded" :key="button.code">
+            <template v-for="(button, index) in buttons.expanded" :key="index">
               <el-dropdown-item
                 :command="button"
                 :disabled="isDisabled(button)"

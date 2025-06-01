@@ -1,5 +1,5 @@
 import type { ActionClickEvent, VxeTableGridOptions } from '#/adapter/vxe-table'
-import type { InfraApiErrorLog } from '#/api/infra/api-error-log'
+import type { InfraApiErrorLog } from '#/api'
 
 import { DICT_TYPE, getDictOptions, InfraApiErrorLogProcessStatusEnum } from '#/utils'
 

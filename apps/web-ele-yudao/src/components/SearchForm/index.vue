@@ -56,6 +56,7 @@ const lineStyle = computed(() => {
   }
   if (compact && cols > 1) {
     result.first = `grid-template-columns: repeat(${cols - 1}, minmax(0, 1fr)) auto;`
+    result.expand = `grid-template-columns: repeat(${cols - 1}, minmax(${addUnit(computedRect.itemWidth)}, 1fr)) auto;`
   }
   return result
 })
@@ -104,10 +105,13 @@ onMounted(() => {
       <Transition name="slide-up">
         <!-- 展开行 computedRect.maxHeight === 0 时，表示未计算高度前先显示元素，以便计算总高度 -->
         <div class="search-form--items" :style="lineStyle.expand" v-if="expanded || computedRect.maxHeight === 0">
-          <template v-for="column in extendLine" :key="column.field">
+          <template v-for="(column, index) in extendLine" :key="column.field">
             <el-form-item :label="column.label" :prop="column.field">
               <SearchFormColumn v-model="formValues[column.field]" :column="column" />
             </el-form-item>
+            <template v-if="compact && index && (index + 1) % (Math.max(totalCols, 1) - 1) === 0">
+              <el-form-item />
+            </template>
           </template>
         </div>
       </Transition>

@@ -51,11 +51,8 @@ export const InfraJobApi = {
 
   /** 任务状态修改 */
   updateJobStatus(id: number, status: number) {
-    const params = {
-      id,
-      status,
-    }
-    return requestClient.put('/infra/job/update-status', { params })
+    const params = { id, status }
+    return requestClient.put('/infra/job/update-status', null, { params })
   },
 
   /** 定时任务立即执行一次 */
