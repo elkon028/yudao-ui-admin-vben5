@@ -8,6 +8,7 @@ import { InfraJobStatusEnum } from '#/utils'
 import { useMainGridColumns, useMainSearchSchema } from './data'
 import Detail from './modules/detail.vue'
 import Form from './modules/form.vue'
+import Logs from './modules/logs.vue'
 
 const message = useMessage()
 
@@ -18,6 +19,11 @@ const [FormModal, FormModalApi] = useVbenModal({
 
 const [DetailModal, DetailModalApi] = useVbenModal({
   connectedComponent: Detail,
+  destroyOnClose: true,
+})
+
+const [LogsModal, LogsModalApi] = useVbenModal({
+  connectedComponent: Logs,
   destroyOnClose: true,
 })
 
@@ -50,6 +56,8 @@ const onActionClick = async (command: string, row?: Recordable) => {
       await InfraJobApi.runJob(row.id)
       message.success($t('ui.actionMessage.operationSuccess'))
       GridApi.query()
+    } else if (command === 'logs') {
+      LogsModalApi.setData(row || {}).open()
     }
   } catch {
     //
@@ -79,6 +87,7 @@ const [GridTable, GridApi, SearchForm, formValues] = useGridTable({
     </template>
     <FormModal @success="GridApi.query()" />
     <DetailModal />
+    <LogsModal />
 
     <GridTable table-title="任务列表">
       <template #toolbar-tools>

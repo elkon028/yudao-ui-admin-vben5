@@ -114,7 +114,7 @@ setupVbenVxeTable({
     // 表格配置项可以用 cellRender: { name: 'CellSwitch', ... },
     vxeUI.renderer.add('CellSwitch', {
       renderTableDefault({ attrs, props }, { column, row }) {
-        return h(CellSwitch, { attrs, props, row, column })
+        return h(CellSwitch, { attrs, props, column, row })
       },
     })
 

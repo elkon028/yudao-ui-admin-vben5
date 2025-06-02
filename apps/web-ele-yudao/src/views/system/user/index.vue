@@ -1,8 +1,11 @@
 <script lang="ts" setup>
+import type { SystemUser } from '#/api'
+
 import { useVbenModal } from '@vben/common-ui'
 import { $t } from '@vben/locales'
 
 import { SystemUserApi } from '#/api'
+import { DICT_TYPE, getDictLabel } from '#/utils'
 
 import { useMainGridColumns, useMainSearchSchema } from './data'
 import AssignRoleForm from './modules/assign-role-form.vue'
@@ -10,9 +13,7 @@ import ImportForm from './modules/import-form.vue'
 import ResetPasswordForm from './modules/reset-password-form.vue'
 import UserForm from './modules/user-form.vue'
 
-const loading = reactive<Recordable<boolean>>({
-  export: false,
-})
+const message = useMessage()
 
 const dept = ref<Recordable>()
 
@@ -36,9 +37,13 @@ const [ImportModal, importModalApi] = useVbenModal({
   destroyOnClose: true,
 })
 
-const onStatusChange = async (status: number, row: Recordable) => {
-  row.status = status ? 0 : 1
-  return await Promise.resolve(status ? 0 : 1)
+const onStatusChange = async (status: number, row: SystemUser.User): Promise<boolean> => {
+  try {
+    await message.confirm(`你要将 ${row.username} 的状态切换为【${getDictLabel(DICT_TYPE.COMMON_STATUS, status)}】吗？`)
+    return await SystemUserApi.updateUserStatus(row.id!, status)
+  } catch {
+    return await Promise.resolve(false)
+  }
 }
 
 const onActionClick = async (command: string, row?: Recordable) => {
@@ -63,11 +68,17 @@ const onActionClick = async (command: string, row?: Recordable) => {
       }
     } else if (command === 'import') {
       importModalApi.open()
+    } else if (command === 'delete') {
+      await message.confirm(`您确定要删除用户 ${row?.nickname} 吗？`)
+      GridApi.setLoading(true)
+      await SystemUserApi.deleteUser(row?.id)
+      message.success('删除成功')
+      GridApi.query()
     }
+  } catch {
+    // 避免 message.confirm 取消警告
   } finally {
-    Object.keys(loading).forEach((key: string) => {
-      loading[key] = false
-    })
+    GridApi.setLoading(false)
   }
 }
 

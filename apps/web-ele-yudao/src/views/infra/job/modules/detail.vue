@@ -11,6 +11,7 @@ const formData = ref<InfraJob.Job>() // 任务详情
 const nextTimes = ref<Date[]>([]) // 下一次执行时间
 
 const [Modal, ModalApi] = useVbenModal({
+  footer: false,
   draggable: true,
   async onOpenChange(isOpen: boolean) {
     if (!isOpen) {
@@ -32,7 +33,7 @@ const [Modal, ModalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal title="日志详情" class="w-1/2" :show-cancel-button="false" :show-confirm-button="false">
+  <Modal title="日志详情" class="w-1/2">
     <ElDescriptions :column="1" border size="default" class="mx-4" :label-width="140">
       <ElDescriptionsItem label="任务编号">
         {{ formData?.id }}

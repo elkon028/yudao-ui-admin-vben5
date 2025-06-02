@@ -6,9 +6,7 @@ interface CellSwitchProps {
   row: any
   column: any
 }
-
 const { row, column, attrs } = defineProps<CellSwitchProps>()
-const emit = defineEmits(['update:modelValue'])
 const { hasAccessByCodes } = useAccess()
 
 const loading = ref(false)
@@ -16,21 +14,19 @@ const loading = ref(false)
 const beforeChange = async () => {
   try {
     loading.value = true
-    const result = await attrs?.beforeChange?.(row[column.field], row)
+    const result = await attrs?.beforeChange?.(Math.abs(row[column.field] - 1), row)
+    return result
+  } finally {
     loading.value = false
-    emit('update:modelValue', result)
-    return !!result
-  } catch {
-    return false
   }
 }
 </script>
 <template>
   <el-switch
-    :model-value="row[column.field]"
+    v-model="row[column.field]"
     :active-value="0"
     :inactive-value="1"
     :loading="loading"
-    :disabled="!hasAccessByCodes(['system:user:update'])"
+    :disabled="!hasAccessByCodes(attrs?.access || [''])"
     :before-change="beforeChange" />
 </template>

@@ -21,6 +21,15 @@ const routes: RouteRecordRaw[] = [
           title: $t('menu.features.tinymce'),
         },
       },
+      {
+        name: 'FeaturesTree',
+        path: 'tree',
+        component: () => import('#/views/_features/tree/index.vue'),
+        meta: {
+          icon: 'carbon:code',
+          title: $t('menu.features.tree'),
+        },
+      },
     ],
   },
 ]

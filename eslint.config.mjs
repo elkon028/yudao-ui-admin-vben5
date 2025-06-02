@@ -316,6 +316,7 @@ export default defineConfig([
       'eslint-comments/no-unlimited-disable': 'off',
       'vue/require-default-prop': 'off',
       'vue/no-v-html': 'off',
+      'vue/no-mutating-props': 'off',
       'vue/html-closing-bracket-newline': 'off',
       'perfectionist/sort-classes': 'off',
       'perfectionist/sort-object-types': 'off',

@@ -1,8 +1,8 @@
 import type { VbenFormSchema } from '#/adapter/form'
 import type { ActionClickEvent, VxeTableGridOptions } from '#/adapter/vxe-table'
-import type { InfraJob } from '#/api'
+import type { InfraJob, InfraJobLog } from '#/api'
 
-import { DICT_TYPE, getDictOptions, InfraJobStatusEnum } from '#/utils'
+import { DICT_TYPE, formatDateTime, getDictOptions, InfraJobStatusEnum } from '#/utils'
 
 /** 列表的搜索表单 */
 export const useMainSearchSchema = () => [
@@ -84,12 +84,12 @@ export function useMainGridColumns<T = InfraJob.Job>(
           },
           {
             code: 'detail',
-            text: '详细',
+            text: '详情',
             icon: 'carbon:document-view',
             access: ['infra:job:query'],
           },
           {
-            code: 'log',
+            code: 'logs',
             text: '日志',
             icon: 'carbon:update-now',
             access: ['infra:job:query'],
@@ -184,6 +184,87 @@ export function useMainFormSchema(): VbenFormSchema[] {
       componentProps: {
         min: 0,
         placeholder: '请输入监控超时时间，单位：毫秒',
+      },
+    },
+  ]
+}
+
+/** 日志列表的搜索表单 */
+export const useLogsSearchSchema = () => [
+  { label: '处理器', field: 'handlerName', type: 'Input' },
+  { label: '开始时间', field: 'beginTime', type: 'DatePicker' },
+  { label: '结束时间', field: 'endTime', type: 'DatePicker' },
+  { label: '任务状态', field: 'status', type: 'Select', options: getDictOptions(DICT_TYPE.INFRA_JOB_STATUS, 'number') },
+]
+
+/** 日志列表列配置 */
+export function useLogsGridColumns<T = InfraJobLog.JobLog>(
+  onActionClick: ActionClickEvent<T>,
+): VxeTableGridOptions['columns'] {
+  return [
+    {
+      field: 'id',
+      title: '日志编号',
+      minWidth: 80,
+    },
+    {
+      field: 'jobId',
+      title: '任务编号',
+      minWidth: 80,
+    },
+    {
+      field: 'handlerName',
+      title: '处理器的名字',
+      minWidth: 180,
+    },
+    {
+      field: 'handlerParam',
+      title: '处理器的参数',
+      minWidth: 140,
+    },
+    {
+      field: 'executeIndex',
+      title: '第几次执行',
+      minWidth: 100,
+    },
+    {
+      field: 'beginTime',
+      title: '执行时间',
+      minWidth: 280,
+      formatter: ({ row }) => {
+        return `${formatDateTime(row.beginTime)} ~ ${formatDateTime(row.endTime)}`
+      },
+    },
+    {
+      field: 'duration',
+      title: '执行时长',
+      minWidth: 120,
+      formatter: ({ row }) => {
+        return `${row.duration} 毫秒`
+      },
+    },
+    {
+      field: 'status',
+      title: '任务状态',
+      minWidth: 100,
+      cellRender: {
+        name: 'CellDict',
+        props: { type: DICT_TYPE.INFRA_JOB_LOG_STATUS },
+      },
+    },
+    {
+      title: '操作',
+      cellRender: {
+        attrs: { click: onActionClick },
+        name: 'CellAction',
+        options: [
+          {
+            code: 'detail',
+            text: '详情',
+            icon: 'carbon:document-view',
+            access: ['infra:job:query'],
+          },
+        ],
       },
     },
   ]

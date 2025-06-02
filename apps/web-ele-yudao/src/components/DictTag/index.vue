@@ -41,7 +41,7 @@ const rootStyle = computed(() => {
 </script>
 <template>
   <div class="dict-tag" :style="rootStyle">
-    <template v-for="dict in dictOptions" :key="dict.value">
+    <template v-for="(dict, index) in dictOptions" :key="index">
       <el-tag
         v-if="values.includes(`${dict.value}`)"
         :type="dict?.colorType === 'default' ? 'primary' : dict?.colorType || undefined"

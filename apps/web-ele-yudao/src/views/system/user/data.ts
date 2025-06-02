@@ -1,5 +1,6 @@
 import type { VbenFormSchema } from '#/adapter/form'
 import type { ActionClickEvent, VxeTableGridOptions } from '#/adapter/vxe-table'
+import type { SystemUser } from '#/api'
 
 import { $t } from '@vben/locales'
 
@@ -16,7 +17,7 @@ export const useMainSearchSchema = () => [
 
 export const useMainGridColumns = (
   onActionClick: ActionClickEvent,
-  onStatusChange: (status: number, row: Recordable) => Promise<boolean | number | undefined>,
+  onStatusChange: (status: number, row: SystemUser.User) => Promise<boolean | number | undefined>,
 ): VxeTableGridOptions['columns'] => {
   return [
     { field: 'id', title: '用户编号', align: 'center' },
@@ -40,12 +41,20 @@ export const useMainGridColumns = (
     { title: '创建时间', field: 'createTime', formatter: 'formatDateTime' },
     {
       title: '操作',
+      width: 130,
       cellRender: {
         name: 'CellAction',
         attrs: { click: onActionClick },
         options: [
           { text: '编辑', code: 'edit', access: ['system:user:update'] },
-          { text: '删除', code: 'delete', access: ['system:user:delete'] },
+          {
+            text: '删除',
+            code: 'delete',
+            disabled: ({ row }: any) => {
+              return row.id === 1 // 超级管理员不能删除
+            },
+            access: ['system:user:delete'],
+          },
           {
             text: '重置密码',
             code: 'resetPassword',
@@ -266,6 +275,12 @@ export function useAssignRoleFormSchema(): VbenFormSchema[] {
       label: '角色',
       fieldName: 'roleIds',
       component: 'ApiSelect',
+      dependencies: {
+        disabled(values) {
+          return values.id === 1 // 超级管理员不能分配角色
+        },
+        triggerFields: ['id'],
+      },
       componentProps: {
         api: SystemRoleApi.getSimpleRoleList,
         valueField: 'id',

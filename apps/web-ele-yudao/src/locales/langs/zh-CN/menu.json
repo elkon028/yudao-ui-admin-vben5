@@ -1,7 +1,8 @@
 {
   "features": {
     "title": "功能",
-    "tinymce": "TinyMCE 7"
+    "tinymce": "TinyMCE 7",
+    "tree": "树形控件"
   },
   "bpm": {
     "title": "流程管理",

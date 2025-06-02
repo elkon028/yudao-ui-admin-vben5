@@ -11,6 +11,7 @@ const formData = ref<SystemSocialUser.SocialUser>()
 
 const [Modal, modalApi] = useVbenModal({
   title: $t('ui.actionTitle.detail'),
+  footer: false,
   draggable: true,
   async onOpened() {
     // 加载数据
@@ -30,7 +31,7 @@ const [Modal, modalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal title="社交用户详情" class="h-[95%] w-[1200px]" :show-cancel-button="false" :show-confirm-button="false">
+  <Modal title="社交用户详情" class="h-[95%] w-[1200px]">
     <template v-if="formData">
       <ElDescriptions :column="2" size="small" border class="w-full pr-4" :label-width="185">
         <ElDescriptionsItem

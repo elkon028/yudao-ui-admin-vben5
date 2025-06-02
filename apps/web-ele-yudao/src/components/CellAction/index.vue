@@ -62,6 +62,10 @@ options?.forEach((item, index) => {
     item.type = item.type || 'default'
     item.icon = item.icon || 'carbon:rotate-counterclockwise-alt'
     item.text = item.text || '取消'
+  } else if (['detail'].includes(item.code)) {
+    item.type = item.type || 'default'
+    item.icon = item.icon || 'carbon:document-view'
+    item.text = item.text || '详情'
   }
 
   if (isBoolean(item.hasUpdate) || index < (length > showCount ? showCount - 1 : showCount)) {

@@ -7,7 +7,6 @@ export interface FormColumn {
   /** 字段名 */
   field: string
   props?: Recordable
-  compact?: boolean
   options?: { value: any; label: string }[]
   placeholder?: string
   [key: string]: any
@@ -22,6 +21,7 @@ export interface SearchFormProps {
   totalCols?: number
   /** label 宽度 */
   labelWidth?: number | string
+  border?: boolean
   /** 紧凑模式 */
   compact?: boolean
   /** 是否显示重置按钮 */

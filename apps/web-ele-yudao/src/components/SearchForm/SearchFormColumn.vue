@@ -1,12 +1,12 @@
 <script lang="ts" setup>
 import type { FormColumn } from './types'
 
-import { getRangePickerDefaultProps, isFunction } from '#/utils'
+import { getDatePickerProps, isFunction } from '#/utils'
 
 const { column } = defineProps<{ column: FormColumn }>()
 const modelValue = defineModel<any>()
 const columnOptions = ref<FormColumn['options']>([])
-const dateRangePickerProps = getRangePickerDefaultProps()
+const datePickerProps = computed(() => getDatePickerProps(column.props?.type))
 
 if (column.type === 'ApiSelect' && isFunction(column.props?.api)) {
   column.props?.api().then((data: FormColumn['options']) => {
@@ -32,6 +32,11 @@ if (column.type === 'ApiSelect' && isFunction(column.props?.api)) {
     </el-select>
   </template>
   <template v-if="column.type === 'DatePicker'">
-    <el-date-picker v-model="modelValue" clearable :type="column.props?.type || 'date'" v-bind="dateRangePickerProps" />
+    <el-date-picker
+      v-model="modelValue"
+      clearable
+      :type="column.props?.type || 'date'"
+      v-bind="datePickerProps"
+      class="!w-full" />
   </template>
 </template>

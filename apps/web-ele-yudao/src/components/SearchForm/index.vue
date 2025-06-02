@@ -8,10 +8,11 @@ import { addUnit, cn, getInsetStyle } from '#/utils'
 const {
   gap = 16,
   padding = 16,
-  marginBottom = 16,
   totalCols = 4,
   labelWidth = 80,
+  marginBottom = 16,
   schemas = [],
+  border = false,
   compact = false,
   reset = true,
   onSubmit = (data) => data,
@@ -51,12 +52,14 @@ const extendEnabled = computed(() => {
 const lineStyle = computed(() => {
   const cols = Math.max(totalCols, 1)
   const result = {
-    first: `grid-template-columns: repeat(${cols}, minmax(0, 1fr));`,
-    expand: `grid-template-columns: repeat(${cols}, minmax(${addUnit(computedRect.itemWidth)}, 1fr));`,
+    first: {
+      gap: addUnit(gap),
+      gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
+    },
+    gutter: { gap: addUnit(gap) },
   }
   if (compact && cols > 1) {
-    result.first = `grid-template-columns: repeat(${cols - 1}, minmax(0, 1fr)) auto;`
-    result.expand = `grid-template-columns: repeat(${cols - 1}, minmax(${addUnit(computedRect.itemWidth)}, 1fr)) auto;`
+    result.first.gridTemplateColumns = `repeat(${cols - 1}, minmax(0, 1fr)) auto`
   }
   return result
 })
@@ -66,6 +69,7 @@ const formStyle = computed(() => {
     gap: addUnit(gap),
     padding: getInsetStyle(padding),
     marginBottom: addUnit(marginBottom),
+    borderBottom: border ? '1px solid hsl(var(--border))' : 'none',
     height: expanded.value && extendEnabled.value ? addUnit(computedRect.maxHeight) : addUnit(computedRect.minHeight),
   }
 })
@@ -88,7 +92,7 @@ onMounted(() => {
             <SearchFormColumn v-model="formValues[column.field]" :column="column" />
           </el-form-item>
         </template>
-        <div class="search-form--actions flex items-center justify-end gap-4">
+        <div class="search-form--actions flex items-center justify-end gap-4" :style="lineStyle.gutter">
           <slot name="before-button"></slot>
           <el-button type="default" v-if="reset" @click="onReset()"> 重置 </el-button>
           <el-button type="primary" @click="onSubmit(formValues)">搜索</el-button>
@@ -104,9 +108,12 @@ onMounted(() => {
       </div>
       <Transition name="slide-up">
         <!-- 展开行 computedRect.maxHeight === 0 时，表示未计算高度前先显示元素，以便计算总高度 -->
-        <div class="search-form--items" :style="lineStyle.expand" v-if="expanded || computedRect.maxHeight === 0">
+        <div class="search-form--expand" :style="lineStyle.gutter" v-if="expanded || computedRect.maxHeight === 0">
           <template v-for="(column, index) in extendLine" :key="column.field">
-            <el-form-item :label="column.label" :prop="column.field">
+            <el-form-item
+              :label="column.label"
+              :prop="column.field"
+              :style="{ width: addUnit(computedRect.itemWidth) }">
               <SearchFormColumn v-model="formValues[column.field]" :column="column" />
             </el-form-item>
             <template v-if="compact && index && (index + 1) % (Math.max(totalCols, 1) - 1) === 0">
@@ -141,6 +148,13 @@ onMounted(() => {
   .search-form--items {
     position: relative;
     display: grid;
+    gap: 16px;
+    align-items: center;
+  }
+
+  .search-form--expand {
+    display: flex;
+    flex-wrap: wrap;
     gap: 16px;
     align-items: center;
   }
