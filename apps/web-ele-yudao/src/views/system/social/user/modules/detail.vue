@@ -9,22 +9,22 @@ import { DICT_TYPE } from '#/utils'
 
 const formData = ref<SystemSocialUser.SocialUser>()
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, ModalApi] = useVbenModal({
   title: $t('ui.actionTitle.detail'),
   footer: false,
   draggable: true,
   async onOpened() {
     // 加载数据
-    const data = modalApi.getData()
+    const data = ModalApi.getData()
     if (!data?.id) return
 
     try {
-      modalApi.lock()
+      ModalApi.lock()
       formData.value = await SystemSocialUserApi.getSocialUser(data.id)
       formData.value.rawTokenInfo = JSON.stringify(JSON.parse(formData.value.rawTokenInfo), null, 2)
       formData.value.rawUserInfo = JSON.stringify(JSON.parse(formData.value.rawUserInfo), null, 2)
     } finally {
-      modalApi.unlock()
+      ModalApi.unlock()
     }
   },
 })

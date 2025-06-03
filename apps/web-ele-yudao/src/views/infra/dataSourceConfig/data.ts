@@ -102,6 +102,7 @@ export function useMainFormSchema(): VbenFormSchema[] {
       label: '密码',
       component: 'Input',
       componentProps: {
+        autocomplete: 'new-password',
         placeholder: '请输入密码',
         type: 'password',
       },

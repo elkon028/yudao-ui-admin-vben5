@@ -122,8 +122,8 @@
   flex-direction: column;
 
   .el-card__body {
-    min-height: 0;
     flex: 1;
+    min-height: 0;
   }
 }
 
@@ -134,16 +134,29 @@
 }
 
 .el-backtop {
+  background-color: hsl(var(--primary) / 15%) !important;
   transition: all 0.5s ease;
-  background-color: hsl(var(--primary) / 0.15) !important;
+
   .el-backtop__icon {
     transition: all 0.5s ease;
   }
+
   &:hover {
+    background-color: hsl(var(--primary) / 30%) !important;
+
     .el-backtop__icon {
       font-size: 24px !important;
       transform: translateY(-5px);
     }
-    background-color: hsl(var(--primary) / 0.3) !important;
+  }
+}
+
+.el-tree {
+  .el-tree-node__content {
+    border-radius: var(--radius);
+    transition: all 0.5s ease;
+  }
+  &.el-tree--highlight-current .el-tree-node.is-current > .el-tree-node__content {
+    background-color: var(--el-color-primary-light-8) !important;
   }
 }

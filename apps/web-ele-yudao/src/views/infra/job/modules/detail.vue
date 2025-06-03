@@ -2,29 +2,22 @@
 import type { InfraJob } from '#/api'
 
 import { useVbenModal } from '@vben/common-ui'
-import { formatDateTime } from '@vben/utils'
 
 import { InfraJobApi } from '#/api'
-import { DICT_TYPE } from '#/utils'
+import { DICT_TYPE, formatDateTime } from '#/utils'
 
-const formData = ref<InfraJob.Job>() // 任务详情
+const formValues = ref<InfraJob.Job>() // 任务详情
 const nextTimes = ref<Date[]>([]) // 下一次执行时间
 
 const [Modal, ModalApi] = useVbenModal({
   footer: false,
   draggable: true,
-  async onOpenChange(isOpen: boolean) {
-    if (!isOpen) {
-      formData.value = undefined
-      return
-    }
-    // 加载数据
-    const data = ModalApi.getData<{ id: number }>()
-    if (!data?.id) return
-    ModalApi.lock()
+  onOpened: async () => {
     try {
-      formData.value = await InfraJobApi.getJob(data.id)
-      nextTimes.value = await InfraJobApi.getJobNextTimes(data.id)
+      ModalApi.lock()
+      formValues.value = ModalApi.getData<InfraJob.Job>()
+      formValues.value = await InfraJobApi.getJob(formValues.value.id!)
+      nextTimes.value = await InfraJobApi.getJobNextTimes(formValues.value.id!)
     } finally {
       ModalApi.unlock()
     }
@@ -34,33 +27,35 @@ const [Modal, ModalApi] = useVbenModal({
 
 <template>
   <Modal title="日志详情" class="w-1/2">
-    <ElDescriptions :column="1" border size="default" class="mx-4" :label-width="140">
+    <ElDescriptions :column="1" border size="small" class="mx-4" :label-width="140">
       <ElDescriptionsItem label="任务编号">
-        {{ formData?.id }}
+        {{ formValues?.id }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="任务名称">
-        {{ formData?.name }}
+        {{ formValues?.name }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="任务状态">
-        <DictTag :type="DICT_TYPE.INFRA_JOB_STATUS" :value="formData?.status" />
+        <DictTag :type="DICT_TYPE.INFRA_JOB_STATUS" :value="formValues?.status" />
       </ElDescriptionsItem>
       <ElDescriptionsItem label="处理器名字">
-        {{ formData?.handlerName }}
+        {{ formValues?.handlerName }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="处理器参数">
-        {{ formData?.handlerParam }}
+        {{ formValues?.handlerParam }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="Cron 表达式">
-        {{ formData?.cronExpression }}
+        {{ formValues?.cronExpression }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="重试次数">
-        {{ formData?.retryCount }}
+        {{ formValues?.retryCount }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="重试间隔">
-        {{ formData?.retryInterval ? `${formData.retryInterval} 毫秒` : '无间隔' }}
+        {{ formValues?.retryInterval ? `${formValues.retryInterval} 毫秒` : '无间隔' }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="监控超时时间">
-        {{ formData?.monitorTimeout && formData.monitorTimeout > 0 ? `${formData.monitorTimeout} 毫秒` : '未开启' }}
+        {{
+          formValues?.monitorTimeout && formValues.monitorTimeout > 0 ? `${formValues.monitorTimeout} 毫秒` : '未开启'
+        }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="后续执行时间">
         <el-scrollbar class="!h-[180px]">

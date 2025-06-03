@@ -1,8 +1,6 @@
 <script lang="ts" setup>
 import type { SystemDictType } from '#/api'
 
-import { computed, ref } from 'vue'
-
 import { useVbenModal } from '@vben/common-ui'
 
 import { useVbenForm } from '#/adapter/form'
@@ -13,17 +11,16 @@ import { useTypeFormSchema } from '../data'
 
 const emits = defineEmits(['success'])
 const message = useMessage()
-const formData = ref<SystemDictType.DictType>()
+const formValues = ref<SystemDictType.DictType>()
 const getTitle = computed(() => {
-  return formData.value?.id ? $t('ui.actionTitle.edit', ['字典类型']) : $t('ui.actionTitle.create', ['字典类型'])
+  return formValues.value?.id ? $t('ui.actionTitle.edit', ['字典类型']) : $t('ui.actionTitle.create', ['字典类型'])
 })
 
-const [Form, formApi] = useVbenForm({
+const [Form, FormApi] = useVbenForm({
   commonConfig: {
     componentProps: {
       clearable: true,
     },
-    formItemClass: 'col-span-2',
     labelWidth: 80,
   },
   layout: 'horizontal',
@@ -31,43 +28,34 @@ const [Form, formApi] = useVbenForm({
   showDefaultActions: false,
 })
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, ModalApi] = useVbenModal({
   draggable: true,
   async onConfirm() {
-    const { valid } = await formApi.validate()
+    const { valid } = await FormApi.validate()
     if (!valid) return
-    modalApi.lock()
+    ModalApi.lock()
     // 提交表单
-    const data = (await formApi.getValues()) as SystemDictType.DictType
+    const data = (await FormApi.getValues()) as SystemDictType.DictType
     try {
-      await (formData.value?.id ? SystemDictTypeApi.updateDictType(data) : SystemDictTypeApi.createDictType(data))
+      await (formValues.value?.id ? SystemDictTypeApi.updateDictType(data) : SystemDictTypeApi.createDictType(data))
       // 关闭并提示
-      await modalApi.close()
+      await ModalApi.close()
       emits('success')
       message.success($t('ui.actionMessage.operationSuccess'))
     } finally {
-      modalApi.unlock()
+      ModalApi.unlock()
     }
   },
-  async onOpenChange(isOpen: boolean) {
-    if (!isOpen) {
-      formData.value = undefined
-      return
-    }
-    // 加载数据
-    const data = modalApi.getData<SystemDictType.DictType>()
-    if (!data || !data.id) {
-      return
-    }
-    modalApi.lock()
+  onOpened: async () => {
     try {
-      formData.value = await SystemDictTypeApi.getDictType(data.id as number)
-      // 设置到 values
-      if (formData.value) {
-        await formApi.setValues(formData.value)
+      ModalApi.lock()
+      formValues.value = ModalApi.getData<SystemDictType.DictType>()
+      if (formValues.value.id) {
+        formValues.value = await SystemDictTypeApi.getDictType(formValues.value.id)
       }
+      await FormApi.setValues(formValues.value!)
     } finally {
-      modalApi.unlock()
+      ModalApi.unlock()
     }
   },
 })

@@ -47,7 +47,7 @@ const [GridTable, GridApi, SearchForm, formValues] = useGridTable({
 })
 
 /** 模态框实例 */
-const [Modal, modalApi] = useVbenModal({
+const [Modal, ModalApi] = useVbenModal({
   title: '导入表',
   class: 'w-1/2 h-[80%]',
   draggable: true,
@@ -61,13 +61,13 @@ const [Modal, modalApi] = useVbenModal({
     }
 
     try {
-      modalApi.lock()
+      ModalApi.lock()
       await InfraCodegenApi.createCodegenList(formData)
-      await modalApi.close()
+      await ModalApi.close()
       emits('success')
       message.success($t('ui.actionMessage.operationSuccess'))
     } finally {
-      modalApi.unlock()
+      ModalApi.unlock()
     }
   },
 })

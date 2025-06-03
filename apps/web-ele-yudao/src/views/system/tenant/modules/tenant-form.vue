@@ -16,7 +16,7 @@ const getTitle = computed(() => {
   return formData.value?.id ? $t('ui.actionTitle.edit', ['租户']) : $t('ui.actionTitle.create', ['租户'])
 })
 
-const [Form, formApi] = useVbenForm({
+const [Form, FormApi] = useVbenForm({
   commonConfig: {
     componentProps: {
       clearable: true,
@@ -29,37 +29,37 @@ const [Form, formApi] = useVbenForm({
   showDefaultActions: false,
 })
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, ModalApi] = useVbenModal({
   draggable: true,
   onOpened: async () => {
     formData.value = undefined
     // 加载数据
-    const data = modalApi.getData<SystemTenant.Tenant>()
+    const data = ModalApi.getData<SystemTenant.Tenant>()
     if (!data?.id) return
     try {
-      modalApi.lock()
+      ModalApi.lock()
       formData.value = await SystemTenantApi.getTenant(data.id)
-      modalApi.setState({ confirmDisabled: formData.value?.packageId === 0 })
+      ModalApi.setState({ confirmDisabled: formData.value?.packageId === 0 })
       // 设置到 values
-      await formApi.setValues(formData.value)
+      await FormApi.setValues(formData.value)
     } finally {
-      modalApi.unlock()
+      ModalApi.unlock()
     }
   },
   onConfirm: async () => {
-    const { valid } = await formApi.validate()
+    const { valid } = await FormApi.validate()
     if (!valid) return
-    modalApi.lock()
+    ModalApi.lock()
     // 提交表单
-    const data = (await formApi.getValues()) as SystemTenant.Tenant
+    const data = (await FormApi.getValues()) as SystemTenant.Tenant
     try {
       await (formData.value?.id ? SystemTenantApi.updateTenant(data) : SystemTenantApi.createTenant(data))
       // 关闭并提示
-      await modalApi.close()
+      await ModalApi.close()
       emits('success')
       message.success($t('ui.actionMessage.operationSuccess'))
     } finally {
-      modalApi.unlock()
+      ModalApi.unlock()
     }
   },
 })

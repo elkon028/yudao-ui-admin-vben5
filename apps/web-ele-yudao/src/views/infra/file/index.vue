@@ -1,11 +1,11 @@
 <script lang="ts" setup>
 import { useVbenModal } from '@vben/common-ui'
-import { openWindow } from '@vben/utils'
 
 import { useClipboard } from '@vueuse/core'
 
 import { InfraFileApi } from '#/api'
 import { $t } from '#/locales'
+import { openWindow } from '#/utils'
 
 import { useMainGridColumns, useMainSearchSchema } from './data'
 import Form from './modules/form.vue'

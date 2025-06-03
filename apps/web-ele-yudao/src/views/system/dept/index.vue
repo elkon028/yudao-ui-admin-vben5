@@ -12,7 +12,7 @@ const message = useMessage()
 /** 切换树形展开/收缩状态 */
 const isExpanded = ref(true)
 
-const [FormModal, formModalApi] = useVbenModal({
+const [FormModal, FormModalApi] = useVbenModal({
   connectedComponent: DeptForm,
   destroyOnClose: true,
 })
@@ -23,11 +23,11 @@ const onActionClick = async (command: string, row?: Recordable) => {
       isExpanded.value = !isExpanded.value
       GridApi.grid.setAllTreeExpand(isExpanded.value)
     } else if (command === 'append') {
-      formModalApi.setData({ parentId: row?.id }).open()
+      FormModalApi.setData({ parentId: row?.id }).open()
     } else if (command === 'create') {
-      formModalApi.setData({}).open()
+      FormModalApi.setData({}).open()
     } else if (command === 'edit') {
-      formModalApi.setData(row).open()
+      FormModalApi.setData(row).open()
     } else if (command === 'delete') {
       await message.delConfirm($t('ui.actionMessage.deleteConfirm', [row?.name]))
       GridApi.setLoading(true)

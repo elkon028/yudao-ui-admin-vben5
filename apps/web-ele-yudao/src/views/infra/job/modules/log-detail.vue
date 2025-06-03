@@ -6,22 +6,16 @@ import { useVbenModal } from '@vben/common-ui'
 import { InfraJobLogApi } from '#/api'
 import { DICT_TYPE, formatDateTime } from '#/utils'
 
-const formData = ref<InfraJobLog.JobLog>()
+const FormValues = ref<InfraJobLog.JobLog>()
 
 const [Modal, ModalApi] = useVbenModal({
   footer: false,
   draggable: true,
-  async onOpenChange(isOpen: boolean) {
-    if (!isOpen) {
-      formData.value = undefined
-      return
-    }
-    // 加载数据
-    const data = ModalApi.getData<{ id: number }>()
-    if (!data?.id) return
-    ModalApi.lock()
+  onOpened: async () => {
     try {
-      formData.value = await InfraJobLogApi.getJobLog(data.id)
+      ModalApi.lock()
+      FormValues.value = ModalApi.getData<InfraJobLog.JobLog>()
+      FormValues.value = await InfraJobLogApi.getJobLog(FormValues.value.id!)
     } finally {
       ModalApi.unlock()
     }
@@ -31,34 +25,34 @@ const [Modal, ModalApi] = useVbenModal({
 
 <template>
   <Modal title="日志详情" class="w-1/2">
-    <ElDescriptions :column="1" border size="default" class="mx-4" :label-width="140">
+    <ElDescriptions :column="1" border size="small" class="mx-4" :label-width="140">
       <ElDescriptionsItem label="日志编号">
-        {{ formData?.id }}
+        {{ FormValues?.id }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="任务编号">
-        {{ formData?.jobId }}
+        {{ FormValues?.jobId }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="处理器的名字">
-        {{ formData?.handlerName }}
+        {{ FormValues?.handlerName }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="处理器的参数">
-        {{ formData?.handlerParam }}
+        {{ FormValues?.handlerParam }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="第几次执行">
-        {{ formData?.executeIndex }}
+        {{ FormValues?.executeIndex }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="执行时间">
-        {{ formData?.beginTime ? formatDateTime(formData.beginTime) : '' }} ~
-        {{ formData?.endTime ? formatDateTime(formData.endTime) : '' }}
+        {{ FormValues?.beginTime ? formatDateTime(FormValues.beginTime) : '' }} ~
+        {{ FormValues?.endTime ? formatDateTime(FormValues.endTime) : '' }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="执行时长">
-        {{ formData?.duration ? `${formData.duration} 毫秒` : '' }}
+        {{ FormValues?.duration ? `${FormValues.duration} 毫秒` : '' }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="任务状态">
-        <DictTag :type="DICT_TYPE.INFRA_JOB_LOG_STATUS" :value="formData?.status" />
+        <DictTag :type="DICT_TYPE.INFRA_JOB_LOG_STATUS" :value="FormValues?.status" />
       </ElDescriptionsItem>
       <ElDescriptionsItem label="执行结果">
-        {{ formData?.result }}
+        {{ FormValues?.result }}
       </ElDescriptionsItem>
     </ElDescriptions>
   </Modal>

@@ -176,7 +176,7 @@ const [Modal, ModalApi] = useVbenModal({
   footer: false,
   draggable: true,
   fullscreen: true,
-  async onOpenChange(isOpen: boolean) {
+  onOpenChange: async (isOpen: boolean) => {
     if (isOpen) {
       try {
         ModalApi.lock()

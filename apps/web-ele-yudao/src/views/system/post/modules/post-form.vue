@@ -1,8 +1,6 @@
 <script lang="ts" setup>
 import type { SystemPost } from '#/api'
 
-import { computed, ref } from 'vue'
-
 import { useVbenModal } from '@vben/common-ui'
 
 import { ElMessage } from 'element-plus'
@@ -14,12 +12,12 @@ import { $t } from '#/locales'
 import { useMainFormSchema } from '../data'
 
 const emit = defineEmits(['success'])
-const formData = ref<SystemPost.Post>()
+const formValues = ref<SystemPost.Post>()
 const getTitle = computed(() => {
-  return formData.value?.id ? $t('ui.actionTitle.edit', ['岗位']) : $t('ui.actionTitle.create', ['岗位'])
+  return formValues.value?.id ? $t('ui.actionTitle.edit', ['岗位']) : $t('ui.actionTitle.create', ['岗位'])
 })
 
-const [Form, formApi] = useVbenForm({
+const [Form, FormApi] = useVbenForm({
   commonConfig: {
     componentProps: {
       clearable: true,
@@ -32,43 +30,36 @@ const [Form, formApi] = useVbenForm({
   showDefaultActions: false,
 })
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, ModalApi] = useVbenModal({
   draggable: true,
   async onConfirm() {
-    const { valid } = await formApi.validate()
+    const { valid } = await FormApi.validate()
     if (!valid) {
       return
     }
-    modalApi.lock()
+    ModalApi.lock()
     // 提交表单
-    const data = (await formApi.getValues()) as SystemPost.Post
+    const data = (await FormApi.getValues()) as SystemPost.Post
     try {
-      await (formData.value?.id ? SystemPostApi.updatePost(data) : SystemPostApi.createPost(data))
+      await (formValues.value?.id ? SystemPostApi.updatePost(data) : SystemPostApi.createPost(data))
       // 关闭并提示
-      await modalApi.close()
+      await ModalApi.close()
       emit('success')
       ElMessage.success($t('ui.actionMessage.operationSuccess'))
     } finally {
-      modalApi.unlock()
+      ModalApi.unlock()
     }
   },
-  async onOpenChange(isOpen: boolean) {
-    if (!isOpen) {
-      formData.value = undefined
-      return
-    }
-    // 加载数据
-    const data = modalApi.getData<SystemPost.Post>()
-    if (!data || !data.id) {
-      return
-    }
-    modalApi.lock()
+  onOpened: async () => {
     try {
-      formData.value = await SystemPostApi.getPost(data.id)
-      // 设置到 values
-      await formApi.setValues(formData.value)
+      ModalApi.lock()
+      formValues.value = ModalApi.getData<SystemPost.Post>()
+      if (formValues.value.id) {
+        formValues.value = await SystemPostApi.getPost(formValues.value.id)
+      }
+      await FormApi.setValues(formValues.value)
     } finally {
-      modalApi.unlock()
+      ModalApi.unlock()
     }
   },
 })

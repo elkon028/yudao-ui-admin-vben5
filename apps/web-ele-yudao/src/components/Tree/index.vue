@@ -208,7 +208,7 @@ watch(
         :filter-method="filterMethod"
         @current-change="currentChange"
         @check="onCheck">
-        <template #default="slotProps">
+        <template v-if="$slots.default" #default="slotProps">
           <slot name="default" v-bind="slotProps"></slot>
         </template>
       </ElTreeV2>

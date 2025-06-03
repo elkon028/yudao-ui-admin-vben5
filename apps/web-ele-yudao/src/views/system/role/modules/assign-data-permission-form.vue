@@ -1,8 +1,6 @@
 <script lang="ts" setup>
 import type { SystemDept, SystemRole } from '#/api'
 
-import { ref } from 'vue'
-
 import { useVbenModal } from '@vben/common-ui'
 
 import { useVbenForm } from '#/adapter/form'
@@ -14,7 +12,7 @@ import { useAssignDataPermissionFormSchema } from '../data'
 
 const emit = defineEmits(['success'])
 const message = useMessage()
-const deptTree = ref<SystemDept.Dept[]>([]) // 部门树
+const deptData = ref<SystemDept.Dept[]>([]) // 部门数据列表
 const strictly = ref(true) // 是否父子联动
 
 const formValues = ref<Partial<SystemRole.Role>>({ dataScopeDeptIds: [] }) // 表单值
@@ -53,16 +51,16 @@ const [Modal, ModalApi] = useVbenModal({
       ModalApi.unlock()
     }
   },
-  async onOpenChange(isOpen: boolean) {
-    if (!isOpen) return
-    formValues.value = ModalApi.getData<SystemRole.Role>()
-    if (!formValues.value.id) return
-    ModalApi.lock()
+  onOpened: async () => {
     try {
-      formValues.value = await SystemRoleApi.getRole(formValues.value.id)
-      await FormApi.setValues(formValues.value)
+      ModalApi.lock()
       // 加载部门列表
-      deptTree.value = await SystemDeptApi.getDeptList()
+      deptData.value = await SystemDeptApi.getDeptList()
+      formValues.value = ModalApi.getData<SystemRole.Role>()
+      if (formValues.value.id) {
+        formValues.value = await SystemRoleApi.getRole(formValues.value.id)
+      }
+      await FormApi.setValues(formValues.value)
     } finally {
       ModalApi.unlock()
     }
@@ -79,7 +77,7 @@ const [Modal, ModalApi] = useVbenModal({
             v-model="formValues.dataScopeDeptIds!"
             show-checkbox
             :leafed="false"
-            :data="deptTree"
+            :data="deptData"
             :props="{ value: 'id', label: 'name' }"
             :strictly="strictly">
             <template #header>

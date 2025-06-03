@@ -13,12 +13,11 @@ const emits = defineEmits(['success'])
 
 const message = useMessage()
 
-const [Form, formApi] = useVbenForm({
+const [Form, FormApi] = useVbenForm({
   commonConfig: {
     componentProps: {
       clearable: true,
     },
-    formItemClass: 'col-span-2',
     labelWidth: 80,
   },
   layout: 'horizontal',
@@ -26,32 +25,28 @@ const [Form, formApi] = useVbenForm({
   showDefaultActions: false,
 })
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, ModalApi] = useVbenModal({
   title: '重置密码',
   draggable: true,
   async onConfirm() {
-    const { valid } = await formApi.validate()
+    const { valid } = await FormApi.validate()
     if (!valid) return
-    modalApi.lock()
+    ModalApi.lock()
     // 提交表单
-    const formValues = await formApi.getValues()
+    const formValues = await FormApi.getValues()
     try {
       await SystemUserApi.resetUserPassword(formValues.id, formValues.newPassword)
       // 关闭并提示
-      await modalApi.close()
+      await ModalApi.close()
       emits('success')
       message.success($t('ui.actionMessage.operationSuccess'))
     } finally {
-      modalApi.unlock()
+      ModalApi.unlock()
     }
   },
-  async onOpenChange(isOpen: boolean) {
-    if (!isOpen) return
-    // 加载数据
-    const data = modalApi.getData<SystemUser.User>()
-    if (!data?.id) return
-    // 设置到 values
-    await formApi.setValues(data)
+  onOpened: async () => {
+    const data = ModalApi.getData<SystemUser.User>()
+    await FormApi.setValues(data)
   },
 })
 </script>

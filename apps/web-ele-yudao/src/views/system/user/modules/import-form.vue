@@ -14,7 +14,7 @@ import { useImportFormSchema } from '../data'
 
 const emit = defineEmits(['success'])
 
-const [Form, formApi] = useVbenForm({
+const [Form, FormApi] = useVbenForm({
   commonConfig: {
     componentProps: {
       clearable: true,
@@ -27,30 +27,30 @@ const [Form, formApi] = useVbenForm({
   showDefaultActions: false,
 })
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, ModalApi] = useVbenModal({
   async onConfirm() {
-    const { valid } = await formApi.validate()
+    const { valid } = await FormApi.validate()
     if (!valid) {
       return
     }
-    modalApi.lock()
+    ModalApi.lock()
     // 提交表单
-    const data = await formApi.getValues()
+    const data = await FormApi.getValues()
     try {
       await SystemUserApi.importUser(data.file, data.updateSupport)
       // 关闭并提示
-      await modalApi.close()
+      await ModalApi.close()
       emit('success')
       ElMessage.success($t('ui.actionMessage.operationSuccess'))
     } finally {
-      modalApi.unlock()
+      ModalApi.unlock()
     }
   },
 })
 
 /** 上传前 */
 function beforeUpload(file: UploadRawFile) {
-  formApi.setFieldValue('file', file)
+  FormApi.setFieldValue('file', file)
   return false
 }
 

@@ -1,8 +1,6 @@
 <script lang="ts" setup>
 import type { InfraConfig } from '#/api'
 
-import { computed, ref } from 'vue'
-
 import { useVbenModal } from '@vben/common-ui'
 
 import { useVbenForm } from '#/adapter/form'
@@ -13,12 +11,12 @@ import { useMainFormSchema } from '../data'
 
 const emit = defineEmits(['success'])
 const message = useMessage()
-const formData = ref<InfraConfig.Config>()
+const formValues = ref<InfraConfig.Config>()
 const getTitle = computed(() => {
-  return formData.value?.id ? $t('ui.actionTitle.edit', ['参数']) : $t('ui.actionTitle.create', ['参数'])
+  return formValues.value?.id ? $t('ui.actionTitle.edit', ['参数']) : $t('ui.actionTitle.create', ['参数'])
 })
 
-const [Form, formApi] = useVbenForm({
+const [Form, FormApi] = useVbenForm({
   commonConfig: {
     componentProps: {
       clearable: true,
@@ -34,13 +32,13 @@ const [Form, formApi] = useVbenForm({
 const [Modal, ModalApi] = useVbenModal({
   draggable: true,
   async onConfirm() {
-    const { valid } = await formApi.validate()
+    const { valid } = await FormApi.validate()
     if (!valid) return
     ModalApi.lock()
     // 提交表单
-    const data = (await formApi.getValues()) as InfraConfig.Config
+    const data = (await FormApi.getValues()) as InfraConfig.Config
     try {
-      await (formData.value?.id ? InfraConfigApi.updateConfig(data) : InfraConfigApi.createConfig(data))
+      await (formValues.value?.id ? InfraConfigApi.updateConfig(data) : InfraConfigApi.createConfig(data))
       // 关闭并提示
       await ModalApi.close()
       emit('success')
@@ -49,19 +47,14 @@ const [Modal, ModalApi] = useVbenModal({
       ModalApi.unlock()
     }
   },
-  async onOpenChange(isOpen: boolean) {
-    if (!isOpen) {
-      formData.value = undefined
-      return
-    }
-
-    const data = ModalApi.getData<InfraConfig.Config>()
-    if (!data?.id) return
-
-    ModalApi.lock()
+  onOpened: async () => {
     try {
-      formData.value = await InfraConfigApi.getConfig(data.id as number)
-      await formApi.setValues(formData.value)
+      ModalApi.lock()
+      formValues.value = ModalApi.getData<InfraConfig.Config>()
+      if (formValues.value.id) {
+        formValues.value = await InfraConfigApi.getConfig(formValues.value.id)
+      }
+      await FormApi.setValues(formValues.value)
     } finally {
       ModalApi.unlock()
     }

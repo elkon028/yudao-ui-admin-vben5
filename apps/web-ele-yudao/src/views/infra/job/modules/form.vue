@@ -11,12 +11,12 @@ import { useMainFormSchema } from '../data'
 
 const emit = defineEmits(['success'])
 const message = useMessage()
-const formData = ref<InfraJob.Job>()
+const formValues = ref<InfraJob.Job>()
 const getTitle = computed(() => {
-  return formData.value?.id ? $t('ui.actionTitle.edit', ['任务']) : $t('ui.actionTitle.create', ['任务'])
+  return formValues.value?.id ? $t('ui.actionTitle.edit', ['任务']) : $t('ui.actionTitle.create', ['任务'])
 })
 
-const [Form, formApi] = useVbenForm({
+const [Form, FormApi] = useVbenForm({
   commonConfig: {
     componentProps: {
       clearable: true,
@@ -32,13 +32,13 @@ const [Form, formApi] = useVbenForm({
 const [Modal, ModalApi] = useVbenModal({
   draggable: true,
   async onConfirm() {
-    const { valid } = await formApi.validate()
+    const { valid } = await FormApi.validate()
     if (!valid) return
     ModalApi.lock()
     // 提交表单
-    const data = (await formApi.getValues()) as InfraJob.Job
+    const data = (await FormApi.getValues()) as InfraJob.Job
     try {
-      await (formData.value?.id ? InfraJobApi.updateJob(data) : InfraJobApi.createJob(data))
+      await (formValues.value?.id ? InfraJobApi.updateJob(data) : InfraJobApi.createJob(data))
       // 关闭并提示
       await ModalApi.close()
       emit('success')
@@ -47,19 +47,14 @@ const [Modal, ModalApi] = useVbenModal({
       ModalApi.unlock()
     }
   },
-  async onOpenChange(isOpen: boolean) {
-    if (!isOpen) {
-      formData.value = undefined
-      return
-    }
-
-    const data = ModalApi.getData<InfraJob.Job>()
-    if (!data?.id) return
-
-    ModalApi.lock()
+  onOpened: async () => {
     try {
-      formData.value = await InfraJobApi.getJob(data.id as number)
-      await formApi.setValues(formData.value)
+      ModalApi.lock()
+      formValues.value = ModalApi.getData<InfraJob.Job>()
+      if (formValues.value.id) {
+        formValues.value = await InfraJobApi.getJob(formValues.value.id!)
+      }
+      await FormApi.setValues(formValues.value)
     } finally {
       ModalApi.unlock()
     }

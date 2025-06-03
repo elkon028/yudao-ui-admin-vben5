@@ -13,9 +13,9 @@ const emit = defineEmits(['success'])
 
 const message = useMessage()
 
-const formData = ref<SystemMenu.Menu>()
+const formValues = ref<SystemMenu.Menu>()
 const getTitle = computed(() =>
-  formData.value?.id ? $t('ui.actionTitle.edit', ['菜单']) : $t('ui.actionTitle.create', ['菜单']),
+  formValues.value?.id ? $t('ui.actionTitle.edit', ['菜单']) : $t('ui.actionTitle.create', ['菜单']),
 )
 
 const [Form, FormApi] = useVbenForm({
@@ -33,6 +33,7 @@ const [Form, FormApi] = useVbenForm({
 })
 
 const [Modal, ModalApi] = useVbenModal({
+  draggable: true,
   async onConfirm() {
     const { valid } = await FormApi.validate()
     if (!valid) return
@@ -40,7 +41,7 @@ const [Modal, ModalApi] = useVbenModal({
     // 提交表单
     const data = (await FormApi.getValues()) as SystemMenu.Menu
     try {
-      await (formData.value?.id ? SystemMenuApi.updateMenu(data) : SystemMenuApi.createMenu(data))
+      await (formValues.value?.id ? SystemMenuApi.updateMenu(data) : SystemMenuApi.createMenu(data))
       // 关闭并提示
       await ModalApi.close()
       emit('success')
@@ -49,25 +50,17 @@ const [Modal, ModalApi] = useVbenModal({
       ModalApi.unlock()
     }
   },
-  async onOpenChange(isOpen: boolean) {
-    if (!isOpen) {
-      formData.value = undefined
-      return
-    }
-    // 加载数据
-    let data = ModalApi.getData<SystemMenu.Menu>()
-    if (!data) return
-    if (data.id) {
+  onOpened: async () => {
+    try {
       ModalApi.lock()
-      try {
-        data = await SystemMenuApi.getMenu(data.id)
-      } finally {
-        ModalApi.unlock()
+      formValues.value = ModalApi.getData<SystemMenu.Menu>()
+      if (formValues.value.id) {
+        formValues.value = await SystemMenuApi.getMenu(formValues.value.id)
       }
+      await FormApi.setValues(formValues.value)
+    } finally {
+      ModalApi.unlock()
     }
-    // 设置到 values
-    formData.value = data
-    await FormApi.setValues(formData.value)
   },
 })
 </script>

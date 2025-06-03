@@ -1,11 +1,7 @@
 <script lang="ts" setup>
 import type { SystemDept } from '#/api'
 
-import { computed, ref } from 'vue'
-
 import { useVbenModal } from '@vben/common-ui'
-
-import { ElMessage } from 'element-plus'
 
 import { useVbenForm } from '#/adapter/form'
 import { SystemDeptApi } from '#/api'
@@ -14,12 +10,14 @@ import { $t } from '#/locales'
 import { useMainFormSchema } from '../data'
 
 const emit = defineEmits(['success'])
-const formData = ref<SystemDept.Dept>()
+
+const message = useMessage()
+const formValues = ref<SystemDept.Dept>()
 const getTitle = computed(() => {
-  return formData.value?.id ? $t('ui.actionTitle.edit', ['部门']) : $t('ui.actionTitle.create', ['部门'])
+  return formValues.value?.id ? $t('ui.actionTitle.edit', ['部门']) : $t('ui.actionTitle.create', ['部门'])
 })
 
-const [Form, formApi] = useVbenForm({
+const [Form, FormApi] = useVbenForm({
   commonConfig: {
     componentProps: {
       clearable: true,
@@ -32,47 +30,34 @@ const [Form, formApi] = useVbenForm({
   showDefaultActions: false,
 })
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, ModalApi] = useVbenModal({
   draggable: true,
   async onConfirm() {
-    const { valid } = await formApi.validate()
-    if (!valid) {
-      return
-    }
-    modalApi.lock()
+    const { valid } = await FormApi.validate()
+    if (!valid) return
+    ModalApi.lock()
     // 提交表单
-    const data = (await formApi.getValues()) as SystemDept.Dept
+    const data = (await FormApi.getValues()) as SystemDept.Dept
     try {
-      await (formData.value?.id ? SystemDeptApi.updateDept(data) : SystemDeptApi.createDept(data))
-      // 关闭并提示
-      await modalApi.close()
+      await (formValues.value?.id ? SystemDeptApi.updateDept(data) : SystemDeptApi.createDept(data))
+      await ModalApi.close()
       emit('success')
-      ElMessage.success($t('ui.actionMessage.operationSuccess'))
+      message.success($t('ui.actionMessage.operationSuccess'))
     } finally {
-      modalApi.unlock()
+      ModalApi.unlock()
     }
   },
-  async onOpenChange(isOpen: boolean) {
-    if (!isOpen) {
-      formData.value = undefined
-      return
-    }
-    // 加载数据
-    let data = modalApi.getData<SystemDept.Dept>()
-    if (!data) {
-      return
-    }
-    if (data.id) {
-      modalApi.lock()
-      try {
-        data = await SystemDeptApi.getDept(data.id)
-      } finally {
-        modalApi.unlock()
+  onOpened: async () => {
+    try {
+      ModalApi.lock()
+      formValues.value = ModalApi.getData<SystemDept.Dept>()
+      if (formValues.value.id) {
+        formValues.value = await SystemDeptApi.getDept(formValues.value.id)
       }
+      await FormApi.setValues(formValues.value)
+    } finally {
+      ModalApi.unlock()
     }
-    // 设置到 values
-    formData.value = data
-    await formApi.setValues(formData.value)
   },
 })
 </script>

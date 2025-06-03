@@ -11,12 +11,12 @@ import { useMainFormSchema } from '../data'
 
 const emit = defineEmits(['success'])
 const message = useMessage()
-const formData = ref<SystemRole.Role>()
+const formValues = ref<SystemRole.Role>()
 const getTitle = computed(() => {
-  return formData.value?.id ? $t('ui.actionTitle.edit', ['角色']) : $t('ui.actionTitle.create', ['角色'])
+  return formValues.value?.id ? $t('ui.actionTitle.edit', ['角色']) : $t('ui.actionTitle.create', ['角色'])
 })
 
-const [Form, formApi] = useVbenForm({
+const [Form, FormApi] = useVbenForm({
   commonConfig: {
     componentProps: {
       clearable: true,
@@ -29,43 +29,36 @@ const [Form, formApi] = useVbenForm({
   showDefaultActions: false,
 })
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, ModalApi] = useVbenModal({
   draggable: true,
   async onConfirm() {
-    const { valid } = await formApi.validate()
+    const { valid } = await FormApi.validate()
     if (!valid) {
       return
     }
-    modalApi.lock()
+    ModalApi.lock()
     // 提交表单
-    const data = (await formApi.getValues()) as SystemRole.Role
+    const data = (await FormApi.getValues()) as SystemRole.Role
     try {
-      await (formData.value?.id ? SystemRoleApi.updateRole(data) : SystemRoleApi.createRole(data))
+      await (formValues.value?.id ? SystemRoleApi.updateRole(data) : SystemRoleApi.createRole(data))
       // 关闭并提示
-      await modalApi.close()
+      await ModalApi.close()
       emit('success')
       message.success($t('ui.actionMessage.operationSuccess'))
     } finally {
-      modalApi.unlock()
+      ModalApi.unlock()
     }
   },
-  async onOpenChange(isOpen: boolean) {
-    if (!isOpen) {
-      formData.value = undefined
-      return
-    }
-    // 加载数据
-    const data = modalApi.getData<SystemRole.Role>()
-    if (!data || !data.id) {
-      return
-    }
-    modalApi.lock()
+  onOpened: async () => {
     try {
-      formData.value = await SystemRoleApi.getRole(data.id as number)
-      // 设置到 values
-      await formApi.setValues(formData.value)
+      ModalApi.lock()
+      formValues.value = ModalApi.getData<SystemRole.Role>()
+      if (formValues.value.id) {
+        formValues.value = await SystemRoleApi.getRole(formValues.value.id)
+      }
+      await FormApi.setValues(formValues.value)
     } finally {
-      modalApi.unlock()
+      ModalApi.unlock()
     }
   },
 })

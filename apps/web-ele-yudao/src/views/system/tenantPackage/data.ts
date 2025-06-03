@@ -1,10 +1,12 @@
+import type { VbenFormSchema } from '#/adapter/form'
 import type { ActionClickEvent, VxeTableGridOptions } from '#/adapter/vxe-table'
 
-import { DICT_TYPE, getIntDictOptions } from '#/utils'
+import { z } from '#/adapter/form'
+import { CommonStatusEnum, DICT_TYPE, getDictOptions } from '#/utils'
 
 export const useMainSearchSchema = () => [
   { label: '套餐名称', field: 'name', type: 'Input' },
-  { label: '租户状态', field: 'status', type: 'Select', options: getIntDictOptions(DICT_TYPE.COMMON_STATUS) },
+  { label: '租户状态', field: 'status', type: 'Select', options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number') },
   { label: '创建时间', field: 'createTime', type: 'DatePicker', props: { type: 'daterange' } },
 ]
 
@@ -31,3 +33,49 @@ export const useMainGridColumns = (onActionClick: ActionClickEvent): VxeTableGri
     },
   },
 ]
+
+/** 新增/修改的表单 */
+export function useMainFormSchema(): VbenFormSchema[] {
+  return [
+    {
+      fieldName: 'id',
+      component: 'Input',
+      dependencies: {
+        triggerFields: [''],
+        show: () => false,
+      },
+    },
+    {
+      fieldName: 'name',
+      label: '套餐名称',
+      component: 'Input',
+      componentProps: {
+        maxlength: 20,
+      },
+      rules: 'required',
+    },
+    {
+      fieldName: 'menuIds',
+      label: '菜单权限',
+      component: 'Input',
+    },
+    {
+      fieldName: 'status',
+      label: '状态',
+      component: 'RadioGroup',
+      componentProps: {
+        options: getDictOptions(DICT_TYPE.COMMON_STATUS, 'number'),
+      },
+      rules: z.number().default(CommonStatusEnum.ENABLE),
+    },
+    {
+      fieldName: 'remark',
+      label: '备注',
+      component: 'Input',
+      componentProps: {
+        type: 'textarea',
+        maxlength: 60,
+      },
+    },
+  ]
+}

@@ -14,12 +14,8 @@ const [Modal, ModalApi] = useVbenModal({
   footer: false,
   draggable: true,
   fullscreen: true,
-  onOpenChange(isOpen: boolean) {
-    if (isOpen) {
-      jobRow.value = ModalApi.getData<InfraJob.Job>()
-    }
-  },
   onOpened: async () => {
+    jobRow.value = ModalApi.getData<InfraJob.Job>()
     await GridApi.reload({ id: jobRow.value?.id })
   },
 })

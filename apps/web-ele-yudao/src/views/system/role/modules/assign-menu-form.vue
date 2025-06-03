@@ -25,13 +25,13 @@ const [Form, FormApi] = useVbenForm({
   showDefaultActions: false,
 })
 
-const [Modal, modalApi] = useVbenModal({
+const [Modal, ModalApi] = useVbenModal({
   draggable: true,
   async onConfirm() {
     const { valid } = await FormApi.validate()
     if (!valid) return
 
-    modalApi.lock()
+    ModalApi.lock()
     // 提交表单
     const data = await FormApi.getValues()
     try {
@@ -40,26 +40,25 @@ const [Modal, modalApi] = useVbenModal({
         menuIds: menuIds.value,
       })
       // 关闭并提示
-      await modalApi.close()
+      await ModalApi.close()
       emit('success')
       message.success($t('ui.actionMessage.operationSuccess'))
     } finally {
-      modalApi.unlock()
+      ModalApi.unlock()
     }
   },
-  async onOpenChange(isOpen: boolean) {
-    if (!isOpen) return
-    const data = modalApi.getData<SystemRole.Role>()
+  onOpened: async () => {
+    const data = ModalApi.getData<SystemRole.Role>()
     if (!data?.id) return
-    modalApi.lock()
     try {
-      await FormApi.setValues(data)
+      ModalApi.lock()
       // 加载角色菜单
       menuIds.value = await SystemPermissionApi.getRoleMenuList(data.id)
       // 加载菜单列表
       menuData.value = await SystemMenuApi.getMenuList()
+      await FormApi.setValues(data)
     } finally {
-      modalApi.unlock()
+      ModalApi.unlock()
     }
   },
 })

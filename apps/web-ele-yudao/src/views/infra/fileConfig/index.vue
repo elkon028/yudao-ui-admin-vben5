@@ -1,9 +1,9 @@
 <script lang="ts" setup>
 import { useVbenModal } from '@vben/common-ui'
-import { openWindow } from '@vben/utils'
 
 import { InfraFileConfigApi } from '#/api/infra/file-config'
 import { $t } from '#/locales'
+import { openWindow } from '#/utils'
 
 import { useMainGridColumns, useMainSearchSchema } from './data'
 import Form from './modules/form.vue'
@@ -36,10 +36,9 @@ const onActionClick = async (command: string, row?: Recordable) => {
       GridApi.query()
     } else if (command === 'test') {
       GridApi.setLoading(true)
-      await InfraFileConfigApi.testFileConfig(row!.id)
-      const response = await message.confirm('测试成功', '测试结果')
+      const response = await InfraFileConfigApi.testFileConfig(row!.id)
+      await message.confirm('测试成功', '测试结果')
       openWindow(response)
-      GridApi.query()
     }
   } catch {
     //
