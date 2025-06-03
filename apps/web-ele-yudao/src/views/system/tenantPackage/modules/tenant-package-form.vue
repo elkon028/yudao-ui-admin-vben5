@@ -1,19 +1,18 @@
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus'
 
-import type { SystemTenantPackage } from '#/api'
+import type { SystemMenu, SystemTenantPackage } from '#/api'
 
 import { useVbenModal } from '@vben/common-ui'
 
-import { SystemTenantPackageApi } from '#/api'
+import { SystemMenuApi, SystemTenantPackageApi } from '#/api'
 import { $t } from '#/locales'
 import { DICT_TYPE, getIntDictOptions } from '#/utils'
-
-import MemuPermission from './menu-permission.vue'
 
 const emits = defineEmits(['success'])
 const message = useMessage()
 const modalData = ref<any>({})
+const menuData = ref<SystemMenu.Menu[]>([])
 const getTitle = computed(() => {
   return formData.value?.id ? $t('ui.actionTitle.edit', ['租户套餐']) : $t('ui.actionTitle.create', ['租户套餐'])
 })
@@ -28,6 +27,11 @@ const formRules = reactive({
 
 const [Modal, modalApi] = useVbenModal({
   draggable: true,
+  onOpenChange: async (isOpen) => {
+    if (isOpen) {
+      menuData.value = await SystemMenuApi.getSimpleMenusList()
+    }
+  },
   onOpened: async () => {
     formData.value = { status: 0 } as SystemTenantPackage.TenantPackage
     modalData.value = await modalApi.lock().getData()
@@ -61,7 +65,14 @@ const dictOptions = getIntDictOptions(DICT_TYPE.COMMON_STATUS)
         <el-input v-model="formData.name" placeholder="请输入套餐名" clearable maxlength="20" show-word-limit />
       </el-form-item>
       <el-form-item label="菜单权限" prop="menuIds" required>
-        <MemuPermission v-model="formData.menuIds" />
+        <div class="h-[260px] w-full">
+          <Tree
+            v-model="formData.menuIds"
+            show-checkbox
+            :leafed="false"
+            :data="menuData"
+            :props="{ value: 'id', label: 'name' }" />
+        </div>
       </el-form-item>
       <el-form-item label="状态" prop="status" required>
         <el-radio-group v-model="formData.status">

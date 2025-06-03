@@ -118,8 +118,12 @@
 }
 
 .el-card {
+  display: flex;
+  flex-direction: column;
+
   .el-card__body {
-    height: 100%;
+    min-height: 0;
+    flex: 1;
   }
 }
 
@@ -127,4 +131,19 @@
   display: inline-flex !important;
   align-items: center;
   justify-content: center;
+}
+
+.el-backtop {
+  transition: all 0.5s ease;
+  background-color: hsl(var(--primary) / 0.15) !important;
+  .el-backtop__icon {
+    transition: all 0.5s ease;
+  }
+  &:hover {
+    .el-backtop__icon {
+      font-size: 24px !important;
+      transform: translateY(-5px);
+    }
+    background-color: hsl(var(--primary) / 0.3) !important;
+  }
 }

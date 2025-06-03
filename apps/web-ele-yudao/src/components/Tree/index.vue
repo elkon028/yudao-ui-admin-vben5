@@ -3,87 +3,86 @@ import type { TreeData, TreeInfoType, TreeKey, TreeNodeData, TreeProps } from '.
 
 import { ElTreeV2 } from 'element-plus'
 
-import { arrayToTree } from '#/utils'
+import { arrayToTree, BFTraverse } from '#/utils'
 
 const props = withDefaults(defineProps<TreeProps>(), {
   data: () => [],
+  modelValue: () => [],
   props: () => ({ value: 'id', label: 'name', children: 'children', disabled: 'disabled' }),
+  leafed: true,
   transform: true,
   showCheckbox: false,
-  checkStrictly: false,
+  strictly: true,
 })
 
 const emit = defineEmits([
   'update:modelValue',
-  'update:checkedKeys',
-  'update:checkedNodes',
-  'update:halfCheckedKeys',
-  'update:halfCheckedNodes',
+  'update:keys',
+  'update:nodes',
+  'update:halfKeys',
+  'update:halfNodes',
+  'nodeClick',
 ])
 
-const modelValue = defineModel<TreeKey[]>('modelValue', { default: () => [] })
-const checkedKeys = defineModel<TreeKey[]>('checkedKeys', { default: () => [] })
-const checkedNodes = defineModel<TreeData>('checkedNodes', { default: () => [] })
-const halfCheckedKeys = defineModel<TreeKey[]>('halfCheckedKeys', { default: () => [] })
-const halfCheckedNodes = defineModel<TreeData>('halfCheckedNodes', { default: () => [] })
+const isReady = ref(false)
+
+const expandAll = ref<boolean>(true)
+
+const checkedKeys = ref<TreeKey[]>([])
+const halfCheckedKeys = ref<TreeKey[]>([])
+const currentNodeKey = ref<TreeKey>()
 
 const searchValue = ref('')
 const rootRef = ref<HTMLElement>()
 const treeRef = ref<InstanceType<typeof ElTreeV2>>()
+const treeData = ref<TreeData>([])
+const itemData = ref<TreeData>([])
 
 const { height } = useElementSize(rootRef)
 
 const checkedAll = ref(false)
-const expandAll = ref(true)
 const checkedIndeterminate = ref(false)
 
 function useCheckedKeys() {
   checkedKeys.value = itemData.value.reduce((result: TreeKey[], cur) => {
-    if (modelValue.value.includes(cur[props.props!.value])) {
-      if (cur.isLeaf && !props.checkStrictly) {
-        result.push(cur[props.props!.value])
-      } else if (props.checkStrictly) {
-        result.push(cur[props.props!.value])
+    if (Array.isArray(props.modelValue) && props.modelValue.includes(cur[props.props.value])) {
+      if (cur.isLeaf && props.strictly) {
+        result.push(cur[props.props.value])
+      } else if (!props.strictly) {
+        result.push(cur[props.props.value])
       }
     }
     return result
   }, [])
+  // 显式的设置 checkedKeys
+  treeRef.value?.setCheckedKeys(checkedKeys.value)
 }
 
 function useCheckedAll() {
   checkedAll.value = checkedKeys.value.length > 0 && checkedKeys.value.length === itemData.value.length
-  checkedIndeterminate.value = checkedKeys.value.length > 0 && checkedKeys.value.length !== itemData.value.length
+  checkedIndeterminate.value = (treeRef.value?.getHalfCheckedKeys() || []).length > 0
 }
-
-function useTreeData() {
-  const treeData = ref<TreeData>([])
-  const itemData = ref<TreeData>([])
-  watchEffect(() => {
-    console.log('watchEffect')
-    if (treeRef.value && props.transform) {
-      treeData.value = arrayToTree(props.data, (current) => {
-        itemData.value.push(current)
-      })
-      useCheckedKeys()
-      useCheckedAll()
-    }
-  })
-  return { treeData, itemData }
-}
-
-const { treeData, itemData } = useTreeData()
 
 function onCheckAll() {
-  if (checkedAll.value) {
-    treeRef.value?.setCheckedKeys(itemData.value.map((item) => item[props.props!.value]))
-  } else {
-    treeRef.value?.setCheckedKeys([])
-  }
+  halfCheckedKeys.value = []
+  checkedKeys.value = checkedAll.value
+    ? itemData.value.reduce((result: TreeKey[], cur) => {
+        if (cur.isLeaf && !props.strictly) {
+          result.push(cur[props.props.value])
+        } else if (props.strictly) {
+          result.push(cur[props.props.value])
+        }
+        return result
+      }, [])
+    : []
+
+  treeRef.value?.setCheckedKeys(checkedKeys.value)
+  useSubmit()
 }
 
 function onExpandAll() {
   if (expandAll.value) {
-    treeRef.value?.setExpandedKeys(itemData.value.map((item) => item[props.props!.value]))
+    treeRef.value?.setExpandedKeys(itemData.value.map((item) => item[props.props.value]))
   } else {
     treeRef.value?.setExpandedKeys([])
   }
@@ -91,54 +90,129 @@ function onExpandAll() {
 
 function onCheck(_data: TreeNodeData, info: TreeInfoType) {
   checkedKeys.value = info.checkedKeys
-  checkedNodes.value = info.checkedNodes
   halfCheckedKeys.value = info.halfCheckedKeys
-  halfCheckedNodes.value = info.halfCheckedNodes
-
   useCheckedAll()
-
-  if (props.checkStrictly) {
-    emit('update:modelValue', [...checkedKeys.value, ...halfCheckedKeys.value])
-  } else {
-    emit('update:modelValue', checkedKeys.value)
-  }
-
-  emit('update:checkedKeys', info.checkedKeys)
-  emit('update:checkedNodes', info.checkedNodes)
-  emit('update:halfCheckedKeys', info.halfCheckedKeys)
-  emit('update:halfCheckedNodes', info.halfCheckedNodes)
+  useSubmit()
 }
+
+function currentChange(data: TreeNodeData) {
+  if (!props.showCheckbox) {
+    emit('update:modelValue', data[props.props.value])
+    emit('nodeClick', data)
+  }
+}
+
+function useSubmit() {
+  if (props.showCheckbox) {
+    if (props.leafed) {
+      emit('update:modelValue', checkedKeys.value)
+    } else {
+      emit('update:modelValue', [...checkedKeys.value, ...halfCheckedKeys.value])
+    }
+  }
+}
+
+const filterMethod = (query: string, _data: TreeNodeData, node: TreeNodeData) =>
+  node.label.toLowerCase().includes(query.toLowerCase())
+
+watch(
+  () => searchValue.value,
+  () => {
+    treeRef.value!.filter?.(searchValue.value)
+  },
+)
+
+watch(
+  () => [
+    treeRef.value,
+    expandAll.value,
+    props.modelValue,
+    props.data,
+    props.transform,
+    props.strictly,
+    props.showCheckbox,
+  ],
+  () => {
+    if (treeRef.value) {
+      // 如果数据未转换，则转换为树结构，避免重复转换
+      if (props.data && props.data.length > 0 && itemData.value.length === 0) {
+        if (props.transform) {
+          treeData.value = arrayToTree(props.data, (current) => {
+            itemData.value.push(current)
+          })
+        } else {
+          treeData.value = props.data
+          BFTraverse(treeData.value, (current) => {
+            itemData.value.push(current)
+          })
+          // 传入的树形结构数据可能没有 isLeaf 属性，需要补充
+          itemData.value.forEach((node) => {
+            node.isLeaf = !(node.children && node.children.length > 0)
+          })
+        }
+
+        // 数据量大时，可提高性能
+        treeRef.value.setData(treeData.value)
+        isReady.value = true
+      }
+
+      if (props.showCheckbox) {
+        useCheckedKeys()
+      } else {
+        // 适用于单选
+        currentNodeKey.value = props.modelValue as TreeKey
+        checkedKeys.value = []
+        halfCheckedKeys.value = []
+      }
+
+      if (expandAll.value) {
+        treeRef.value?.setExpandedKeys(itemData.value.map((item) => item[props.props.value]))
+      } else {
+        treeRef.value?.setExpandedKeys([])
+      }
+    }
+  },
+)
 </script>
 <template>
   <el-card
-    class="flex size-full flex-col"
-    header-class="!py-2 !px-4 flex items-center justify-between"
-    body-class="min-h-0 flex-auto">
+    class="size-full"
+    header-class="!py-2 !px-4 flex items-center gap-4"
+    footer-class="!py-2 !px-4 flex items-center gap-4">
     <template #header>
-      <div>
-        <el-checkbox v-model="checkedAll" :indeterminate="checkedIndeterminate" @change="onCheckAll">
-          全选 / 不选
+      <div v-if="props.showCheckbox" class="flex items-center gap-4">
+        <el-checkbox class="!m-0" v-model="checkedAll" :indeterminate="checkedIndeterminate" @change="onCheckAll">
+          全选
         </el-checkbox>
-        <el-checkbox v-model="expandAll" @change="onExpandAll">展开 / 折叠</el-checkbox>
+        <el-checkbox v-model="expandAll" @change="onExpandAll">展开</el-checkbox>
       </div>
+      <div class="flex-auto"><slot name="header"></slot></div>
       <div>
         <el-input v-model="searchValue" clearable placeholder="搜索" />
       </div>
     </template>
-    <div ref="rootRef" class="size-full">
-      <el-scrollbar>
-        <ElTreeV2
-          ref="treeRef"
-          :height="height"
-          :data="treeData"
-          :check-on-click-leaf="false"
-          :highlight-current="true"
-          :show-checkbox="props.showCheckbox"
-          :check-strictly="props.checkStrictly"
-          :default-checked-keys="checkedKeys"
-          :props="props.props"
-          @check="onCheck" />
-      </el-scrollbar>
+    <template v-if="$slots.footer" #footer>
+      <slot name="footer"></slot>
+    </template>
+    <div ref="rootRef" class="relative size-full">
+      <ElTreeV2
+        ref="treeRef"
+        id="x-tree-v2"
+        :height="height"
+        :check-on-click-leaf="false"
+        :highlight-current="!props.showCheckbox"
+        :show-checkbox="props.showCheckbox"
+        :current-node-key="currentNodeKey"
+        :check-strictly="!props.strictly"
+        :props="props.props"
+        :filter-method="filterMethod"
+        @current-change="currentChange"
+        @check="onCheck">
+        <template #default="slotProps">
+          <slot name="default" v-bind="slotProps"></slot>
+        </template>
+      </ElTreeV2>
+      <el-backtop v-if="isReady" :right="20" :bottom="5" class="!absolute" target="#x-tree-v2 .el-tree-virtual-list" />
     </div>
   </el-card>
 </template>

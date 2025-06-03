@@ -5,12 +5,18 @@ import { SystemRoleApi } from '#/api'
 
 import { useMainGridColumns, useMainSearchSchema } from './data'
 import AssignDataPermissionForm from './modules/assign-data-permission-form.vue'
+import AssignMenuPermissionForm from './modules/assign-menu-form.vue'
 import Form from './modules/form.vue'
 
 const message = useMessage()
 
 const [AssignDataPermissionFormModel, AssignDataPermissionFormApi] = useVbenModal({
   connectedComponent: AssignDataPermissionForm,
+  destroyOnClose: true,
+})
+
+const [AssignMenuPermissionFormModel, AssignMenuPermissionFormApi] = useVbenModal({
+  connectedComponent: AssignMenuPermissionForm,
   destroyOnClose: true,
 })
 
@@ -33,6 +39,8 @@ const onActionClick = async (command: string, row?: Recordable) => {
       GridApi.query()
     } else if (command === 'assign-data-permission') {
       AssignDataPermissionFormApi.setData(row).open()
+    } else if (command === 'assign-menu-permission') {
+      AssignMenuPermissionFormApi.setData(row).open()
     }
   } catch {
     // 避免 message.confirm 取消警告
@@ -61,6 +69,7 @@ const [GridTable, GridApi, SearchForm, formValues] = useGridTable({
 
     <FormModal @success="GridApi.query()" />
     <AssignDataPermissionFormModel @success="GridApi.query()" />
+    <AssignMenuPermissionFormModel @success="GridApi.query()" />
 
     <GridTable>
       <template #toolbar-tools>
