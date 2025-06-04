@@ -7,8 +7,8 @@ export function formatDate(time: dayjs.ConfigType, format = 'YYYY-MM-DD') {
       throw new Error('Invalid date');
     }
     return date.format(format);
-  } catch (error) {
-    console.error(`Error formatting date: ${error}`);
+  } catch {
+    // console.error(`Error formatting date: ${error}`);
     return time;
   }
 }

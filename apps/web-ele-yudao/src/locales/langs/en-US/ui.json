@@ -11,28 +11,28 @@
     "mobile": "Please input a valid {0}"
   },
   "actionTitle": {
-    "copy": "Copy {0}",
-    "cancel": "Cancel {0}",
-    "edit": "Modify {0}",
-    "create": "Create {0}",
-    "delete": "Delete {0}",
-    "detail": "Detail {0}",
-    "view": "View {0}",
+    "copy": "Copy{0}",
+    "cancel": "Cancel{0}",
+    "edit": "Modify{0}",
+    "create": "Create{0}",
+    "delete": "Delete{0}",
+    "detail": "Detail{0}",
+    "view": "View{0}",
     "import": "Import",
     "export": "Export"
   },
   "actionMessage": {
-    "deleteConfirm": "Are you sure to delete {0}?",
-    "deleting": "Deleting {0} ...",
-    "deleteSuccess": "{0} deleted successfully",
-    "updateSuccess": "{0} updated successfully",
+    "deleteConfirm": "Are you sure to delete《{0}》?",
+    "deleting": "Deleting《{0}》...",
+    "deleteSuccess": "《{0}》deleted successfully",
+    "updateSuccess": "《{0}》updated successfully",
     "operationSuccess": "Operation succeeded",
     "operationFailed": "Operation failed",
     "importSuccess": "Import succeeded",
     "importFail": "Import failed",
     "downloadTemplateFail": "Download template failed",
-    "updating": "Updating {0}...",
-    "downloading": "Downloading {0}..."
+    "updating": "Updating《{0}》...",
+    "downloading": "Downloading《{0}》..."
   },
   "placeholder": {
     "input": "Please enter",
@@ -140,6 +140,6 @@
     "preview": "Preview"
   },
   "title": {
-    "list": "{0} List"
+    "list": "{0}List"
   }
 }

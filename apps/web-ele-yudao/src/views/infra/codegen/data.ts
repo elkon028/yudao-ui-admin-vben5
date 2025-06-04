@@ -45,7 +45,7 @@ export function useImportTableFormSchemas() {
       field: 'dataSourceConfigId',
       type: 'ApiSelect',
       placeholder: '请选择数据源',
-      props: {
+      attrs: {
         api: async () => {
           const data = await InfraDataSourceConfigApi.getDataSourceConfigList()
           return data.map((item) => ({

@@ -12,9 +12,9 @@ import { useMainFormSchema } from '../data'
 const emits = defineEmits(['success'])
 const message = useMessage()
 const menuData = ref<SystemMenu.Menu[]>([])
-const formValues = ref<Partial<SystemTenantPackage.TenantPackage>>({})
+const formData = ref<Partial<SystemTenantPackage.TenantPackage>>({})
 const getTitle = computed(() => {
-  return formValues.value?.id ? $t('ui.actionTitle.edit', ['套餐']) : $t('ui.actionTitle.create', ['套餐'])
+  return formData.value?.id ? $t('ui.actionTitle.edit', ['套餐']) : $t('ui.actionTitle.create', ['套餐'])
 })
 
 const [Form, FormApi] = useVbenForm({
@@ -52,11 +52,11 @@ const [Modal, ModalApi] = useVbenModal({
     try {
       ModalApi.lock()
       menuData.value = await SystemMenuApi.getSimpleMenusList()
-      formValues.value = ModalApi.getData<SystemTenantPackage.TenantPackage>()
-      if (formValues.value.id) {
-        formValues.value = await SystemTenantPackageApi.getTenantPackage(formValues.value.id)
+      formData.value = ModalApi.getData<SystemTenantPackage.TenantPackage>()
+      if (formData.value.id) {
+        formData.value = await SystemTenantPackageApi.getTenantPackage(formData.value.id)
       }
-      await FormApi.setValues(formValues.value)
+      await FormApi.setValues(formData.value)
     } finally {
       ModalApi.unlock()
     }
@@ -69,7 +69,7 @@ const [Modal, ModalApi] = useVbenModal({
       <template #menuIds>
         <div class="h-[260px] w-full">
           <Tree
-            v-model="formValues.menuIds!"
+            v-model="formData.menuIds!"
             show-checkbox
             :leafed="false"
             :data="menuData"

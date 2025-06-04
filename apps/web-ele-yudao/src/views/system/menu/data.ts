@@ -285,12 +285,8 @@ export function useMainGridColumns(onActionClick: ActionClickEvent): VxeTableGri
       },
     },
     {
-      field: 'operation',
       title: '操作',
-      minWidth: 200,
-      fixed: 'right',
-      align: 'center',
-      showOverflow: false,
+      width: 200,
       cellRender: {
         name: 'CellAction',
         attrs: { click: onActionClick },

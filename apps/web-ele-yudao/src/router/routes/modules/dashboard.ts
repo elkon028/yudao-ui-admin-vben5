@@ -43,6 +43,16 @@ const routes: RouteRecordRaw[] = [
       hideInMenu: true,
     },
   },
+  {
+    path: '/system/notify-message',
+    component: () => import('#/views/system/notify/self/index.vue'),
+    name: 'NotifyMessage',
+    meta: {
+      title: '我的站内信',
+      icon: 'ep:notification',
+      hideInMenu: true,
+    },
+  },
 ]
 
 export default routes

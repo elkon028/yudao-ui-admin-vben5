@@ -83,6 +83,7 @@ setupVbenVxeTable({
             src,
             previewSrcList: [src],
             previewTeleported: true,
+            class: 'size-[40px]',
             error: () => void 0,
             ...attrs,
             ...props,

@@ -30,7 +30,7 @@ const props = withDefaults(
     helpText?: string
     listType?: UploadListType
     // 最大数量的文件，Infinity不限制
-    maxNumber?: number
+    limit?: number
     // 文件最大多少MB
     maxSize?: number
     // 是否支持多选
@@ -48,7 +48,7 @@ const props = withDefaults(
     listType: 'picture-card',
     helpText: '',
     maxSize: 2,
-    maxNumber: 1,
+    limit: 1,
     accept: () => defaultImageAccepts,
     multiple: false,
     api: undefined,
@@ -58,13 +58,13 @@ const props = withDefaults(
 )
 
 const emit = defineEmits(['change', 'update:value', 'delete'])
-const { accept, helpText, maxNumber, maxSize } = toRefs(props)
+const { accept, helpText, limit, maxSize } = toRefs(props)
 const isInnerOperate = ref<boolean>(false)
 const { httpRequest, useUploadType } = useUpload(props.directory)
 const { getStringAccept } = useUploadType({
   acceptRef: accept,
   helpTextRef: helpText,
-  maxNumberRef: maxNumber,
+  limitRef: limit,
   maxSizeRef: maxSize,
 })
 
@@ -214,7 +214,7 @@ function getValue() {
       return item?.url || item?.response?.url || item?.response
     })
   // add by 芋艿：【特殊】单个文件的情况，获取首个元素，保证返回的是 String 类型
-  if (props.maxNumber === 1) {
+  if (props.limit === 1) {
     return list.length > 0 ? list[0] : ''
   }
   return list
@@ -231,11 +231,11 @@ function getValue() {
       :http-request="customRequest"
       :disabled="disabled"
       :list-type="listType"
-      :limit="maxNumber"
+      :limit="limit"
       :multiple="multiple"
       :on-preview="handlePreview"
       :on-remove="handleRemove">
-      <div v-if="fileList && fileList.length < maxNumber" class="flex flex-col items-center justify-center">
+      <div v-if="fileList && fileList.length < limit" class="flex flex-col items-center justify-center">
         <Icon icon="carbon:cloud-upload" />
         <div class="mt-2">{{ $t('ui.upload.imgUpload') }}</div>
       </div>

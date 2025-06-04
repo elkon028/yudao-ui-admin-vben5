@@ -10,12 +10,13 @@ import type { Recordable } from '@vben/types'
 
 import { defineAsyncComponent, defineComponent, getCurrentInstance, h, ref } from 'vue'
 
-import { ApiComponent, globalShareState, IconPicker } from '@vben/common-ui'
+import { ApiComponent, globalShareState, IconPicker, setDefaultModalProps } from '@vben/common-ui'
 import { $t } from '@vben/locales'
 
 import { ElNotification } from 'element-plus'
 
 import InputPassword from '#/components/InputPassword/input-password.vue'
+import Tinymce from '#/components/Tinymce/index.vue'
 import { FileUpload, ImageUpload } from '#/components/Upload'
 
 const ElButton = defineAsyncComponent(() =>
@@ -59,6 +60,12 @@ const ElInput = defineAsyncComponent(() =>
     import('element-plus/es/components/input/index'),
     import('element-plus/es/components/input/style/css'),
   ]).then(([res]) => res.ElInput),
+)
+const ElInputTag = defineAsyncComponent(() =>
+  Promise.all([
+    import('element-plus/es/components/input-tag/index'),
+    import('element-plus/es/components/input-tag/style/css'),
+  ]).then(([res]) => res.ElInputTag),
 )
 const ElInputNumber = defineAsyncComponent(() =>
   Promise.all([
@@ -169,11 +176,13 @@ export type ComponentType =
   | 'Input'
   | 'InputNumber'
   | 'InputPassword'
+  | 'InputTag'
   | 'RadioGroup'
   | 'Select'
   | 'Space'
   | 'Switch'
   | 'TimePicker'
+  | 'Tinymce'
   | 'TreeSelect'
   | 'Upload'
   | BaseFormComponentType
@@ -238,6 +247,9 @@ async function initComponentAdapter() {
       inputComponent: ElInput,
     }),
     Input: withDefaultPlaceholder(ElInput, 'input'),
+    InputTag: withDefaultPlaceholder(ElInputTag, 'input', {
+      delimiter: ',',
+    }),
     InputNumber: withDefaultPlaceholder(ElInputNumber, 'input'),
     RadioGroup: (props, { attrs, slots }) => {
       let defaultSlot
@@ -304,6 +316,7 @@ async function initComponentAdapter() {
     FileUpload,
     ImageUpload,
     InputPassword,
+    Tinymce,
   }
 
   // 将组件注册到全局共享状态中
@@ -324,4 +337,4 @@ async function initComponentAdapter() {
   })
 }
 
-export { initComponentAdapter }
+export { initComponentAdapter, setDefaultModalProps }

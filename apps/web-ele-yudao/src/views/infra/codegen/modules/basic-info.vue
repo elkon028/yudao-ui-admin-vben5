@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { InfraCodegen } from '#/api/infra/codegen'
+import type { InfraCodegen } from '#/api'
 
 import { useVbenForm } from '#/adapter/form'
 

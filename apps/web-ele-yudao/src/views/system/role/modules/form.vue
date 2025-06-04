@@ -11,9 +11,9 @@ import { useMainFormSchema } from '../data'
 
 const emit = defineEmits(['success'])
 const message = useMessage()
-const formValues = ref<SystemRole.Role>()
+const formData = ref<SystemRole.Role>()
 const getTitle = computed(() => {
-  return formValues.value?.id ? $t('ui.actionTitle.edit', ['角色']) : $t('ui.actionTitle.create', ['角色'])
+  return formData.value?.id ? $t('ui.actionTitle.edit', ['角色']) : $t('ui.actionTitle.create', ['角色'])
 })
 
 const [Form, FormApi] = useVbenForm({
@@ -40,7 +40,7 @@ const [Modal, ModalApi] = useVbenModal({
     // 提交表单
     const data = (await FormApi.getValues()) as SystemRole.Role
     try {
-      await (formValues.value?.id ? SystemRoleApi.updateRole(data) : SystemRoleApi.createRole(data))
+      await (formData.value?.id ? SystemRoleApi.updateRole(data) : SystemRoleApi.createRole(data))
       // 关闭并提示
       await ModalApi.close()
       emit('success')
@@ -52,11 +52,11 @@ const [Modal, ModalApi] = useVbenModal({
   onOpened: async () => {
     try {
       ModalApi.lock()
-      formValues.value = ModalApi.getData<SystemRole.Role>()
-      if (formValues.value.id) {
-        formValues.value = await SystemRoleApi.getRole(formValues.value.id)
+      formData.value = ModalApi.getData<SystemRole.Role>()
+      if (formData.value.id) {
+        formData.value = await SystemRoleApi.getRole(formData.value.id)
       }
-      await FormApi.setValues(formValues.value)
+      await FormApi.setValues(formData.value)
     } finally {
       ModalApi.unlock()
     }

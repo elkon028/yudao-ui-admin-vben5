@@ -5,7 +5,7 @@ import { useVbenModal } from '@vben/common-ui'
 
 import { DICT_TYPE, formatDateTime } from '#/utils'
 
-const formValues = ref<InfraApiAccessLog.ApiAccessLog>()
+const formData = ref<InfraApiAccessLog.ApiAccessLog>()
 
 const [Modal, ModalApi] = useVbenModal({
   footer: false,
@@ -13,7 +13,7 @@ const [Modal, ModalApi] = useVbenModal({
   onOpened: () => {
     try {
       ModalApi.lock()
-      formValues.value = ModalApi.getData<InfraApiAccessLog.ApiAccessLog>()
+      formData.value = ModalApi.getData<InfraApiAccessLog.ApiAccessLog>()
     } finally {
       ModalApi.unlock()
     }
@@ -25,52 +25,52 @@ const [Modal, ModalApi] = useVbenModal({
   <Modal title="API访问日志详情" class="w-1/2">
     <ElDescriptions border :column="1" size="small" label-width="110px">
       <ElDescriptionsItem label="日志编号">
-        {{ formValues?.id }}
+        {{ formData?.id }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="链路追踪">
-        {{ formValues?.traceId }}
+        {{ formData?.traceId }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="应用名">
-        {{ formValues?.applicationName }}
+        {{ formData?.applicationName }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="用户信息">
-        {{ formValues?.userId }}
-        <DictTag :type="DICT_TYPE.USER_TYPE" :value="formValues?.userType" />
+        {{ formData?.userId }}
+        <DictTag :type="DICT_TYPE.USER_TYPE" :value="formData?.userType" />
       </ElDescriptionsItem>
       <ElDescriptionsItem label="用户IP">
-        {{ formValues?.userIp }}
+        {{ formData?.userIp }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="用户UA">
-        {{ formValues?.userAgent }}
+        {{ formData?.userAgent }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="请求信息">
-        {{ formValues?.requestMethod }} {{ formValues?.requestUrl }}
+        {{ formData?.requestMethod }} {{ formData?.requestUrl }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="请求参数">
-        {{ formValues?.requestParams }}
+        {{ formData?.requestParams }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="请求结果">
-        {{ formValues?.responseBody }}
+        {{ formData?.responseBody }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="请求时间">
-        {{ formatDateTime(formValues?.beginTime || '') }} ~
-        {{ formatDateTime(formValues?.endTime || '') }}
+        {{ formatDateTime(formData?.beginTime || '') }} ~
+        {{ formatDateTime(formData?.endTime || '') }}
       </ElDescriptionsItem>
-      <ElDescriptionsItem label="请求耗时"> {{ formValues?.duration }} ms </ElDescriptionsItem>
+      <ElDescriptionsItem label="请求耗时"> {{ formData?.duration }} ms </ElDescriptionsItem>
       <ElDescriptionsItem label="操作结果">
-        <div v-if="formValues?.resultCode === 0">正常</div>
-        <div v-else-if="formValues && formValues?.resultCode > 0">
-          失败 | {{ formValues?.resultCode }} | {{ formValues?.resultMsg }}
+        <div v-if="formData?.resultCode === 0">正常</div>
+        <div v-else-if="formData && formData?.resultCode > 0">
+          失败 | {{ formData?.resultCode }} | {{ formData?.resultMsg }}
         </div>
       </ElDescriptionsItem>
       <ElDescriptionsItem label="操作模块">
-        {{ formValues?.operateModule }}
+        {{ formData?.operateModule }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="操作名">
-        {{ formValues?.operateName }}
+        {{ formData?.operateName }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="操作类型">
-        <DictTag :type="DICT_TYPE.INFRA_OPERATE_TYPE" :value="formValues?.operateType" />
+        <DictTag :type="DICT_TYPE.INFRA_OPERATE_TYPE" :value="formData?.operateType" />
       </ElDescriptionsItem>
     </ElDescriptions>
   </Modal>

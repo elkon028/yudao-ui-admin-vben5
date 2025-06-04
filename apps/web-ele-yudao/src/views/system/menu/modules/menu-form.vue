@@ -13,9 +13,9 @@ const emit = defineEmits(['success'])
 
 const message = useMessage()
 
-const formValues = ref<SystemMenu.Menu>()
+const formData = ref<SystemMenu.Menu>()
 const getTitle = computed(() =>
-  formValues.value?.id ? $t('ui.actionTitle.edit', ['菜单']) : $t('ui.actionTitle.create', ['菜单']),
+  formData.value?.id ? $t('ui.actionTitle.edit', ['菜单']) : $t('ui.actionTitle.create', ['菜单']),
 )
 
 const [Form, FormApi] = useVbenForm({
@@ -41,7 +41,7 @@ const [Modal, ModalApi] = useVbenModal({
     // 提交表单
     const data = (await FormApi.getValues()) as SystemMenu.Menu
     try {
-      await (formValues.value?.id ? SystemMenuApi.updateMenu(data) : SystemMenuApi.createMenu(data))
+      await (formData.value?.id ? SystemMenuApi.updateMenu(data) : SystemMenuApi.createMenu(data))
       // 关闭并提示
       await ModalApi.close()
       emit('success')
@@ -53,11 +53,11 @@ const [Modal, ModalApi] = useVbenModal({
   onOpened: async () => {
     try {
       ModalApi.lock()
-      formValues.value = ModalApi.getData<SystemMenu.Menu>()
-      if (formValues.value.id) {
-        formValues.value = await SystemMenuApi.getMenu(formValues.value.id)
+      formData.value = ModalApi.getData<SystemMenu.Menu>()
+      if (formData.value.id) {
+        formData.value = await SystemMenuApi.getMenu(formData.value.id)
       }
-      await FormApi.setValues(formValues.value)
+      await FormApi.setValues(formData.value)
     } finally {
       ModalApi.unlock()
     }

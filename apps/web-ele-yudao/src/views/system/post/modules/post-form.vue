@@ -12,9 +12,9 @@ import { $t } from '#/locales'
 import { useMainFormSchema } from '../data'
 
 const emit = defineEmits(['success'])
-const formValues = ref<SystemPost.Post>()
+const formData = ref<SystemPost.Post>()
 const getTitle = computed(() => {
-  return formValues.value?.id ? $t('ui.actionTitle.edit', ['岗位']) : $t('ui.actionTitle.create', ['岗位'])
+  return formData.value?.id ? $t('ui.actionTitle.edit', ['岗位']) : $t('ui.actionTitle.create', ['岗位'])
 })
 
 const [Form, FormApi] = useVbenForm({
@@ -41,7 +41,7 @@ const [Modal, ModalApi] = useVbenModal({
     // 提交表单
     const data = (await FormApi.getValues()) as SystemPost.Post
     try {
-      await (formValues.value?.id ? SystemPostApi.updatePost(data) : SystemPostApi.createPost(data))
+      await (formData.value?.id ? SystemPostApi.updatePost(data) : SystemPostApi.createPost(data))
       // 关闭并提示
       await ModalApi.close()
       emit('success')
@@ -53,11 +53,11 @@ const [Modal, ModalApi] = useVbenModal({
   onOpened: async () => {
     try {
       ModalApi.lock()
-      formValues.value = ModalApi.getData<SystemPost.Post>()
-      if (formValues.value.id) {
-        formValues.value = await SystemPostApi.getPost(formValues.value.id)
+      formData.value = ModalApi.getData<SystemPost.Post>()
+      if (formData.value.id) {
+        formData.value = await SystemPostApi.getPost(formData.value.id)
       }
-      await FormApi.setValues(formValues.value)
+      await FormApi.setValues(formData.value)
     } finally {
       ModalApi.unlock()
     }

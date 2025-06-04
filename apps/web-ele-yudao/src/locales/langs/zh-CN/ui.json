@@ -22,17 +22,17 @@
     "export": "导出"
   },
   "actionMessage": {
-    "deleteConfirm": "确定删除 {0} 吗？",
-    "deleting": "正在删除 {0} ...",
-    "deleteSuccess": "{0} 删除成功",
-    "updateSuccess": "{0} 更新成功",
+    "deleteConfirm": "确定删除《{0}》吗？",
+    "deleting": "正在删除《{0}》...",
+    "deleteSuccess": "《{0}》删除成功",
+    "updateSuccess": "《{0}》更新成功",
     "operationSuccess": "操作成功",
     "operationFailed": "操作失败",
     "importSuccess": "导入成功",
     "importFail": "导入失败",
     "downloadTemplateFail": "下载模板失败",
-    "updating": "正在更新 {0}...",
-    "downloading": "正在下载 {0}..."
+    "updating": "正在更新《{0}》...",
+    "downloading": "正在下载《{0}》..."
   },
   "placeholder": {
     "input": "请输入",
@@ -44,7 +44,7 @@
     "sliderDefaultText": "请按住滑块拖动",
     "sliderRotateDefaultTip": "点击图片可刷新",
     "sliderRotateFailTip": "验证失败",
-    "sliderRotateSuccessTip": "验证成功，耗时{0}秒",
+    "sliderRotateSuccessTip": "验证成功，耗时 {0} 秒",
     "alt": "支持img标签src属性值",
     "refreshAriaLabel": "刷新验证码",
     "confirmAriaLabel": "确认选择",
@@ -140,6 +140,6 @@
     "preview": "预览"
   },
   "title": {
-    "list": "{0}列表"
+    "list": "《{0}》列表"
   }
 }

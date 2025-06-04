@@ -60,12 +60,12 @@ const getUploadUrl = (): string => {
 function useUploadType({
   acceptRef,
   helpTextRef,
-  maxNumberRef,
+  limitRef,
   maxSizeRef,
 }: {
   acceptRef: Ref<string[]>
   helpTextRef: Ref<string>
-  maxNumberRef: Ref<number>
+  limitRef: Ref<number>
   maxSizeRef: Ref<number>
 }) {
   // 文件类型限制
@@ -102,9 +102,9 @@ function useUploadType({
       helpTexts.push($t('ui.upload.maxSize', [maxSize]))
     }
 
-    const maxNumber = unref(maxNumberRef)
-    if (maxNumber && maxNumber !== Infinity) {
-      helpTexts.push($t('ui.upload.maxNumber', [maxNumber]))
+    const limit = unref(limitRef)
+    if (limit && limit !== Infinity) {
+      helpTexts.push($t('ui.upload.maxNumber', [limit]))
     }
     return helpTexts.join('，')
   })

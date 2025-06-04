@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { SystemUser } from '#/api/system/user'
+import type { SystemUser } from '#/api'
 
 import { useVbenModal } from '@vben/common-ui'
 
@@ -16,7 +16,7 @@ interface FormType extends SystemUser.User {
 const emits = defineEmits(['success'])
 
 const message = useMessage()
-const formValues = ref<Partial<FormType>>({})
+const formData = ref<Partial<FormType>>({})
 
 const [Form, FormApi] = useVbenForm({
   commonConfig: {
@@ -55,9 +55,9 @@ const [Modal, ModalApi] = useVbenModal({
   onOpened: async () => {
     try {
       ModalApi.lock()
-      formValues.value = ModalApi.getData<SystemUser.User>()
-      formValues.value.roleIds = await SystemPermissionApi.getUserRoleList(formValues.value.id!)
-      await FormApi.setValues(formValues.value)
+      formData.value = ModalApi.getData<SystemUser.User>()
+      formData.value.roleIds = await SystemPermissionApi.getUserRoleList(formData.value.id!)
+      await FormApi.setValues(formData.value)
     } finally {
       ModalApi.unlock()
     }

@@ -6,12 +6,7 @@ import { z } from '#/adapter/form'
 import { SystemDeptApi, SystemUserApi } from '#/api'
 import { arrayToTree, CommonStatusEnum, DICT_TYPE, getDictOptions } from '#/utils'
 
-export const formColumns = [
-  { label: '部门名称', field: 'name', type: 'Input' },
-  { label: '创建时间', field: 'createTime', type: 'DatePicker', props: { type: 'daterange' } },
-]
-
-export const gridColumns = (onActionClick: ActionClickEvent): VxeTableGridOptions['columns'] => [
+export const useMainGridColumns = (onActionClick: ActionClickEvent): VxeTableGridOptions['columns'] => [
   { title: '部门编号', field: 'id', align: 'center', width: 100 },
   { title: '部门名称', field: 'name', treeNode: true },
   { title: '负责人', field: 'leaderUser' },

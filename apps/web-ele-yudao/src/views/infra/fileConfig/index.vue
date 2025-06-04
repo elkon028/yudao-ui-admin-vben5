@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { useVbenModal } from '@vben/common-ui'
 
-import { InfraFileConfigApi } from '#/api/infra/file-config'
+import { InfraFileConfigApi } from '#/api'
 import { $t } from '#/locales'
 import { openWindow } from '#/utils'
 

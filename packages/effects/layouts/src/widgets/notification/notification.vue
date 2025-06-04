@@ -35,6 +35,7 @@ const emit = defineEmits<{
   clear: [];
   makeAll: [];
   read: [NotificationItem];
+  toggle: [boolean];
   viewAll: [];
 }>();
 
@@ -60,6 +61,11 @@ function handleClear() {
 function handleClick(item: NotificationItem) {
   emit('read', item);
 }
+
+function handleToggle() {
+  toggle();
+  emit('toggle', open.value);
+}
 </script>
 <template>
   <VbenPopover
@@ -67,7 +73,7 @@ function handleClick(item: NotificationItem) {
     content-class="relative right-2 w-[360px] p-0"
   >
     <template #trigger>
-      <div class="flex-center mr-2 h-full" @click.stop="toggle()">
+      <div class="flex-center mr-2 h-full" @click.stop="handleToggle()">
         <VbenIconButton class="bell-button text-foreground relative">
           <span
             v-if="dot"

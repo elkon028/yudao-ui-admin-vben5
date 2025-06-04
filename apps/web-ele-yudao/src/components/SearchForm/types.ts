@@ -1,12 +1,14 @@
 import type { InsetType } from '#/utils'
 
 export interface FormColumn {
+  api?: () => Promise<any>
   type: string
   /** label 文字 */
   label: string
   /** 字段名 */
   field: string
   props?: Recordable
+  attrs?: Recordable
   options?: { value: any; label: string }[]
   placeholder?: string
   [key: string]: any

@@ -92,6 +92,9 @@ onMounted(() => {
             <SearchFormColumn v-model="formValues[column.field]" :column="column" />
           </el-form-item>
         </template>
+        <template v-for="i in Math.max(totalCols, 1) - baseLine.length - 1" :key="i">
+          <div :i="i"></div>
+        </template>
         <div class="search-form--actions flex items-center justify-end gap-4" :style="lineStyle.gutter">
           <slot name="before-button"></slot>
           <el-button type="default" v-if="reset" @click="onReset()"> 重置 </el-button>

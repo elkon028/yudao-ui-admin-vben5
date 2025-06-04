@@ -33,9 +33,9 @@ const [Modal, ModalApi] = useVbenModal({
     if (!valid) return
     ModalApi.lock()
     // 提交表单
-    const formValues = await FormApi.getValues()
+    const formData = await FormApi.getValues()
     try {
-      await SystemUserApi.resetUserPassword(formValues.id, formValues.newPassword)
+      await SystemUserApi.resetUserPassword(formData.id, formData.newPassword)
       // 关闭并提示
       await ModalApi.close()
       emits('success')

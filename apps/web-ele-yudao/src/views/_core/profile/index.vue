@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { SystemUserProfile } from '#/api/system/user/profile'
+import type { SystemUserProfile } from '#/api'
 
 import { SystemUserProfileApi } from '#/api'
 import { useAuthStore } from '#/store'

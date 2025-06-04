@@ -12,9 +12,9 @@ import { useMainFormSchema } from '../data'
 const emit = defineEmits(['success'])
 
 const message = useMessage()
-const formValues = ref<SystemDept.Dept>()
+const formData = ref<SystemDept.Dept>()
 const getTitle = computed(() => {
-  return formValues.value?.id ? $t('ui.actionTitle.edit', ['部门']) : $t('ui.actionTitle.create', ['部门'])
+  return formData.value?.id ? $t('ui.actionTitle.edit', ['部门']) : $t('ui.actionTitle.create', ['部门'])
 })
 
 const [Form, FormApi] = useVbenForm({
@@ -39,7 +39,7 @@ const [Modal, ModalApi] = useVbenModal({
     // 提交表单
     const data = (await FormApi.getValues()) as SystemDept.Dept
     try {
-      await (formValues.value?.id ? SystemDeptApi.updateDept(data) : SystemDeptApi.createDept(data))
+      await (formData.value?.id ? SystemDeptApi.updateDept(data) : SystemDeptApi.createDept(data))
       await ModalApi.close()
       emit('success')
       message.success($t('ui.actionMessage.operationSuccess'))
@@ -50,11 +50,11 @@ const [Modal, ModalApi] = useVbenModal({
   onOpened: async () => {
     try {
       ModalApi.lock()
-      formValues.value = ModalApi.getData<SystemDept.Dept>()
-      if (formValues.value.id) {
-        formValues.value = await SystemDeptApi.getDept(formValues.value.id)
+      formData.value = ModalApi.getData<SystemDept.Dept>()
+      if (formData.value.id) {
+        formData.value = await SystemDeptApi.getDept(formData.value.id)
       }
-      await FormApi.setValues(formValues.value)
+      await FormApi.setValues(formData.value)
     } finally {
       ModalApi.unlock()
     }

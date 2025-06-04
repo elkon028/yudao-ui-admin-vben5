@@ -1,13 +1,11 @@
 <script lang="ts" setup>
-import type { NotificationItem } from '@vben/layouts'
-
-import { computed, ref, watch } from 'vue'
+import { computed, watch } from 'vue'
 
 import { AuthenticationLoginExpiredModal } from '@vben/common-ui'
 import { VBEN_DOC_URL, VBEN_GITHUB_URL } from '@vben/constants'
 import { useWatermark } from '@vben/hooks'
 import { BookOpenText, CarbonUserProfile, CircleHelp, MdiGithub } from '@vben/icons'
-import { BasicLayout, LockScreen, Notification, UserDropdown } from '@vben/layouts'
+import { BasicLayout, LockScreen, UserDropdown } from '@vben/layouts'
 import { preferences } from '@vben/preferences'
 import { useAccessStore, useUserStore } from '@vben/stores'
 import { openWindow } from '@vben/utils'
@@ -17,14 +15,13 @@ import { router } from '#/router'
 import { useAuthStore } from '#/store'
 import LoginForm from '#/views/_core/authentication/login.vue'
 
-import TenantDropdown from './components/TenantDropdown.vue'
+import WidgetNotice from './components/WidgetNotice.vue'
+import WidgetTenant from './components/WidgetTenant.vue'
 
 const userStore = useUserStore()
 const authStore = useAuthStore()
 const accessStore = useAccessStore()
 const { destroyWatermark, updateWatermark } = useWatermark()
-const notifications = ref<NotificationItem[]>([])
-const showDot = computed(() => notifications.value.some((item) => !item.isRead))
 
 const menus = computed(() => [
   {
@@ -71,20 +68,12 @@ async function handleLogout() {
   await authStore.logout(false)
 }
 
-function handleNoticeClear() {
-  notifications.value = []
-}
-
-function handleMakeAll() {
-  notifications.value.forEach((item) => (item.isRead = true))
-}
-
 watch(
   () => preferences.app.watermark,
   async (enable) => {
     if (enable) {
       await updateWatermark({
-        content: `${userStore.userInfo?.username} - ${userStore.userInfo?.realName}`,
+        content: `${userStore.userInfo?.username} - ${userStore.userInfo?.nickname}`,
       })
     } else {
       destroyWatermark()
@@ -108,11 +97,7 @@ watch(
         @logout="handleLogout" />
     </template>
     <template #notification>
-      <Notification
-        :dot="showDot"
-        :notifications="notifications"
-        @clear="handleNoticeClear"
-        @make-all="handleMakeAll" />
+      <WidgetNotice />
     </template>
     <template #extra>
       <AuthenticationLoginExpiredModal v-model:open="accessStore.loginExpired" :avatar>
@@ -123,7 +108,7 @@ watch(
       <LockScreen :avatar @to-login="handleLogout" />
     </template>
     <template #header-right-1>
-      <TenantDropdown class="w-30 mr-2" />
+      <WidgetTenant class="w-30 mr-2" />
     </template>
   </BasicLayout>
 </template>

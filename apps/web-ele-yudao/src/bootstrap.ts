@@ -13,7 +13,7 @@ import { ElLoading } from 'element-plus'
 import { $t, setupI18n } from '#/locales'
 import { setupFormCreate } from '#/plugins/form-create'
 
-import { initComponentAdapter } from './adapter/component'
+import { initComponentAdapter, setDefaultModalProps } from './adapter/component'
 import App from './app.vue'
 import { router } from './router'
 
@@ -21,9 +21,11 @@ async function bootstrap(namespace: string) {
   // 初始化组件适配器
   await initComponentAdapter()
   // // 设置弹窗的默认配置
-  // setDefaultModalProps({
-  //   fullscreenButton: false,
-  // });
+  setDefaultModalProps({
+    draggable: true,
+    destroyOnClose: true,
+    fullscreenButton: true,
+  })
   // // 设置抽屉的默认配置
   // setDefaultDrawerProps({
   //   zIndex: 2000,

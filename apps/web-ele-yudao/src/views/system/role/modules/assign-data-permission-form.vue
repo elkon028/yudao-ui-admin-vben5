@@ -15,7 +15,7 @@ const message = useMessage()
 const deptData = ref<SystemDept.Dept[]>([]) // 部门数据列表
 const strictly = ref(true) // 是否父子联动
 
-const formValues = ref<Partial<SystemRole.Role>>({ dataScopeDeptIds: [] }) // 表单值
+const formData = ref<Partial<SystemRole.Role>>({ dataScopeDeptIds: [] }) // 表单值
 
 const [Form, FormApi] = useVbenForm({
   commonConfig: {
@@ -32,17 +32,17 @@ const [Form, FormApi] = useVbenForm({
 const [Modal, ModalApi] = useVbenModal({
   draggable: true,
   async onConfirm() {
-    FormApi.setFieldValue('dataScopeDeptIds', formValues.value.dataScopeDeptIds)
+    FormApi.setFieldValue('dataScopeDeptIds', formData.value.dataScopeDeptIds)
     const { valid } = await FormApi.validate()
     if (!valid) return
     ModalApi.lock()
-    formValues.value = await FormApi.getValues()
+    formData.value = await FormApi.getValues()
     try {
       await SystemPermissionApi.assignRoleDataScope({
-        roleId: formValues.value.id!,
-        dataScope: formValues.value.dataScope!,
+        roleId: formData.value.id!,
+        dataScope: formData.value.dataScope!,
         dataScopeDeptIds:
-          formValues.value.dataScope! === SystemDataScopeEnum.DEPT_CUSTOM ? formValues.value.dataScopeDeptIds! : [],
+          formData.value.dataScope! === SystemDataScopeEnum.DEPT_CUSTOM ? formData.value.dataScopeDeptIds! : [],
       })
       await ModalApi.close()
       emit('success')
@@ -56,11 +56,11 @@ const [Modal, ModalApi] = useVbenModal({
       ModalApi.lock()
       // 加载部门列表
       deptData.value = await SystemDeptApi.getDeptList()
-      formValues.value = ModalApi.getData<SystemRole.Role>()
-      if (formValues.value.id) {
-        formValues.value = await SystemRoleApi.getRole(formValues.value.id)
+      formData.value = ModalApi.getData<SystemRole.Role>()
+      if (formData.value.id) {
+        formData.value = await SystemRoleApi.getRole(formData.value.id)
       }
-      await FormApi.setValues(formValues.value)
+      await FormApi.setValues(formData.value)
     } finally {
       ModalApi.unlock()
     }
@@ -74,7 +74,7 @@ const [Modal, ModalApi] = useVbenModal({
       <template #dataScopeDeptIds>
         <div class="h-[260px] w-full">
           <Tree
-            v-model="formValues.dataScopeDeptIds!"
+            v-model="formData.dataScopeDeptIds!"
             show-checkbox
             :leafed="false"
             :data="deptData"

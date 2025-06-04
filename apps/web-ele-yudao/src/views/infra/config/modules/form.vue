@@ -11,9 +11,9 @@ import { useMainFormSchema } from '../data'
 
 const emit = defineEmits(['success'])
 const message = useMessage()
-const formValues = ref<InfraConfig.Config>()
+const formData = ref<InfraConfig.Config>()
 const getTitle = computed(() => {
-  return formValues.value?.id ? $t('ui.actionTitle.edit', ['参数']) : $t('ui.actionTitle.create', ['参数'])
+  return formData.value?.id ? $t('ui.actionTitle.edit', ['参数']) : $t('ui.actionTitle.create', ['参数'])
 })
 
 const [Form, FormApi] = useVbenForm({
@@ -38,7 +38,7 @@ const [Modal, ModalApi] = useVbenModal({
     // 提交表单
     const data = (await FormApi.getValues()) as InfraConfig.Config
     try {
-      await (formValues.value?.id ? InfraConfigApi.updateConfig(data) : InfraConfigApi.createConfig(data))
+      await (formData.value?.id ? InfraConfigApi.updateConfig(data) : InfraConfigApi.createConfig(data))
       // 关闭并提示
       await ModalApi.close()
       emit('success')
@@ -50,11 +50,11 @@ const [Modal, ModalApi] = useVbenModal({
   onOpened: async () => {
     try {
       ModalApi.lock()
-      formValues.value = ModalApi.getData<InfraConfig.Config>()
-      if (formValues.value.id) {
-        formValues.value = await InfraConfigApi.getConfig(formValues.value.id)
+      formData.value = ModalApi.getData<InfraConfig.Config>()
+      if (formData.value.id) {
+        formData.value = await InfraConfigApi.getConfig(formData.value.id)
       }
-      await FormApi.setValues(formValues.value)
+      await FormApi.setValues(formData.value)
     } finally {
       ModalApi.unlock()
     }

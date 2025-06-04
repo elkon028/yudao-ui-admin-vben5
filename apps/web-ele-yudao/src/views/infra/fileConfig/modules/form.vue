@@ -11,9 +11,9 @@ import { useMainFormSchema } from '../data'
 
 const emit = defineEmits(['success'])
 const message = useMessage()
-const formValues = ref<InfraFileConfig.FileConfig>()
+const formData = ref<InfraFileConfig.FileConfig>()
 const getTitle = computed(() => {
-  return formValues.value?.id ? $t('ui.actionTitle.edit', ['文件配置']) : $t('ui.actionTitle.create', ['文件配置'])
+  return formData.value?.id ? $t('ui.actionTitle.edit', ['文件配置']) : $t('ui.actionTitle.create', ['文件配置'])
 })
 
 const [Form, FormApi] = useVbenForm({
@@ -38,9 +38,7 @@ const [Modal, ModalApi] = useVbenModal({
     // 提交表单
     const data = (await FormApi.getValues()) as InfraFileConfig.FileConfig
     try {
-      await (formValues.value?.id
-        ? InfraFileConfigApi.updateFileConfig(data)
-        : InfraFileConfigApi.createFileConfig(data))
+      await (formData.value?.id ? InfraFileConfigApi.updateFileConfig(data) : InfraFileConfigApi.createFileConfig(data))
       // 关闭并提示
       await ModalApi.close()
       emit('success')
@@ -52,11 +50,11 @@ const [Modal, ModalApi] = useVbenModal({
   onOpened: async () => {
     try {
       ModalApi.lock()
-      formValues.value = ModalApi.getData<InfraFileConfig.FileConfig>()
-      if (formValues.value.id) {
-        formValues.value = await InfraFileConfigApi.getFileConfig(formValues.value.id)
+      formData.value = ModalApi.getData<InfraFileConfig.FileConfig>()
+      if (formData.value.id) {
+        formData.value = await InfraFileConfigApi.getFileConfig(formData.value.id)
       }
-      await FormApi.setValues(formValues.value)
+      await FormApi.setValues(formData.value)
     } finally {
       ModalApi.unlock()
     }

@@ -5,7 +5,7 @@ import { useVbenModal } from '@vben/common-ui'
 
 import { DICT_TYPE, formatDateTime } from '#/utils'
 
-const formValues = ref<InfraApiErrorLog.ApiErrorLog>()
+const formData = ref<InfraApiErrorLog.ApiErrorLog>()
 
 const [Modal, ModalApi] = useVbenModal({
   footer: false,
@@ -13,7 +13,7 @@ const [Modal, ModalApi] = useVbenModal({
   onOpened: () => {
     try {
       ModalApi.lock()
-      formValues.value = ModalApi.getData<InfraApiErrorLog.ApiErrorLog>()
+      formData.value = ModalApi.getData<InfraApiErrorLog.ApiErrorLog>()
     } finally {
       ModalApi.unlock()
     }
@@ -25,47 +25,47 @@ const [Modal, ModalApi] = useVbenModal({
   <Modal title="API错误日志详情" class="w-1/2">
     <ElDescriptions border :column="1" size="small" label-width="110px">
       <ElDescriptionsItem label="日志编号">
-        {{ formValues?.id }}
+        {{ formData?.id }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="链路追踪">
-        {{ formValues?.traceId }}
+        {{ formData?.traceId }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="应用名">
-        {{ formValues?.applicationName }}
+        {{ formData?.applicationName }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="用户编号">
-        {{ formValues?.userId }}
-        <DictTag :type="DICT_TYPE.USER_TYPE" :value="formValues?.userType" />
+        {{ formData?.userId }}
+        <DictTag :type="DICT_TYPE.USER_TYPE" :value="formData?.userType" />
       </ElDescriptionsItem>
       <ElDescriptionsItem label="用户IP">
-        {{ formValues?.userIp }}
+        {{ formData?.userIp }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="用户UA">
-        {{ formValues?.userAgent }}
+        {{ formData?.userAgent }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="请求信息">
-        {{ formValues?.requestMethod }} {{ formValues?.requestUrl }}
+        {{ formData?.requestMethod }} {{ formData?.requestUrl }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="请求参数">
-        {{ formValues?.requestParams }}
+        {{ formData?.requestParams }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="异常时间">
-        {{ formatDateTime(formValues?.exceptionTime || '') }}
+        {{ formatDateTime(formData?.exceptionTime || '') }}
       </ElDescriptionsItem>
       <ElDescriptionsItem label="异常名">
-        {{ formValues?.exceptionName }}
+        {{ formData?.exceptionName }}
       </ElDescriptionsItem>
-      <ElDescriptionsItem v-if="formValues?.exceptionStackTrace" label="异常堆栈">
-        <ElInput type="textarea" :model-value="formValues?.exceptionStackTrace" :autosize="{ maxRows: 20 }" readonly />
+      <ElDescriptionsItem v-if="formData?.exceptionStackTrace" label="异常堆栈">
+        <ElInput type="textarea" :model-value="formData?.exceptionStackTrace" :autosize="{ maxRows: 20 }" readonly />
       </ElDescriptionsItem>
       <ElDescriptionsItem label="处理状态">
-        <DictTag :type="DICT_TYPE.INFRA_API_ERROR_LOG_PROCESS_STATUS" :value="formValues?.processStatus" />
+        <DictTag :type="DICT_TYPE.INFRA_API_ERROR_LOG_PROCESS_STATUS" :value="formData?.processStatus" />
       </ElDescriptionsItem>
-      <ElDescriptionsItem v-if="formValues?.processUserId" label="处理人">
-        {{ formValues?.processUserId }}
+      <ElDescriptionsItem v-if="formData?.processUserId" label="处理人">
+        {{ formData?.processUserId }}
       </ElDescriptionsItem>
-      <ElDescriptionsItem v-if="formValues?.processTime" label="处理时间">
-        {{ formatDateTime(formValues?.processTime || '') }}
+      <ElDescriptionsItem v-if="formData?.processTime" label="处理时间">
+        {{ formatDateTime(formData?.processTime || '') }}
       </ElDescriptionsItem>
     </ElDescriptions>
   </Modal>

@@ -4,7 +4,7 @@ import { useVbenModal } from '@vben/common-ui'
 import { SystemDeptApi, SystemUserApi } from '#/api'
 import { $t } from '#/locales'
 
-import { gridColumns } from './data'
+import { useMainGridColumns } from './data'
 import DeptForm from './modules/dept-form.vue'
 
 const message = useMessage()
@@ -43,7 +43,7 @@ const onActionClick = async (command: string, row?: Recordable) => {
 const [GridTable, GridApi] = useGridTable({
   title: '部门列表',
   gridConfig: {
-    columns: gridColumns(onActionClick),
+    columns: useMainGridColumns(onActionClick),
     treeConfig: {
       parentField: 'parentId',
       rowField: 'id',

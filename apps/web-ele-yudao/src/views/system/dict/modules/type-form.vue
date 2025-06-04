@@ -11,9 +11,9 @@ import { useTypeFormSchema } from '../data'
 
 const emits = defineEmits(['success'])
 const message = useMessage()
-const formValues = ref<SystemDictType.DictType>()
+const formData = ref<SystemDictType.DictType>()
 const getTitle = computed(() => {
-  return formValues.value?.id ? $t('ui.actionTitle.edit', ['字典类型']) : $t('ui.actionTitle.create', ['字典类型'])
+  return formData.value?.id ? $t('ui.actionTitle.edit', ['字典类型']) : $t('ui.actionTitle.create', ['字典类型'])
 })
 
 const [Form, FormApi] = useVbenForm({
@@ -37,7 +37,7 @@ const [Modal, ModalApi] = useVbenModal({
     // 提交表单
     const data = (await FormApi.getValues()) as SystemDictType.DictType
     try {
-      await (formValues.value?.id ? SystemDictTypeApi.updateDictType(data) : SystemDictTypeApi.createDictType(data))
+      await (formData.value?.id ? SystemDictTypeApi.updateDictType(data) : SystemDictTypeApi.createDictType(data))
       // 关闭并提示
       await ModalApi.close()
       emits('success')
@@ -49,11 +49,11 @@ const [Modal, ModalApi] = useVbenModal({
   onOpened: async () => {
     try {
       ModalApi.lock()
-      formValues.value = ModalApi.getData<SystemDictType.DictType>()
-      if (formValues.value.id) {
-        formValues.value = await SystemDictTypeApi.getDictType(formValues.value.id)
+      formData.value = ModalApi.getData<SystemDictType.DictType>()
+      if (formData.value.id) {
+        formData.value = await SystemDictTypeApi.getDictType(formData.value.id)
       }
-      await FormApi.setValues(formValues.value!)
+      await FormApi.setValues(formData.value!)
     } finally {
       ModalApi.unlock()
     }

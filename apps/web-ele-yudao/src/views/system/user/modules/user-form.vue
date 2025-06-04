@@ -11,9 +11,9 @@ import { useMainFormSchema } from '../data'
 
 const emits = defineEmits(['success'])
 const message = useMessage()
-const formValues = ref<SystemUser.User>()
+const formData = ref<SystemUser.User>()
 const getTitle = computed(() => {
-  return formValues.value?.id ? $t('ui.actionTitle.edit', ['用户']) : $t('ui.actionTitle.create', ['用户'])
+  return formData.value?.id ? $t('ui.actionTitle.edit', ['用户']) : $t('ui.actionTitle.create', ['用户'])
 })
 
 const [Form, FormApi] = useVbenForm({
@@ -38,7 +38,7 @@ const [Modal, ModalApi] = useVbenModal({
     // 提交表单
     const data = (await FormApi.getValues()) as SystemUser.User
     try {
-      await (formValues.value?.id ? SystemUserApi.updateUser(data) : SystemUserApi.createUser(data))
+      await (formData.value?.id ? SystemUserApi.updateUser(data) : SystemUserApi.createUser(data))
       // 关闭并提示
       await ModalApi.close()
       emits('success')
@@ -50,11 +50,11 @@ const [Modal, ModalApi] = useVbenModal({
   onOpened: async () => {
     try {
       ModalApi.lock()
-      formValues.value = ModalApi.getData<SystemUser.User>()
-      if (formValues.value.id) {
-        formValues.value = await SystemUserApi.getUser(formValues.value.id)
+      formData.value = ModalApi.getData<SystemUser.User>()
+      if (formData.value.id) {
+        formData.value = await SystemUserApi.getUser(formData.value.id)
       }
-      await FormApi.setValues(formValues.value)
+      await FormApi.setValues(formData.value)
     } finally {
       ModalApi.unlock()
     }
