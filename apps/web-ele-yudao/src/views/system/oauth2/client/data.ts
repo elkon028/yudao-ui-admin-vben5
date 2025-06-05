@@ -51,7 +51,9 @@ export function useMainFormSchema(): VbenFormSchema[] {
       label: '应用图标',
       component: 'ImageUpload',
       componentProps: {
+        size: 70,
         limit: 1,
+        listType: 'picture-card',
       },
       rules: 'required',
     },
@@ -229,6 +231,7 @@ export function useMainGridColumns<T = SystemOAuth2Client.OAuth2Client>(
       title: '应用图标',
       align: 'center',
       minWidth: 80,
+      className: 'cell-column-center',
       cellRender: {
         name: 'CellImage',
       },

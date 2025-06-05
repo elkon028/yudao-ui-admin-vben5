@@ -79,7 +79,7 @@ const [GridTable, GridApi, SearchForm, formValues] = useGridTable({
     <FormModal @success="GridApi.query()" />
     <GridTable table-title="文件列表">
       <template #toolbar-tools>
-        <ElButton type="primary" @click="onActionClick('upload')">
+        <ElButton round type="primary" @click="onActionClick('upload')">
           <Icon icon="el:upload" />
           <span>上传图片</span>
         </ElButton>

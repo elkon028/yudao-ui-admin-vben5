@@ -30,6 +30,15 @@ const routes: RouteRecordRaw[] = [
           title: $t('menu.features.tree'),
         },
       },
+      {
+        name: 'FeaturesUpload',
+        path: 'upload',
+        component: () => import('#/views/_features/upload/index.vue'),
+        meta: {
+          icon: 'carbon:upload',
+          title: $t('menu.features.upload'),
+        },
+      },
     ],
   },
 ]

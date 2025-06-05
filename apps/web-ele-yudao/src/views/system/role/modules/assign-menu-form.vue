@@ -69,7 +69,7 @@ const [Modal, ModalApi] = useVbenModal({
     <Form class="mx-4">
       <template #menuIds>
         <div class="h-[260px] w-full">
-          <Tree
+          <TreeV2
             v-model="menuIds"
             show-checkbox
             :leafed="false"

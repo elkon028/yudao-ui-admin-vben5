@@ -54,7 +54,7 @@ const [GridTable, GridApi, SearchForm, formValues] = useGridTable({
     <FormModal @success="GridApi.query()" />
     <GridTable>
       <template #toolbar-tools>
-        <ElButton type="primary" @click="onActionClick('create')" v-access:code="['system:sms-channel:create']">
+        <ElButton round type="primary" @click="onActionClick('create')" v-access:code="['system:sms-channel:create']">
           <Icon icon="ep:plus" />
           <span>{{ $t('ui.actionTitle.create', ['短信渠道']) }}</span>
         </ElButton>

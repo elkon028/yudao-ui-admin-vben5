@@ -73,7 +73,7 @@ const [Modal, ModalApi] = useVbenModal({
     <Form class="mr-4">
       <template #dataScopeDeptIds>
         <div class="h-[260px] w-full">
-          <Tree
+          <TreeV2
             v-model="formData.dataScopeDeptIds!"
             show-checkbox
             :leafed="false"
@@ -83,7 +83,7 @@ const [Modal, ModalApi] = useVbenModal({
             <template #header>
               <el-checkbox v-model="strictly">父子联动</el-checkbox>
             </template>
-          </Tree>
+          </TreeV2>
         </div>
       </template>
     </Form>

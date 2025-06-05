@@ -14,6 +14,8 @@ import { isFunction, isObject, isString } from '@vben/utils'
 
 import { ElMessage, ElUpload } from 'element-plus'
 
+import { addUnit } from '#/utils'
+
 import { checkImgType, defaultImageAccepts } from './helper'
 import { UploadResultStatus } from './typing'
 
@@ -29,35 +31,35 @@ const props = withDefaults(
     disabled?: boolean
     helpText?: string
     listType?: UploadListType
+    // UI 大小
+    size?: number | string
     // 最大数量的文件，Infinity不限制
     limit?: number
     // 文件最大多少MB
     maxSize?: number
-    // 是否支持多选
-    multiple?: boolean
-    // support xxx.xxx.xx
-    resultField?: string
     // 是否显示下面的描述
     showDescription?: boolean
-    value?: string | string[]
+    // 是否显示 show-file-list
+    showFileList?: boolean
+    modelValue?: string | string[]
   }>(),
   {
     value: () => [],
-    directory: undefined,
-    disabled: false,
+    accept: () => defaultImageAccepts,
     listType: 'picture-card',
     helpText: '',
-    maxSize: 2,
+    size: 60,
+    maxSize: 15,
     limit: 1,
-    accept: () => defaultImageAccepts,
-    multiple: false,
     api: undefined,
-    resultField: '',
-    showDescription: true,
+    disabled: false,
+    showFileList: false,
+    showDescription: false,
+    directory: undefined,
   },
 )
 
-const emit = defineEmits(['change', 'update:value', 'delete'])
+const emit = defineEmits(['change', 'update:modelValue', 'delete'])
 const { accept, helpText, limit, maxSize } = toRefs(props)
 const isInnerOperate = ref<boolean>(false)
 const { httpRequest, useUploadType } = useUpload(props.directory)
@@ -73,8 +75,13 @@ const isLtMsg = ref<boolean>(true) // 文件大小错误提示
 const isActMsg = ref<boolean>(true) // 文件类型错误提示
 const isFirstRender = ref<boolean>(true) // 是否第一次渲染
 
+const imagePreview = reactive({
+  show: false,
+  index: 0,
+})
+
 watch(
-  () => props.value,
+  () => props.modelValue,
   async (v) => {
     if (isInnerOperate.value) {
       isInnerOperate.value = false
@@ -120,24 +127,9 @@ watch(
   },
 )
 
-function getBase64<T extends ArrayBuffer | null | string>(file: File) {
-  return new Promise<T>((resolve, reject) => {
-    const reader = new FileReader()
-    reader.readAsDataURL(file)
-    reader.addEventListener('load', () => {
-      resolve(reader.result as T)
-    })
-    reader.addEventListener('error', (error) => reject(error))
-  })
-}
-
 const handlePreview = async (file: UploadFile) => {
-  if (!file.url) {
-    const preview = await getBase64<string>(file.raw!)
-    window.open(preview || '')
-    return
-  }
-  window.open(file.url)
+  imagePreview.show = true
+  imagePreview.index = fileList.value.findIndex((item) => item.uid === file.uid)
 }
 
 const handleRemove = async (file: UploadFile) => {
@@ -146,7 +138,7 @@ const handleRemove = async (file: UploadFile) => {
     index !== -1 && fileList.value.splice(index, 1)
     const value = getValue()
     isInnerOperate.value = true
-    emit('update:value', value)
+    emit('update:modelValue', value)
     emit('change', value)
     emit('delete', file)
   }
@@ -189,18 +181,37 @@ async function customRequest(options: UploadRequestOptions) {
         lengthComputable: true,
       } as unknown as UploadProgressEvent)
     }
-    const res = await api?.(options.file, progressEvent)
-    options.onSuccess!(res)
-    ElMessage.success($t('ui.upload.uploadSuccess'))
 
-    // 更新文件
-    const value = getValue()
-    isInnerOperate.value = true
-    emit('update:value', value)
-    emit('change', value)
+    const res = await api?.(options.file, progressEvent)
+
+    // 触发上传成功
+    options.onSuccess!(res)
   } catch (error: any) {
     console.error(error)
     options.onError!(error)
+  }
+}
+
+function handleSuccess(response: string, uploadFile: UploadFile) {
+  if (response) {
+    fileList.value.some((item) => {
+      if (item.uid === uploadFile.uid) {
+        item.response = response // 赋值上传接口的返回值
+        // 更新文件
+        const value = getValue()
+        isInnerOperate.value = true
+        emit('update:modelValue', value)
+        emit('change', value)
+        return true
+      }
+      return false
+    })
+  }
+}
+
+function handleExceed(_files: File[], uploadFiles: UploadUserFile[]) {
+  if (limit.value > 1 && uploadFiles.length >= limit.value) {
+    ElMessage.error($t('ui.upload.limit', [limit.value]))
   }
 }
 
@@ -208,10 +219,7 @@ function getValue() {
   const list = (fileList.value || [])
     .filter((item) => item?.status === UploadResultStatus.SUCCESS)
     .map((item: any) => {
-      if (item?.response && props?.resultField) {
-        return item?.response
-      }
-      return item?.url || item?.response?.url || item?.response
+      return item?.response || item?.url
     })
   // add by 芋艿：【特殊】单个文件的情况，获取首个元素，保证返回的是 String 类型
   if (props.limit === 1) {
@@ -219,29 +227,60 @@ function getValue() {
   }
   return list
 }
+
+const baseStyle = computed(() => {
+  // see: src/styles/element.scss
+  return {
+    '--x-upload-picture-card-size': addUnit(props.size),
+  }
+})
+
+const showFileLists = computed(() => {
+  return props.showFileList || props.listType === 'picture-card'
+})
+
+const showTrigger = computed(() => {
+  return !(props.listType === 'picture-card' && limit.value === 1 && fileList.value?.length >= 1)
+})
 </script>
 
 <template>
-  <div>
+  <div class="x-image-upload" :class="{ 'hide-trigger': !showTrigger }">
     <ElUpload
       v-bind="$attrs"
       v-model:file-list="fileList"
+      :style="baseStyle"
       :accept="getStringAccept"
       :before-upload="beforeUpload"
       :http-request="customRequest"
       :disabled="disabled"
       :list-type="listType"
       :limit="limit"
-      :multiple="multiple"
+      :multiple="limit > 1"
+      :show-file-list="showFileLists"
+      :on-exceed="handleExceed"
+      :on-success="handleSuccess"
       :on-preview="handlePreview"
       :on-remove="handleRemove">
-      <div v-if="fileList && fileList.length < limit" class="flex flex-col items-center justify-center">
-        <Icon icon="carbon:cloud-upload" />
-        <div class="mt-2">{{ $t('ui.upload.imgUpload') }}</div>
-      </div>
+      <template v-if="$slots.default">
+        <slot></slot>
+      </template>
+      <template v-else-if="showTrigger">
+        <div class="flex size-full flex-col items-center justify-center gap-1">
+          <Icon icon="carbon:cloud-upload" width="24" />
+          <el-text tag="div" class="w-full !px-1 text-center" truncated>{{ $t('ui.upload.imgUpload') }}</el-text>
+        </div>
+      </template>
     </ElUpload>
-    <div v-if="showDescription" class="mt-2 text-xs text-gray-500">
-      {{ getStringAccept }}
+    <div v-if="showDescription" class="mt-2 text-xs text-gray-400">
+      <div>允许类型：{{ getStringAccept.split(',') }}</div>
+      <div>文件大小：{{ maxSize }}MB / 1个 最多上传：{{ limit }}个</div>
     </div>
+    <el-image-viewer
+      v-if="imagePreview.show"
+      show-progress
+      :url-list="fileList.map((item) => item.url!)"
+      :initial-index="imagePreview.index"
+      @close="imagePreview.show = false" />
   </div>
 </template>

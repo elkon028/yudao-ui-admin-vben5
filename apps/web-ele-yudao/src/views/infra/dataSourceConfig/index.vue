@@ -58,7 +58,11 @@ const [GridTable, GridApi] = useGridTable({
 
     <GridTable table-title="数据源列表">
       <template #toolbar-tools>
-        <ElButton type="primary" @click="onActionClick('create')" v-access:code="['infra:data-source-config:create']">
+        <ElButton
+          round
+          type="primary"
+          @click="onActionClick('create')"
+          v-access:code="['infra:data-source-config:create']">
           <Icon icon="ep:plus" />
           {{ $t('ui.actionTitle.create', ['数据源']) }}
         </ElButton>

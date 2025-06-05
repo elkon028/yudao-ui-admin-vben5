@@ -91,11 +91,11 @@ const [GridTable, GridApi, SearchForm, formValues] = useGridTable({
 
     <GridTable table-title="任务列表">
       <template #toolbar-tools>
-        <ElButton type="primary" @click="onActionClick('create')" v-access:code="['infra:config:create']">
+        <ElButton round type="primary" @click="onActionClick('create')" v-access:code="['infra:config:create']">
           <Icon icon="ep:plus" />
           <span>{{ $t('ui.actionTitle.create', ['任务']) }}</span>
         </ElButton>
-        <ElButton type="primary" @click="onActionClick('logs')" v-access:code="['infra:job:query']">
+        <ElButton round type="primary" @click="onActionClick('logs')" v-access:code="['infra:job:query']">
           <Icon icon="carbon:update-now" />
           <span>执行日志</span>
         </ElButton>

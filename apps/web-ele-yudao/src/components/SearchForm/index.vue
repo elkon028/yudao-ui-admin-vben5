@@ -85,7 +85,7 @@ onMounted(() => {
 </script>
 <template>
   <el-form ref="formRef" :model="formValues" :label-width="labelWidth">
-    <div class="bg-card search-form transition-all duration-500" ref="containerRef" :style="formStyle">
+    <div class="bg-card search-form rounded-md transition-all duration-500" ref="containerRef" :style="formStyle">
       <div class="search-form--items" :style="lineStyle.first">
         <template v-for="column in baseLine" :key="column.field">
           <el-form-item :label="column.label" :prop="column.field">

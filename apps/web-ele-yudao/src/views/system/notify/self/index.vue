@@ -80,7 +80,7 @@ const [GridTable, GridApi, SearchForm, formValues] = useGridTable({
     <DetailModal />
     <GridTable>
       <template #toolbar-tools>
-        <ElButton type="primary" :disabled="checkedKeys.length === 0" @click="onActionClick('mark-read')">
+        <ElButton round type="primary" :disabled="checkedKeys.length === 0" @click="onActionClick('mark-read')">
           ({{ checkedKeys.length }})标记已读
         </ElButton>
         <ElButton type="primary" @click="onActionClick('mark-all-read')"> 全部已读 </ElButton>

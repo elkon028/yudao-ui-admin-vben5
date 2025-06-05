@@ -69,7 +69,7 @@ const [GridTable, GridApi, SearchForm, formValues] = useGridTable({
     <FormModal @success="GridApi.query()" />
     <GridTable table-title="文件配置列表">
       <template #toolbar-tools>
-        <ElButton type="primary" @click="onActionClick('create')" v-access:code="['infra:file-config:create']">
+        <ElButton round type="primary" @click="onActionClick('create')" v-access:code="['infra:file-config:create']">
           <Icon icon="ep:plus" />
           {{ $t('ui.actionTitle.create', ['文件配置']) }}
         </ElButton>

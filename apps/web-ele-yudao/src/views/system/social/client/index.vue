@@ -57,7 +57,7 @@ const [GridTable, GridApi, SearchForm, formValues] = useGridTable({
     <FormModal @success="GridApi.query()" />
     <GridTable table-title="社交平台列表">
       <template #toolbar-tools>
-        <ElButton type="primary" @click="onActionClick('create')" v-access:code="['system:social-client:create']">
+        <ElButton round type="primary" @click="onActionClick('create')" v-access:code="['system:social-client:create']">
           <Icon icon="ep:plus" />
           {{ $t('ui.actionTitle.create', ['社交平台']) }}
         </ElButton>

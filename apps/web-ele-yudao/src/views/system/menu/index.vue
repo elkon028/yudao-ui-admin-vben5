@@ -98,7 +98,7 @@ const [Grid, GridApi] = useGridTable({
         </div>
       </template>
       <template #toolbar-tools>
-        <ElButton type="primary" @click="onActionClick('create')" v-access:code="['system:menu:create']">
+        <ElButton round type="primary" @click="onActionClick('create')" v-access:code="['system:menu:create']">
           <Icon icon="ep:plus" />
           <span>{{ $t('ui.actionTitle.create', ['菜单']) }}</span>
         </ElButton>

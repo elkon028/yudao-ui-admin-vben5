@@ -25,7 +25,7 @@ watch(
 <template>
   <PageLayout>
     <div class="grid size-full grid-cols-2 gap-4">
-      <Tree :data="data" v-model="modelValue" :leafed="leafed" :show-checkbox="showCheckbox" :strictly="strictly">
+      <TreeV2 :data="data" v-model="modelValue" :leafed="leafed" :show-checkbox="showCheckbox" :strictly="strictly">
         <template #header>
           <div class="size-full bg-orange-50 text-xs">v-slot:header 区域</div>
         </template>
@@ -37,7 +37,7 @@ watch(
         <template #default="{ data }">
           <div class="flex items-center">{{ data.name }} - {{ data.id }}</div>
         </template>
-      </Tree>
+      </TreeV2>
       <div class="flex h-full flex-col gap-4 overflow-auto">
         <el-alert type="warning" description="TODO：初始化【全选/半选】状态" show-icon />
         <el-card class="h-full flex-auto">
