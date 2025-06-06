@@ -97,7 +97,7 @@ watch(
         @logout="handleLogout" />
     </template>
     <template #notification>
-      <WidgetNotice />
+      <WidgetNotice :polling="false" />
     </template>
     <template #extra>
       <AuthenticationLoginExpiredModal v-model:open="accessStore.loginExpired" :avatar>

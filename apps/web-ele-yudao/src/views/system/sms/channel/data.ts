@@ -21,6 +21,7 @@ export function useMainFormSchema(): VbenFormSchema[] {
       label: '短信签名',
       component: 'Input',
       componentProps: {
+        maxlength: 20,
         placeholder: '请输入短信签名',
       },
       rules: 'required',
@@ -56,19 +57,21 @@ export function useMainFormSchema(): VbenFormSchema[] {
     },
     {
       fieldName: 'apiKey',
-      label: '短信 API 的账号',
+      label: '短信 apiKey',
       component: 'Input',
       componentProps: {
-        placeholder: '请输入短信 API 的账号',
+        maxlength: 100,
+        placeholder: '请输入短信 apikey',
       },
       rules: 'required',
     },
     {
       fieldName: 'apiSecret',
-      label: '短信 API 的密钥',
+      label: '短信 apiSecret',
       component: 'Input',
       componentProps: {
-        placeholder: '请输入短信 API 的密钥',
+        maxlength: 100,
+        placeholder: '请输入短信 apiSecret',
       },
     },
     {
@@ -76,6 +79,7 @@ export function useMainFormSchema(): VbenFormSchema[] {
       label: '短信发送回调 URL',
       component: 'Input',
       componentProps: {
+        maxlength: 100,
         placeholder: '请输入短信发送回调 URL',
       },
     },
@@ -139,23 +143,23 @@ export function useMainGridColumns<T = SystemSmsChannel.SmsChannel>(
       },
     },
     {
-      field: 'remark',
-      title: '备注',
-      minWidth: 120,
-    },
-    {
       field: 'apiKey',
-      title: '短信 API 的账号',
+      title: 'apiKey',
       minWidth: 180,
     },
     {
       field: 'apiSecret',
-      title: '短信 API 的密钥',
+      title: 'apiSecret',
       minWidth: 180,
     },
     {
       field: 'callbackUrl',
-      title: '短信发送回调 URL',
+      title: '回调URL',
+      minWidth: 180,
+    },
+    {
+      field: 'remark',
+      title: '备注',
       minWidth: 180,
     },
     {

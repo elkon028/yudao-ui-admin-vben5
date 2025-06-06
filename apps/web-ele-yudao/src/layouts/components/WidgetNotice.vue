@@ -13,8 +13,9 @@ interface NoticeItem extends NotificationItem {
   id?: number
 }
 
-const userStore = useUserStore()
+const { polling = true } = defineProps<{ polling: boolean }>()
 
+const userStore = useUserStore()
 const unreadCount = ref(0)
 const notifications = ref<NoticeItem[]>([])
 const showNoticeDot = computed(() => unreadCount.value > 0)
@@ -75,7 +76,7 @@ onMounted(() => {
   // 轮询刷新未读数量
   setInterval(
     () => {
-      if (userStore.userInfo) {
+      if (userStore.userInfo && polling) {
         fetchUnreadCount()
       }
     },

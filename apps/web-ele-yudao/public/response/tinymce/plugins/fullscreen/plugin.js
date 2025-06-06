@@ -5,7 +5,7 @@
 (function () {
     'use strict';
 
-     
+
     const hasProto = (v, constructor, predicate) => {
         let _a;
         if (predicate(v, constructor.prototype)) {
@@ -403,7 +403,7 @@
     };
 
     // Use window object as the global if it's available since CSP will block script evals
-     
+
     const Global = typeof window === 'undefined' ? new Function('return this;')() : window;
 
     /*
@@ -516,7 +516,7 @@
         div.innerHTML = html;
         if (!div.hasChildNodes() || div.childNodes.length > 1) {
             const message = 'HTML does not have a single root node';
-             
+
             console.error(message, html);
             throw new Error(message);
         }
@@ -581,7 +581,7 @@
             return false;
         }
     };
-    const bypassSelector = (dom) => 
+    const bypassSelector = (dom) =>
     // Only elements, documents and shadow roots support querySelector
     // shadow root element type is DOCUMENT_FRAGMENT
     dom.nodeType !== ELEMENT && dom.nodeType !== DOCUMENT && dom.nodeType !== DOCUMENT_FRAGMENT ||
@@ -1066,7 +1066,7 @@
             dom.setAttribute(key, `${value  }`);
         }
         else {
-             
+
             console.error('Invalid call to Attribute.set. Key', key, ':: Value', value, ':: Element', dom);
             throw new Error('Attribute value was not simple');
         }
@@ -1085,8 +1085,8 @@
 
     // some elements, such as mathml, don't have style attributes
     // others, such as angular elements, have style attributes that aren't a CSSStyleDeclaration
-    const isSupported = (dom) => 
-     
+    const isSupported = (dom) =>
+
     dom.style !== undefined && isFunction(dom.style.getPropertyValue);
 
     // Node.contains() is very, very, very good performance
@@ -1116,7 +1116,7 @@
         // JQuery coerces numbers to pixels for certain property names, and other times lets numbers through.
         // we're going to be explicit; strings only.
         if (!isString(value)) {
-             
+
             console.error('Invalid call to CSS.set. Property', property, ':: Value', value, ':: Element', dom);
             throw new Error(`CSS value must be a string: ${  value}`);
         }
@@ -1196,11 +1196,11 @@
     // jQuery does siblings of firstChild. IE9+ supports scope.dom.children (similar to Traverse.children but elements only).
     // Traverse should also do this (but probably not by default).
     //
-    const ancestors = (scope, selector, isRoot) => 
+    const ancestors = (scope, selector, isRoot) =>
     // It may surprise you to learn this is exactly what JQuery does
     // TODO: Avoid all this wrapping and unwrapping
     ancestors$1(scope, (e) => is(e, selector), isRoot);
-    const siblings = (scope, selector) => 
+    const siblings = (scope, selector) =>
     // It may surprise you to learn this is exactly what JQuery does
     // TODO: Avoid all the wrapping and unwrapping
     siblings$1(scope, (e) => is(e, selector));
@@ -1234,7 +1234,7 @@
             const width = html.clientWidth;
             const height = html.clientHeight;
             return bounds(scroll.left, scroll.top, width, height);
-        }, (visualViewport) => 
+        }, (visualViewport) =>
         // iOS doesn't update the pageTop/pageLeft when element.scrollIntoView() is called, so we need to fallback to the
         // scroll position which will always be less than the page top/left values when page top/left are accurate/correct.
         bounds(Math.max(visualViewport.pageLeft, scroll.left), Math.max(visualViewport.pageTop, scroll.top), visualViewport.width, visualViewport.height));
@@ -1304,7 +1304,7 @@
     const requestFullscreen = (sugarElem) => {
         const elem = sugarElem.dom;
         if (elem.requestFullscreen) {
-             
+
             elem.requestFullscreen();
         }
         else if (elem.msRequestFullscreen) {
@@ -1317,7 +1317,7 @@
     const exitFullscreen = (sugarDoc) => {
         const doc = sugarDoc.dom;
         if (doc.exitFullscreen) {
-             
+
             doc.exitFullscreen();
         }
         else if (doc.msExitFullscreen) {

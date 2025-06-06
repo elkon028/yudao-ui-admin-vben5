@@ -42,7 +42,7 @@ export function useMainFormSchema(): VbenFormSchema[] {
       component: 'Tinymce',
       componentProps: {
         width: '100%',
-        height: 500,
+        height: 300,
       },
       rules: 'required',
     },

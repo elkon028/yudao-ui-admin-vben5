@@ -73,6 +73,7 @@ const options = (selector: string): RawEditorOptions => {
     indentation: '20px', // 缩进大小
     nonbreaking_wrap: false,
     nonbreaking_force_tab: true,
+    fullscreen_native: false,
     quickbars_insert_toolbar: '',
     font_size_input_default_unit: 'px',
     font_size_formats: '10px 12px 14px 16px 20px 24px 28px 32px 36px',
@@ -85,6 +86,25 @@ const options = (selector: string): RawEditorOptions => {
       })
       ed.on('change input undo redo', () => {
         emit('update:modelValue', ed.getContent({ format: outputFormat }))
+      })
+      ed.on('FullscreenStateChanged', (event) => {
+        // 监听全屏状态变化 解决 全屏时，tinymce 全屏时被 vbenModal 的 transform 样式干扰定位问题
+        const vbenModal = event.target.container.closest('[role="dialog"]')
+        if (vbenModal) {
+          if (event.state) {
+            // 全屏时，将 vbenModal 也全屏
+            vbenModal.style.top = '0px'
+            vbenModal.style.left = '0px'
+            vbenModal.style.width = '100%'
+            vbenModal.style.height = '100%'
+            vbenModal.style.removeProperty('transform') // 这将丢失之前的拖拽位置，但可以接受
+          } else {
+            vbenModal.style.removeProperty('top')
+            vbenModal.style.removeProperty('left')
+            vbenModal.style.removeProperty('width')
+            vbenModal.style.removeProperty('height')
+          }
+        }
       })
       editor.value = ed
     },

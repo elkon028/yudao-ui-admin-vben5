@@ -65,7 +65,7 @@ const [Modal, ModalApi] = useVbenModal({
 </script>
 
 <template>
-  <Modal :title="getTitle" class="w-1/2">
+  <Modal :title="getTitle" class="w-1/2" content-class="overflow-x-hidden">
     <Form class="mr-4 size-full" />
   </Modal>
 </template>
